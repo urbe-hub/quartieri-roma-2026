@@ -65,6 +65,70 @@
 <!--<<STATISTICHE_TAG>>-->
 <style>
 /*<<FONTS_CSS>>*/
+
+  /* Caccia ai muri: un badge piccolo sopra "Dove sono" e il gioco dentro un manifesto attaccato al muro.
+     Solo font di sistema (la CSP non carica font esterni): Impact per lo stencil, un pennarello per le note. */
+  .caccia-muri a { position: relative; display: grid; place-items: center; }
+  html .leaflet-container .caccia-muri.leaflet-bar a { border-radius: 999px; }
+  .caccia-muri svg { width: 26px; height: 26px; border-radius: 7px; }
+  .caccia-muri .caccia-etichetta { position: absolute; top: -8px; right: -12px; padding: 1px 5px 0; background: #111; color: #FFD23F;
+    font: 400 10px/14px Impact, "Haettenschweiler", "Arial Narrow Bold", sans-serif; letter-spacing: .06em; text-transform: uppercase;
+    transform: rotate(8deg); pointer-events: none; }
+  #caccia-muri-scheda { --mattone: #a2492f; --malta: #d8b79c; position: fixed; z-index: 1200; right: 64px; bottom: 120px; width: min(330px, calc(100vw - 32px));
+    padding: 14px; border-radius: 4px; box-shadow: 0 14px 34px rgba(0,0,0,.35);
+    background:
+      repeating-linear-gradient(0deg, var(--malta) 0 2px, transparent 2px 18px),
+      repeating-linear-gradient(90deg, var(--malta) 0 2px, transparent 2px 36px) 0 0 / 36px 36px,
+      repeating-linear-gradient(90deg, var(--malta) 0 2px, transparent 2px 36px) 18px 18px / 36px 36px,
+      var(--mattone); }
+  #caccia-muri-scheda[hidden] { display: none; }
+  .cm-foglio { position: relative; transform: rotate(-1.6deg); padding: 18px 16px 14px; color: #1b1b1b;
+    background: #f4efe3; box-shadow: 0 3px 0 rgba(0,0,0,.18), 0 8px 18px rgba(0,0,0,.25);
+    clip-path: polygon(0 2%, 6% 0, 18% 1.5%, 33% 0, 51% 1%, 68% 0, 84% 1.5%, 100% 0, 99% 25%, 100% 52%, 98.8% 78%, 100% 100%, 82% 98.6%, 64% 100%, 47% 98.5%, 30% 100%, 12% 98.8%, 0 100%, 1.2% 74%, 0 49%, 1% 23%); }
+  .cm-nastro { position: absolute; top: -9px; width: 62px; height: 20px; background: rgba(255,233,160,.78); z-index: 1; }
+  .cm-nastro.sx { left: 14px; transform: rotate(-9deg); } .cm-nastro.dx { right: 14px; transform: rotate(7deg); }
+  .cm-titolo { margin: 0 34px 2px 0; font: 400 34px/0.95 Impact, "Haettenschweiler", "Arial Narrow Bold", sans-serif; letter-spacing: .02em;
+    text-transform: uppercase; color: #111; }
+  .cm-titolo span { color: #E0457B; }
+  .cm-sotto { margin: 0 0 8px; font: 700 12px/1.3 var(--font, system-ui); text-transform: uppercase; letter-spacing: .12em; opacity: .7; }
+  .cm-mappa { display: block; width: 100%; height: auto; margin: 2px 0 4px; }
+  .cm-note { margin: 0; padding: 0; list-style: none; font: 400 15px/1.3 "Marker Felt", "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive; }
+  .cm-note li { display: flex; gap: 8px; align-items: baseline; margin: 5px 0; }
+  .cm-note li b { flex: none; font: 400 18px/1 Impact, "Arial Narrow Bold", sans-serif; color: #E0457B; }
+  .cm-timbro { position: absolute; right: 14px; top: 64px; padding: 4px 10px 2px; border: 3px solid #c8102e; color: #c8102e; border-radius: 4px;
+    font: 400 18px/1 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .08em; text-transform: uppercase; transform: rotate(-12deg); opacity: .88;
+    mix-blend-mode: multiply; pointer-events: none; }
+  .cm-intanto { margin: 10px 0 0; padding-top: 8px; border-top: 2px dashed rgba(0,0,0,.25); font: 500 12px/1.4 var(--font, system-ui); }
+  .cm-chiudi { position: absolute; top: 8px; right: 8px; z-index: 2; width: 30px; height: 30px; border: 0; background: none; color: #111;
+    font: 400 26px/1 "Marker Felt", "Segoe Print", cursive; cursor: pointer; }
+  #caccia-muri-scheda { max-height: calc(100% - 150px); overflow: auto; }
+  .cm-piccolo { font-size: 26px; }
+  .cm-etichetta { margin: 10px 0 5px; font: 400 15px/1 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+  .cm-modi { display: grid; gap: 5px; }
+  .cm-modi button, .cm-caccia { display: block; width: 100%; text-align: left; border: 2px solid #1b1b1b; background: #fff; color: #1b1b1b; padding: 7px 9px; cursor: pointer; border-radius: 2px; }
+  .cm-modi button b, .cm-caccia b { display: block; font: 400 16px/1.1 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .03em; text-transform: uppercase; }
+  .cm-modi button span, .cm-caccia span { font: 400 13px/1.25 "Marker Felt", "Segoe Print", "Bradley Hand", cursive; }
+  .cm-modi button[aria-pressed="true"] { background: #FFD23F; box-shadow: 3px 3px 0 #1b1b1b; }
+  .cm-caccia { margin-bottom: 5px; transform: rotate(-.4deg); }
+  .cm-caccia:nth-child(odd) { transform: rotate(.5deg); }
+  .cm-caccia:hover, .cm-modi button:hover { background: #fff6cf; }
+  .cm-passi { display: flex; gap: 6px; margin: 4px 0 6px; }
+  .cm-passi i { width: 14px; height: 14px; border: 2px solid #1b1b1b; transform: rotate(45deg); }
+  .cm-passi i.ok { background: #1b1b1b; } .cm-passi i.ora { background: #E0457B; }
+  .cm-bottoni { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .cm-bottoni button { border: 2px solid #1b1b1b; background: #fff; color: #1b1b1b; padding: 7px 10px; font: 400 14px/1 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+  .cm-bottoni .cm-pieno { background: #1b1b1b; color: #FFD23F; }
+  .cm-scatta { display: inline-block; border: 2px solid #1b1b1b; padding: 7px 10px; font: 400 14px/1 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+  .cm-basta { font: 400 14px/1.3 "Marker Felt", "Segoe Print", cursive; }
+  .cm-esito { margin: 8px 0 0; padding: 6px 9px; background: #FFD23F; font: 400 18px/1.15 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .02em; transform: rotate(-1deg); }
+  .cm-foto { display: block; width: 100%; max-height: 180px; object-fit: cover; border: 6px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.3); transform: rotate(1.5deg); margin: 6px 0 8px; }
+  #caccia-muri-mirino { position: absolute; z-index: 650; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; pointer-events: none;
+    border: 3px dashed #c8102e; border-radius: 50%; }
+  #caccia-muri-mirino[hidden] { display: none; }
+  #caccia-muri-mirino span { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; background: #c8102e; border-radius: 50%; }
+  @media (max-width: 720px) { #caccia-muri-scheda { right: 16px; left: 16px; width: auto; top: 64px; bottom: auto; max-height: calc(100% - 300px); } }
+  @media (prefers-reduced-motion: no-preference) { #caccia-muri-scheda:not([hidden]) .cm-foglio { animation: cm-attacca .28s ease-out; } }
+  @keyframes cm-attacca { from { transform: rotate(-6deg) scale(.92); opacity: 0; } }
 </style>
 <style>
 /*<<LEAFLET_CSS>>*/
@@ -830,7 +894,7 @@
     }
     #info-panel .close-btn { top: 8px; right: 8px; font-size: 22px; padding: 6px 10px; min-width: 44px; min-height: 44px; }
     /* Bersagli al tocco da 44px (zoom, elenco, vista d'insieme). */
-    .leaflet-container .leaflet-control-zoom a, .leaflet-container .dove-sono a { width: 44px; height: 44px; line-height: 44px; }
+    .leaflet-container .leaflet-control-zoom a, .leaflet-container .dove-sono a, .leaflet-container .caccia-muri a { width: 44px; height: 44px; line-height: 44px; }
     #drawer-toggle, #reset-view { min-height: 44px; }
     #info-condividi { min-height: 44px; padding: 0 16px; font-size: 13px; }
     #info-panel h2 { font-size: 19px; }
@@ -1854,6 +1918,9 @@
     /* tasto posizione tondo come le altre pillole del telefono (era il quadrato di Leaflet) */
     .leaflet-container .dove-sono.leaflet-bar { border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow-sm); overflow: hidden; }
     .leaflet-container .dove-sono a { border-radius: 999px; }
+    .leaflet-container .caccia-muri.leaflet-bar { border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow-sm); }
+    html .leaflet-container .caccia-muri.leaflet-bar a { border-radius: 999px; }
+    html .leaflet-container .caccia-muri.leaflet-bar { margin-bottom: 0; }
     #topbar { padding: 4px 4px 4px 14px; min-height: 50px; }
     #topbar-azioni { display: flex; align-items: center; margin-left: auto; flex: 0 0 auto; }
     #topbar-azioni #about-btn, #topbar-azioni #tour-btn { margin: 0; padding: 8px; min-width: 44px; min-height: 44px; justify-content: center; }
@@ -3044,6 +3111,7 @@
     { chiave: "impianti_sportivi",             gruppo: "verde",     genere: "m", etichetta: "Impianti sportivi",             singolare: "Impianto sportivo" },
     { chiave: "biblioteche",                   gruppo: "cultura",   genere: "f", etichetta: "Biblioteche",                   singolare: "Biblioteca" },
     { chiave: "musei_e_cultura",               gruppo: "cultura",   genere: "m", etichetta: "Musei e cultura",               singolare: "Museo o luogo di cultura" },
+    { chiave: "street_art",                    gruppo: "cultura",   genere: "f", etichetta: "Street art",                    singolare: "Opera di street art" },
     { chiave: "mercati",                       gruppo: "quartiere", genere: "m", etichetta: "Mercati",                       singolare: "Mercato" },
     { chiave: "centri_anziani",                gruppo: "quartiere", genere: "m", etichetta: "Centri anziani",                singolare: "Centro anziani" },
     { chiave: "metro",                         gruppo: "trasporti", genere: "f", etichetta: "Stazioni della metro",          singolare: "Stazione della metro" },
@@ -4808,6 +4876,226 @@
       return div;
     }
   });
+
+  // ====================================================================
+  // Caccia ai muri: caccia al tesoro urbana sulle opere di street art (categoria street_art
+  // dei servizi). Badge piccolo sopra "Dove sono", tutto il gioco dentro un manifesto.
+  // Tre modi: "Acqua e foco" (sposti la mappa o usi la posizione: ti dice se scotta),
+  // "Indizi de zona" (al massimo 3 indizi, il cerchio si stringe), "Da dritto" (ti mostra
+  // il punto). La foto si fa sul posto: si apre con la posizione vera entro 100 m.
+  // Niente salvato nel browser: lo stato vive finche' la pagina e' aperta, la foto resta
+  // sul telefono di chi la scatta. Per provarla da casa: la posizione simulata del browser.
+  var CACCIA_ICONA = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14.5" fill="#E0457B"/>' +
+    '<rect x="9" y="14" width="34" height="36" rx="2" fill="#F7F0E4" stroke="#3A2420" stroke-width="1.6"/>' +
+    '<path d="M14,37 C17,27 23,24 27,29 C30,33 33,26 38,24" fill="none" stroke="#8E001C" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<rect x="42" y="25" width="12" height="25" rx="3" fill="#2F6FB5" stroke="#3A2420" stroke-width="1.6"/>' +
+    '<rect x="45" y="20" width="6" height="5" rx="1" fill="#C9A24A" stroke="#3A2420" stroke-width="1.2"/>' +
+    '<circle cx="44" cy="15" r="1.5" fill="#fff"/><circle cx="40.5" cy="17.5" r="1.3" fill="#fff"/><circle cx="43" cy="11.5" r="1.2" fill="#fff"/></svg>';
+  var CM_MODI = [
+    { id: "foco", nome: "Acqua e foco", testo: "Sposti la mappa o usi la tua posizione: te dico se scotta." },
+    { id: "zona", nome: "Indizi de zona", testo: "Fino a 3 indizi, er cerchio se stringe." },
+    { id: "dritto", nome: "Da dritto", testo: "Te faccio vede' dov'è. Niente indizi." }
+  ];
+  var cm = { modo: "zona", cacce: null, attiva: null, tappa: 0, indizi: 1, foto: 0, url: null, vicino: null, fatte: {} };
+  var cmStrato = L.layerGroup().addTo(map);
+  var cmScheda = document.createElement("div");
+  cmScheda.id = "caccia-muri-scheda"; cmScheda.hidden = true;
+  cmScheda.setAttribute("role", "dialog"); cmScheda.setAttribute("aria-label", "Caccia ai muri");
+  document.body.appendChild(cmScheda);
+  var cmMirino = document.createElement("div"); cmMirino.id = "caccia-muri-mirino"; cmMirino.hidden = true;
+  cmMirino.innerHTML = '<span></span>';
+  document.getElementById("map").appendChild(cmMirino);
+  var cmFile = document.createElement("input");
+  cmFile.id = "caccia-muri-foto"; cmFile.type = "file"; cmFile.accept = "image/*"; cmFile.setAttribute("capture", "environment"); cmFile.hidden = true;
+  document.body.appendChild(cmFile);
+
+  function cmEsc(x) { return escapeHtml(x); }
+  function cmDist(a, b) { return a.distanceTo(b); }
+  function cmArtista(o) { var p = o.props.dettaglio.split(" · ")[0]; return p && p !== "artista da scoprire" ? p : null; }
+  function cmAnno(o) { var m = o.props.dettaglio.match(/\b(19|20)\d\d\b/); return m ? m[0] : null; }
+  function cmTitolato(o) { return o.props.nome && o.props.nome !== "Opera senza titolo"; }
+  function cmArea(o) {
+    for (var i = 0; i < entries.length; i++) if (entries[i].feature.properties.codice === o.props.codice_area) return entries[i].feature.properties.denominazione;
+    return "";
+  }
+  function cmTitolo(s) { return String(s || "").toLowerCase().replace(/(^|[\s'(-])(\S)/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+  function cmCatena(lista, da, n) {
+    var resto = lista.slice(), out = [];
+    while (out.length < n && resto.length) {
+      resto.sort(function (x, y) { return cmDist(da, x.latlng) - cmDist(da, y.latlng); });
+      var o = resto.shift(); out.push(o); da = o.latlng;
+    }
+    return out;
+  }
+  function cmPrepara() {
+    if (cm.cacce) return;
+    var opere = serviziDati.filter(function (o) { return o.props.categoria === "street_art"; });
+    cm.cacce = [
+      { id: "blu", nome: "La Caccia Blu", sotto: "Blu Art, da Testaccio in giù",
+        tappe: cmCatena(opere.filter(function (o) { return /2025 · Turismo Roma/.test(o.props.dettaglio); }), L.latLng(41.877, 12.476), 5) },
+      { id: "torpigna", nome: "Er Giro de Torpigna", sotto: "Quadraro, Pigneto, Torpignattara",
+        tappe: cmCatena(opere.filter(function (o) { return o.props.municipio === "V" && cmTitolato(o); }), L.latLng(41.8655, 12.5575), 5) },
+      { id: "ostiense", nome: "Ostiense e Garbatella", sotto: "Fra er gazometro e i lotti",
+        tappe: cmCatena(opere.filter(function (o) { return o.props.municipio === "VIII" && (cmTitolato(o) || cmArtista(o)); }), L.latLng(41.872, 12.481), 5) }
+    ];
+  }
+  function cmBersaglio() { return cm.attiva ? cm.attiva.tappe[cm.tappa] : null; }
+
+  // al massimo tre indizi, e basta
+  function cmIndizi(o) {
+    var art = cmArtista(o), out = [];
+    out.push("Sta ner Municipio " + o.props.municipio + "." + (art ? " L'ha firmata " + art + "." : ""));
+    out.push("Zona: " + cmTitolo(cmArea(o)) + ".");
+    out.push(cmTitolato(o) ? "Se chiama «" + o.props.nome + "»." : (art ? "Cerca la firma de " + art + " sur muro." : "Guarda bene i muri dentro ar cerchio: è lì."));
+    return out;
+  }
+  function cmTemperatura(d) {
+    if (d < 150) return "Foco! Ce sei.";
+    if (d < 500) return "Scotta.";
+    if (d < 1500) return "Tiepido.";
+    if (d < 4000) return "Acqua.";
+    return "Acqua gelata.";
+  }
+  function cmDistanza(d) { return d < 1000 ? Math.round(d / 10) * 10 + " m" : (d / 1000).toFixed(1).replace(".", ",") + " km"; }
+
+  function cmDisegnaMappa() {
+    cmStrato.clearLayers();
+    var o = cmBersaglio();
+    cmMirino.hidden = !(o && cm.modo === "foco");
+    if (!o) return;
+    if (cm.modo === "zona") {
+      var r = [1400, 650, 280][cm.indizi - 1], h = 0, id = o.props.nome + o.props.codice_area;
+      for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 360;
+      var sp = r * .55, ang = h * Math.PI / 180;
+      var c = L.latLng(o.latlng.lat + (sp * Math.sin(ang)) / 111320, o.latlng.lng + (sp * Math.cos(ang)) / (111320 * Math.cos(o.latlng.lat * Math.PI / 180)));
+      L.circle(c, { radius: r, color: "#c8102e", weight: 3, dashArray: "8 6", fillColor: "#FFD23F", fillOpacity: .18, interactive: false }).addTo(cmStrato);
+    } else if (cm.modo === "dritto") {
+      L.circleMarker(o.latlng, { radius: 11, color: "#c8102e", weight: 4, fillColor: "#FFD23F", fillOpacity: .9, interactive: false }).addTo(cmStrato);
+    }
+  }
+  // la caccia si gioca in 2D: dalla 3D si passa col tasto della mappa stessa
+  function cm2D(poi) {
+    var b2 = document.querySelector('#vista-dd [data-vista="2d"]');
+    if (b2 && b2.getAttribute("aria-pressed") !== "true") { b2.click(); setTimeout(poi, 700); } else poi();
+  }
+  function cmInquadra() { cm2D(cmInquadraOra); }
+  function cmInquadraOra() {
+    var o = cmBersaglio(); if (!o) return;
+    if (cm.modo === "dritto") map.flyTo(o.latlng, 17, { duration: .8 });
+    else if (cm.modo === "zona") { var g = cmStrato.getLayers()[0]; if (g) map.flyToBounds(g.getBounds(), { duration: .8, padding: [30, 30] }); }
+  }
+
+  function cmRender(msg) {
+    var h = '<div class="cm-foglio"><span class="cm-nastro sx"></span><span class="cm-nastro dx"></span>' +
+      '<button class="cm-chiudi" type="button" data-cm="chiudi" aria-label="Chiudi">&times;</button>';
+    if (!cm.cacce) {
+      h += '<h2 class="cm-titolo">Caccia<br>ai <span>muri</span></h2><p class="cm-sotto">Carico le opere…</p>';
+    } else if (!cm.attiva) {
+      h += '<h2 class="cm-titolo">Caccia<br>ai <span>muri</span></h2><p class="cm-sotto">Caccia al tesoro urbana</p>';
+      h += '<p class="cm-etichetta">Come giochi</p><div class="cm-modi">' + CM_MODI.map(function (m) {
+        return '<button type="button" data-cm="modo" data-v="' + m.id + '" aria-pressed="' + (cm.modo === m.id) + '"><b>' + m.nome + "</b><span>" + m.testo + "</span></button>";
+      }).join("") + "</div>";
+      h += '<p class="cm-etichetta">Scegli la caccia · 5 muri</p>' + cm.cacce.map(function (c) {
+        return '<button type="button" class="cm-caccia" data-cm="inizia" data-v="' + c.id + '"><b>' + cmEsc(c.nome) + (cm.fatte[c.id] ? " ✓" : "") + "</b><span>" + cmEsc(c.sotto) + "</span></button>";
+      }).join("");
+      h += '<p class="cm-intanto">Arrivi sul posto, fai la foto e te raccontiamo l\'opera. ' +
+        (cm.foto ? "Foto di questa visita: " + cm.foto + ". " : "") + "Mandarle alla community: in arrivo.</p>";
+    } else {
+      var o = cmBersaglio(), c = cm.attiva;
+      h += '<p class="cm-sotto">' + cmEsc(c.nome) + " · " + CM_MODI.filter(function (m) { return m.id === cm.modo; })[0].nome + "</p>";
+      h += '<div class="cm-passi">' + c.tappe.map(function (_, i) { return "<i" + (i < cm.tappa ? ' class="ok"' : i === cm.tappa ? ' class="ora"' : "") + "></i>"; }).join("") + "</div>";
+      h += '<h2 class="cm-titolo cm-piccolo">Muro ' + (cm.tappa + 1) + " de " + c.tappe.length + "</h2>";
+      if (cm.modo === "zona") {
+        h += '<ol class="cm-note">' + cmIndizi(o).slice(0, cm.indizi).map(function (x, i) { return "<li><b>" + (i + 1) + "</b><span>" + cmEsc(x) + "</span></li>"; }).join("") + "</ol>";
+        h += '<div class="cm-bottoni">' + (cm.indizi < 3 ? '<button type="button" data-cm="indizio">Un altro indizio (' + (cm.indizi + 1) + "/3)</button>" : '<span class="cm-basta">Indizi finiti: mo\' tocca a te.</span>') + "</div>";
+      } else if (cm.modo === "foco") {
+        h += '<ol class="cm-note"><li><b>→</b><span>Metti er mirino dove pensi che sia, o vacce davvero, poi chiedi.</span></li></ol>';
+        h += '<div class="cm-bottoni"><button type="button" data-cm="scotta-mappa">Scotta qui?</button><button type="button" data-cm="scotta-io">Scotta dove sto?</button></div>';
+      } else {
+        h += '<ol class="cm-note"><li><b>!</b><span>«' + cmEsc(o.props.nome) + "», " + cmEsc(cmTitolo(cmArea(o))) + ". Er punto è sulla mappa.</span></li></ol>";
+      }
+      if (msg) h += '<p class="cm-esito">' + cmEsc(msg) + "</p>";
+      h += '<div class="cm-bottoni">' + (cm.vicino === o
+             ? '<label class="cm-pieno cm-scatta" for="caccia-muri-foto">Scatta la foto</label>'
+             : '<button type="button" class="cm-pieno" data-cm="foto">So\' arrivato: faccio la foto</button>') +
+           '<button type="button" data-cm="lascia">Lascia</button></div>';
+    }
+    cmScheda.innerHTML = h + "</div>";
+  }
+  function cmRacconto(o, url) {
+    var art = cmArtista(o), anno = cmAnno(o), fonte = /Turismo Roma/.test(o.props.dettaglio) ? "scheda di Turismo Roma (Roma Capitale)" : "OpenStreetMap";
+    var h = '<div class="cm-foglio"><span class="cm-nastro sx"></span><span class="cm-nastro dx"></span>' +
+      '<button class="cm-chiudi" type="button" data-cm="chiudi" aria-label="Chiudi">&times;</button>' +
+      '<h2 class="cm-titolo cm-piccolo">Preso!</h2>' +
+      (url ? '<img class="cm-foto" alt="La tua foto" src="' + url + '">' : "") +
+      '<ol class="cm-note"><li><b>«</b><span>' + cmEsc(o.props.nome) + "</span></li>" +
+      "<li><b>✎</b><span>" + (art ? cmEsc(art) : "Artista da scoprire: se lo sai, dillo alla mappa") + (anno ? ", " + anno : "") + "</span></li>" +
+      "<li><b>⌖</b><span>" + cmEsc(cmTitolo(cmArea(o))) + ", Municipio " + cmEsc(o.props.municipio) + "</span></li></ol>" +
+      '<p class="cm-intanto">Fonte: ' + fonte + ". La foto resta sul tuo telefono. Mandarla alla community per avere la storia completa: in arrivo.</p>" +
+      '<div class="cm-bottoni"><button type="button" class="cm-pieno" data-cm="avanti">' + (cm.tappa + 1 < cm.attiva.tappe.length ? "Prossimo muro" : "Fine della caccia") + "</button></div></div>";
+    cmScheda.innerHTML = h;
+  }
+
+  function cmPosizione(fatto) {
+    if (!navigator.geolocation) return cmRender("Er browser nun dà la posizione.");
+    var o = cmBersaglio();
+    // la risposta puo' arrivare dopo che la caccia e' cambiata o finita: in quel caso niente
+    navigator.geolocation.getCurrentPosition(function (p) { if (o && cmBersaglio() === o) fatto(L.latLng(p.coords.latitude, p.coords.longitude), o); },
+      function () { cmRender("Senza posizione nun se gioca, su questo punto."); }, { enableHighAccuracy: true, timeout: 10000 });
+  }
+
+  cmScheda.addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-cm]"); if (!b) return;
+    var az = b.getAttribute("data-cm"), v = b.getAttribute("data-v");
+    if (az === "chiudi") return cmChiudi();
+    if (az === "modo") { cm.modo = v; cmRender(); }
+    if (az === "inizia") { cm.attiva = cm.cacce.filter(function (c) { return c.id === v; })[0]; cm.tappa = 0; cm.indizi = 1; cm.vicino = null; cmRender(); cmDisegnaMappa(); cmInquadra(); }
+    if (az === "indizio" && cm.indizi < 3) { cm.indizi++; cmRender(); cmDisegnaMappa(); cmInquadra(); }
+    if (az === "scotta-mappa") cmRender("Er mirino: " + cmTemperatura(cmDist(map.getCenter(), cmBersaglio().latlng)));
+    if (az === "scotta-io") cmPosizione(function (ll, o) { cmRender("Da dove stai: " + cmTemperatura(cmDist(ll, o.latlng))); });
+    // prima la posizione, poi un tasto vero per la fotocamera: aprirla dalla risposta del GPS
+    // non funziona sui telefoni (il gesto e' scaduto e il browser la blocca)
+    if (az === "foto") cmPosizione(function (ll, o) {
+      var d = cmDist(ll, o.latlng);
+      if (d <= 100) { cm.vicino = o; cmRender("Ce sei! Mo' scatta."); }
+      else cmRender("Sei a " + cmDistanza(d) + ". La foto se fa davanti ar muro.");
+    });
+    if (az === "lascia") { cm.attiva = null; cm.vicino = null; cmStrato.clearLayers(); cmRender(); cmDisegnaMappa(); }
+    if (az === "avanti") {
+      cm.tappa++; cm.indizi = 1; cm.vicino = null;
+      if (cm.tappa >= cm.attiva.tappe.length) { cm.fatte[cm.attiva.id] = true; cm.attiva = null; }
+      cmRender(); cmDisegnaMappa(); cmInquadra();
+    }
+  });
+  cmFile.addEventListener("change", function () {
+    var f = cmFile.files && cmFile.files[0], o = cmBersaglio();
+    cmFile.value = "";
+    if (!f || !o || cm.vicino !== o) return;   // caccia cambiata mentre la fotocamera era aperta
+    if (cm.url) URL.revokeObjectURL(cm.url);   // si tiene solo l'ultima foto
+    cm.url = URL.createObjectURL(f); cm.foto++;
+    cmRacconto(o, cm.url);
+  });
+  function cmApri() {
+    cmScheda.hidden = false; cmRender();
+    caricaServizi().then(function (ok) { if (ok) { cmPrepara(); cmRender(); cmDisegnaMappa(); } else cmRender("Le opere nun se caricano: riprova."); });
+  }
+  function cmChiudi() { cmScheda.hidden = true; cmDisegnaMappa(); }
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !cmScheda.hidden) cmChiudi(); });
+  var CacciaMuri = L.Control.extend({
+    options: { position: "topleft" },
+    onAdd: function () {
+      var div = L.DomUtil.create("div", "leaflet-bar leaflet-control caccia-muri");
+      var a = L.DomUtil.create("a", "", div);
+      a.href = "#"; a.title = "Caccia ai muri";
+      a.setAttribute("role", "button"); a.setAttribute("aria-label", "Caccia ai muri, caccia al tesoro della street art");
+      a.setAttribute("aria-controls", "caccia-muri-scheda");
+      a.innerHTML = CACCIA_ICONA + '<span class="caccia-etichetta">gioca</span>';
+      L.DomEvent.disableClickPropagation(div);
+      L.DomEvent.on(a, "click", function (ev) { L.DomEvent.preventDefault(ev); cmScheda.hidden ? cmApri() : cmChiudi(); });
+      return div;
+    }
+  });
+  new CacciaMuri().addTo(map);
   new DoveSono().addTo(map);
 
   // ====================================================================
@@ -12437,7 +12725,7 @@
       "body.presentazione-on #servizi-panel, body.presentazione-on .leaflet-servizi-pane,",
       "body.presentazione-on #info-panel, body.presentazione-on #inset,",
       "body.presentazione-on #northarrow, body.presentazione-on #toast,",
-      "body.presentazione-on .leaflet-control-zoom, body.presentazione-on .dove-sono,",
+      "body.presentazione-on .leaflet-control-zoom, body.presentazione-on .dove-sono, body.presentazione-on .caccia-muri,",
       "body.presentazione-on .leaflet-control-scale {",
       "  display: none !important;",
       "}",

@@ -1,0 +1,927 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-01T00:39:05Z",
+    "timestamp_areas_base": "2026-11-30T17:40:51Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 4724213565,
+  "lat": 41.8936397,
+  "lon": 12.4682284,
+  "tags": {
+    "artist_name": "William Kentridge",
+    "artwork_type": "graffiti",
+    "description": "It's a 550 metres long graffiti painted on the wall near the cycleway along the river.",
+    "location": "outdoor",
+    "name": "Triumphs and Laments",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 4769514683,
+  "lat": 41.8836673,
+  "lon": 12.5432429,
+  "tags": {
+    "artist_name": "diavú",
+    "artwork_type": "graffiti",
+    "barrier": "wall",
+    "height": "3.5",
+    "name": "Monicelli",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 4769514684,
+  "lat": 41.8835409,
+  "lon": 12.5432195,
+  "tags": {
+    "artist_name": "diavú",
+    "artwork_type": "graffiti",
+    "barrier": "wall",
+    "height": "3.5",
+    "name": "Pasolini",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 4769514685,
+  "lat": 41.8836366,
+  "lon": 12.5432367,
+  "tags": {
+    "artist_name": "diavú",
+    "artwork_type": "graffiti",
+    "barrier": "wall",
+    "height": "3.5",
+    "name": "Anna Magnani",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 4769514686,
+  "lat": 41.8835980,
+  "lon": 12.5432288,
+  "tags": {
+    "artist_name": "diavú",
+    "artwork_type": "graffiti",
+    "barrier": "wall",
+    "height": "3.5",
+    "name": "Fratelli Taviani",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 4769545217,
+  "lat": 41.8862861,
+  "lon": 12.5421917,
+  "tags": {
+    "artist_name": "Etam Cru",
+    "artwork_type": "graffiti",
+    "barrier": "wall",
+    "height": "30",
+    "name": "Coffee Break",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 4769564441,
+  "lat": 41.8853158,
+  "lon": 12.5412768,
+  "tags": {
+    "artwork_type": "graffiti",
+    "barrier": "wall",
+    "height": "3.5",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 4769567443,
+  "lat": 41.8852575,
+  "lon": 12.5403005,
+  "tags": {
+    "artist_name": "dulk",
+    "artwork_type": "graffiti",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 4769598163,
+  "lat": 41.8805101,
+  "lon": 12.5397479,
+  "tags": {
+    "artist_name": "Carlos Atoche",
+    "artwork_type": "graffiti",
+    "barrier": "wall",
+    "height": "3.5",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 4769664901,
+  "lat": 41.8794669,
+  "lon": 12.5401960,
+  "tags": {
+    "artist_name": "L'Atlas",
+    "artwork_type": "graffiti",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 4769667523,
+  "lat": 41.8794852,
+  "lon": 12.5403878,
+  "tags": {
+    "artist_name": "Nicola Verlato",
+    "artwork_type": "graffiti",
+    "height": "9",
+    "name": "Hostia",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 4769686706,
+  "lat": 41.8792494,
+  "lon": 12.5426994,
+  "tags": {
+    "artist_name": "Sten Lex",
+    "artwork_type": "graffiti",
+    "barrier": "wall",
+    "height": "15",
+    "location": "outdoor",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 4775788755,
+  "lat": 41.8793317,
+  "lon": 12.5417807,
+  "tags": {
+    "artist_name": "Aakash Nihalani",
+    "artwork_type": "graffiti",
+    "location": "outdoor",
+    "name": "Spaced",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 5039977678,
+  "lat": 41.9280071,
+  "lon": 12.5656059,
+  "tags": {
+    "artist_name": "Blu",
+    "artwork_type": "graffiti",
+    "name": "Spirale della storia della terra",
+    "tourism": "artwork",
+    "website": "https://fotografiaerrante.wordpress.com/2015/11/02/mammut-a-rebibbia-4/"
+  }
+},
+{
+  "type": "node",
+  "id": 5041853794,
+  "lat": 41.9258179,
+  "lon": 12.5731628,
+  "tags": {
+    "artist_name": "Zerocalcare",
+    "artwork_type": "graffiti",
+    "name": "Mammut",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 5101449607,
+  "lat": 41.9259679,
+  "lon": 12.5731662,
+  "tags": {
+    "artwork_type": "graffiti",
+    "description": "Volpe",
+    "name": "Volpe",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 5101694613,
+  "lat": 41.9283887,
+  "lon": 12.5652349,
+  "tags": {
+    "artist_name": "Blu",
+    "artwork_type": "graffiti",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 5223365301,
+  "lat": 41.8775874,
+  "lon": 12.4754031,
+  "tags": {
+    "artist_name": "Roa",
+    "artwork_type": "mural",
+    "location": "outdoor",
+    "name": "Jumping Wolf",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 5539215294,
+  "lat": 41.9377579,
+  "lon": 12.5814211,
+  "tags": {
+    "artist_name": "Agostino Iacurci",
+    "artwork_type": "mural",
+    "name": "The Blind wall",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 5539215295,
+  "lat": 41.9373600,
+  "lon": 12.5859107,
+  "tags": {
+    "artwork_type": "mural",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 5539215296,
+  "lat": 41.9372119,
+  "lon": 12.5857816,
+  "tags": {
+    "artwork_type": "mural",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 5539215298,
+  "lat": 41.9385361,
+  "lon": 12.5822680,
+  "tags": {
+    "artist_name": "Liqen",
+    "artwork_type": "mural",
+    "name": "El renacer",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 5539215299,
+  "lat": 41.9374086,
+  "lon": 12.5851510,
+  "tags": {
+    "artwork_type": "mural",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 5539215300,
+  "lat": 41.9370902,
+  "lon": 12.5853910,
+  "tags": {
+    "artwork_type": "mural",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 5539215301,
+  "lat": 41.9409852,
+  "lon": 12.5843035,
+  "tags": {
+    "artist_name": "Liquen",
+    "artwork_type": "mural",
+    "name": "El devenir",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 5539215302,
+  "lat": 41.9372499,
+  "lon": 12.5852626,
+  "tags": {
+    "artwork_type": "mural",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 5539215303,
+  "lat": 41.9370852,
+  "lon": 12.5856328,
+  "tags": {
+    "artwork_type": "mural",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 5539215304,
+  "lat": 41.9401097,
+  "lon": 12.5857774,
+  "tags": {
+    "artwork_type": "mural",
+    "name": "San Basilio 1974 - 2014 A Fabrizio Ceruso",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 5718501163,
+  "lat": 41.8635485,
+  "lon": 12.4833008,
+  "tags": {
+    "artwork_type": "street_art",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/4/46/Murales_Via_Alberto_Guglielmotti.jpg",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 5927527782,
+  "lat": 41.8647394,
+  "lon": 12.4861146,
+  "tags": {
+    "artist_name": "Sten Lex",
+    "artwork_type": "mural",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 6027464040,
+  "lat": 41.8722819,
+  "lon": 12.4788903,
+  "tags": {
+    "artist:wikidata": "Q106808057",
+    "artist_name": "Iena Cruz",
+    "artwork_type": "mural",
+    "description": "L'opera di 1000 mq è realizzata con una speciale vernice che promette di assorbire lo smog, come farebbero 30 alberi.",
+    "location": "outdoor",
+    "name": "Hunting Pollution",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 6058891321,
+  "lat": 41.8798866,
+  "lon": 12.5444233,
+  "tags": {
+    "artwork_type": "mural",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 6210426985,
+  "lat": 41.8718150,
+  "lon": 12.4779274,
+  "tags": {
+    "artist_name": "JB Rock",
+    "artwork_type": "mural",
+    "name": "Wall of Fame",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 6351119987,
+  "lat": 41.8962849,
+  "lon": 12.4709075,
+  "tags": {
+    "artwork_type": "mural",
+    "name:en": "street art",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 6427711509,
+  "lat": 41.8729967,
+  "lon": 12.4800356,
+  "tags": {
+    "artwork_subject": "Gramsci",
+    "artwork_type": "mural",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 7064311566,
+  "lat": 41.8937413,
+  "lon": 12.5954513,
+  "tags": {
+    "artist_name": "Borondo",
+    "artwork_subject": "figurative",
+    "artwork_type": "graffiti",
+    "name": "Piedad",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 7064311567,
+  "lat": 41.8937319,
+  "lon": 12.5957644,
+  "tags": {
+    "artist_name": "Lex Sten",
+    "artwork_type": "graffiti",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 7064311568,
+  "lat": 41.8937375,
+  "lon": 12.5956013,
+  "tags": {
+    "artwork_subject": "figurative",
+    "artwork_type": "graffiti",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 7746788288,
+  "lat": 41.8401353,
+  "lon": 12.4374618,
+  "tags": {
+    "artwork_type": "mural",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 7826520211,
+  "lat": 41.8446788,
+  "lon": 12.4205493,
+  "tags": {
+    "artwork_type": "mural",
+    "name": "Muro Libero",
+    "tourism": "artwork",
+    "website": "http://www.urbanact.it/2012/via-maroi/"
+  }
+},
+{
+  "type": "node",
+  "id": 8148597170,
+  "lat": 41.8558732,
+  "lon": 12.4750591,
+  "tags": {
+    "artist_name": "Judith De Leeuw (aka JDL)",
+    "artwork_type": "graffiti",
+    "description": "Murales green, realizzato con vernici \"mangia-smog\", dedicato al tema dell'identità dei genere.",
+    "name": "Outside In",
+    "tourism": "artwork",
+    "website": "https://yourban2030.org/it/outsidein.html"
+  }
+},
+{
+  "type": "node",
+  "id": 9081856056,
+  "lat": 41.8568279,
+  "lon": 12.4972042,
+  "tags": {
+    "artwork_type": "graffiti",
+    "name": "tu voz es poder",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 9094214422,
+  "lat": 41.8967052,
+  "lon": 12.5390924,
+  "tags": {
+    "artist_name": "Alice Pasquini",
+    "artwork_type": "mural",
+    "name": "In memory of Ebru Timtik",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 9466428772,
+  "lat": 41.8609000,
+  "lon": 12.4866800,
+  "tags": {
+    "artwork_type": "mural",
+    "name": "Amoretcura",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 9806694118,
+  "lat": 41.8647610,
+  "lon": 12.4813435,
+  "tags": {
+    "artwork_type": "mural",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 9893021343,
+  "lat": 41.8780912,
+  "lon": 12.5419706,
+  "tags": {
+    "artwork_type": "mural",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 9893021344,
+  "lat": 41.8781419,
+  "lon": 12.5417165,
+  "tags": {
+    "artwork_type": "mural",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 10177937772,
+  "lat": 41.8511771,
+  "lon": 12.4721617,
+  "tags": {
+    "artist_name": "m@rt;Giusy Guerriero",
+    "artwork_type": "mural",
+    "name": "Scienza (è) Vita",
+    "start_date": "2022",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 10177938090,
+  "lat": 41.8511398,
+  "lon": 12.4728798,
+  "tags": {
+    "artist_name": "Rame13",
+    "artwork_type": "mural",
+    "name": "Quel che di più Caro",
+    "start_date": "2022",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 10177957322,
+  "lat": 41.8509017,
+  "lon": 12.4723694,
+  "tags": {
+    "artist_name": "Giulia Ananìa;Martina de Maina;Zara Kiafer;Lola Poleggi",
+    "artwork_type": "mural",
+    "name": "Il sorriso dell’universo",
+    "start_date": "2022",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 10202363321,
+  "lat": 41.8765839,
+  "lon": 12.5427430,
+  "tags": {
+    "artwork_type": "mural",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 11300371554,
+  "lat": 41.8740064,
+  "lon": 12.4779174,
+  "tags": {
+    "artist:wikidata": "Q15815189",
+    "artist_name": "Herbert Baglione",
+    "artwork_type": "mural",
+    "name": "Pianeta Terra",
+    "start_date": "2011",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 11657407106,
+  "lat": 41.8889680,
+  "lon": 12.5244033,
+  "tags": {
+    "artist_name": "soniaqq",
+    "artwork_type": "mural",
+    "name": "Favo",
+    "source": "survey",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 12211691665,
+  "lat": 41.8641736,
+  "lon": 12.5854042,
+  "tags": {
+    "artwork_type": "graffiti",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 12211691681,
+  "lat": 41.8631214,
+  "lon": 12.5849091,
+  "tags": {
+    "artwork_type": "mural",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 12211695364,
+  "lat": 41.8641103,
+  "lon": 12.5853811,
+  "tags": {
+    "artwork_type": "graffiti",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 12211708027,
+  "lat": 41.8642516,
+  "lon": 12.5854290,
+  "tags": {
+    "artwork_type": "graffiti",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 12211733220,
+  "lat": 41.8630882,
+  "lon": 12.5849617,
+  "tags": {
+    "artwork_type": "graffiti",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 12282068237,
+  "lat": 41.8767223,
+  "lon": 12.5789482,
+  "tags": {
+    "artwork_type": "mural",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 12321407319,
+  "lat": 41.9269279,
+  "lon": 12.4857238,
+  "tags": {
+    "artist_name": "David Diavù Vecchiato, L. Maria Rita Delli Quadri",
+    "artwork_type": "mural",
+    "description": "L'attrice è ritratta nei panni della protagonista del film \"Dramma della gelosia\" (1970) di Ettore Scola. Il tema alla base del film è il complicato triangolo amoroso che termina con l’assassinio della donna.",
+    "name": "Monica Vitti",
+    "source": "https://www.comune.roma.it/web/it/notizia/municipio2-inaugurato-murale-monica-vitti.page",
+    "start_date": "2024-11-06",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 12942823016,
+  "lat": 41.9087425,
+  "lon": 12.4949767,
+  "tags": {
+    "amenity": "bench",
+    "artwork_type": "graffiti",
+    "backrest": "yes",
+    "material": "wood",
+    "name": "Collaborative Work Bench",
+    "start_date": "2024",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 13007151717,
+  "lat": 41.8816442,
+  "lon": 12.5433795,
+  "tags": {
+    "artist_name": "NIC;Luca Maleonte;diavú",
+    "artwork_type": "graffiti",
+    "name": "Melting faces & stories & districts",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 13100531281,
+  "lat": 41.8892254,
+  "lon": 12.5301660,
+  "tags": {
+    "artist_name": "Zelva Uno",
+    "artwork_subject": "street_art",
+    "artwork_type": "mural",
+    "inscription": "El pueblo Iskonawa es un grupo originario de la Amzonía peruana. Viven en el Departamento de Ucayali. Estuvieron en aislamento de la socieded occidental hasta 1959, cuando fueron obligados a salir de su territorio (actualmente Parque Nacional Sierra del D",
+    "subject:wikidata": "Q12633044",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 13105335590,
+  "lat": 41.8880437,
+  "lon": 12.5305529,
+  "tags": {
+    "artist_name": "R È A",
+    "artwork_type": "mural",
+    "start_date": "2022-11-06",
+    "subject": "Ludovica Bargellini",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 13105335591,
+  "lat": 41.8880734,
+  "lon": 12.5303835,
+  "tags": {
+    "artist_name": "Montano",
+    "artwork_type": "mural",
+    "subject:wikidata": "Q25120",
+    "subject:wikipedia": "it:Pier Paolo Pasolini",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 13116396573,
+  "lat": 41.8786063,
+  "lon": 12.5408900,
+  "tags": {
+    "artwork_type": "mural",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 13116443190,
+  "lat": 41.8776491,
+  "lon": 12.5404987,
+  "tags": {
+    "artwork_type": "mural",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 13755715218,
+  "lat": 41.8897875,
+  "lon": 12.5282210,
+  "tags": {
+    "artwork_type": "mural",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 13790350417,
+  "lat": 41.8751973,
+  "lon": 12.5438157,
+  "tags": {
+    "artwork_type": "mural",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 13790350444,
+  "lat": 41.8750005,
+  "lon": 12.5438811,
+  "tags": {
+    "artwork_type": "mural",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 13999625412,
+  "lat": 41.8661036,
+  "lon": 12.4685453,
+  "tags": {
+    "artist_name": "\"Shout\" (Daniele Geniale)",
+    "artwork_type": "mural",
+    "image": "https://cdn.bsky.app/img/download/plain/did:plc:atovgacacw3fwnblh544bziq/bafkreib3cvjdzvchmk6xt6i7wvbvouww5yvxcauzq5wllp3ryasmcttnsy",
+    "name": "Eco Ivy",
+    "tourism": "artwork",
+    "url": "https://www.lacapitale.it/articolo/a-viale-marconi-nasce-uno-dei-murales-più-grandi-di-roma-otto-piani-di-street-art-tra-innovazione-e-sostenibilità"
+  }
+},
+{
+  "type": "way",
+  "id": 1194707369,
+  "center": {
+    "lat": 41.8965421,
+    "lon": 12.5203634
+  },
+  "tags": {
+    "artist_name": "Alice Pasquini",
+    "artwork_type": "mural",
+    "material": "vernice_airlite",
+    "name": "Murale Virginia Woolf",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "way",
+  "id": 1358336459,
+  "center": {
+    "lat": 41.8964823,
+    "lon": 12.5520944
+  },
+  "tags": {
+    "artist:wikidata": "Q126912077",
+    "artist_name": "Tellas",
+    "artwork_subject": "fiori",
+    "artwork_type": "mural",
+    "image": "https://www.tellas.org/wp-content/uploads/2022/12/s1.jpg",
+    "inscription": "TELLAS|2020",
+    "name": "“Mimesi” series n.1",
+    "start_date": "2020-11-25..2020-12-05",
+    "tourism": "artwork",
+    "website": "https://www.tellas.org/2020/03/05/mimesi-series-n-1/"
+  }
+},
+{
+  "type": "way",
+  "id": 1358370211,
+  "center": {
+    "lat": 41.8892769,
+    "lon": 12.5607348
+  },
+  "tags": {
+    "artwork_type": "mural",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "way",
+  "id": 1360365451,
+  "center": {
+    "lat": 41.8922475,
+    "lon": 12.5575778
+  },
+  "tags": {
+    "artwork_type": "mural",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "way",
+  "id": 1560203344,
+  "center": {
+    "lat": 41.8976089,
+    "lon": 12.5118728
+  },
+  "tags": {
+    "artist_name": "Simone Ferrarini,Collettivo FX",
+    "artwork_type": "mural",
+    "height": "9.7 m",
+    "name": "Usa la bici",
+    "start_date": "2019",
+    "subject": "bicycle",
+    "tourism": "artwork",
+    "width": "5 m"
+  }
+}
+
+  ]
+}
