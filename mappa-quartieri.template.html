@@ -114,9 +114,16 @@
   .cm-caccia:hover, .cm-modi button:hover { background: #fff6cf; }
   .cm-passi { display: flex; align-items: center; gap: 6px; margin: 4px 0 6px; padding: 4px 0; border: 0; background: none; cursor: pointer; }
   .cm-passi span { margin-left: 4px; font: 400 13px/1 "Marker Felt", "Segoe Print", cursive; text-decoration: underline; color: #1b1b1b; }
-  .cm-chiuso { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 400 15px/1.2 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .04em; text-transform: uppercase; opacity: .9; }
-  .cm-chiuso .cm-link { font: 700 12px/1.2 var(--font, system-ui); text-transform: none; letter-spacing: 0; }
-  .cm-dopo { opacity: .45; } .cm-dopo small { font: 500 11px/1.2 var(--font, system-ui); text-transform: none; letter-spacing: 0; }
+  .cm-sez-tit { display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font: 400 16px/1.2 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+  .cm-lucchetto { width: 13px; height: 13px; flex: none; color: #1b1b1b; }
+  .cm-chiuso { opacity: .5; }
+  .cm-chiuso small { display: block; margin-top: 2px; font: 400 13px/1.2 "Marker Felt", "Segoe Print", cursive; }
+  .cm-gratta-area { position: relative; margin: 6px 0 2px; min-height: 58px; }
+  .cm-gratta-sotto { padding: 2px 0; }
+  .cm-gratta-sotto p, .cm-gratta-sotto ul { margin: 4px 0; padding: 0; list-style: none; font: 500 13px/1.45 var(--font, system-ui); }
+  .cm-gratta canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 3px; cursor: grab; touch-action: none; }
+  .cm-gratta-tasto { display: block; margin-top: 4px; font-size: 11px !important; opacity: .7; }
   .cm-strada { list-style: none; margin: 6px 0 0; padding: 0; }
   .cm-strada li { position: relative; display: flex; gap: 10px; padding: 0 0 12px; }
   .cm-strada li::before { content: ""; position: absolute; left: 7px; top: 16px; bottom: 0; border-left: 3px dashed #1b1b1b; }
@@ -4997,8 +5004,10 @@
     ];
     return consigli.map(function (c, i) {
       if (i < aperti) return '<details class="cm-sez"><summary>' + c.titolo + "</summary>" + c.corpo + "</details>";
-      if (i === aperti) return '<div class="cm-sez cm-chiuso"><span>🔒 ' + c.titolo + '</span><button type="button" class="cm-link" data-cm="sblocca">Sblocca er consiglio</button></div>';
-      return '<div class="cm-sez cm-chiuso cm-dopo"><span>🔒 ' + c.titolo + "</span><small>dopo er consiglio prima</small></div>";
+      if (i === aperti) return '<div class="cm-sez cm-gratta"><div class="cm-sez-tit"><svg class="cm-lucchetto" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>' + c.titolo +
+        '</div><div class="cm-gratta-area"><div class="cm-gratta-sotto">' + c.corpo + '</div><canvas aria-hidden="true"></canvas></div>' +
+        '<button type="button" class="cm-link cm-gratta-tasto" data-cm="sblocca">Nun riesci a grattà? Scoprilo qui</button></div>';
+      return '<div class="cm-sez cm-chiuso"><div class="cm-sez-tit"><svg class="cm-lucchetto" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>' + c.titolo + '</div><small>Se gratta dopo quello prima</small></div>';
     }).join("");
   }
 
@@ -5084,7 +5093,45 @@
            '<button type="button" data-cm="lascia">Lascia</button></div>';
     }
     cmScheda.innerHTML = h + "</div>";
+    cmGratta();
   }
+  // Il consiglio di turno sta sotto uno strato di vernice: si gratta col dito o col mouse.
+  // Tolto circa il 45%, il consiglio si sblocca. Il tasto sotto fa lo stesso senza grattare.
+  function cmSblocca() {
+    if (cm.sblocchi < 3) cm.sblocchi++;
+    cmRender();
+    var aperta = cmScheda.querySelectorAll("details.cm-sez")[cm.sblocchi - 1];
+    if (aperta) aperta.open = true;
+  }
+  function cmGratta() {
+    var cv = cmScheda.querySelector(".cm-gratta canvas"); if (!cv) return;
+    var box = cv.parentNode.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    var w = Math.max(1, Math.round(box.width)), hh = Math.max(1, Math.round(box.height));
+    cv.width = w * dpr; cv.height = hh * dpr;
+    var g = cv.getContext("2d"); g.scale(dpr, dpr);
+    g.fillStyle = "#3b3b3b"; g.fillRect(0, 0, w, hh);
+    var col = ["#E0457B", "#FFD23F", "#2F6FB5", "#5a5a5a"];
+    for (var k = 0; k < 140; k++) { g.fillStyle = col[k % 4]; g.globalAlpha = .55; g.beginPath(); g.arc((k * 37) % w, (k * 53) % hh, 1 + (k % 3), 0, 7); g.fill(); }
+    g.globalAlpha = 1; g.fillStyle = "#FFD23F"; g.font = "18px Impact, 'Arial Narrow Bold', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("GRATTA QUI", w / 2, hh / 2);
+    g.globalCompositeOperation = "destination-out"; g.lineWidth = 30; g.lineCap = g.lineJoin = "round";
+    var giu = false, ultimo = null, passi = 0, fatto = false;
+    function punto(ev) { var r = cv.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; }
+    function quanto() {
+      var d = g.getImageData(0, 0, cv.width, cv.height).data, vuoti = 0, tot = 0;
+      for (var p = 3; p < d.length; p += 4 * 16) { tot++; if (d[p] === 0) vuoti++; }
+      return vuoti / tot;
+    }
+    cv.addEventListener("pointerdown", function (ev) { giu = true; ultimo = punto(ev); cv.setPointerCapture(ev.pointerId); ev.preventDefault(); });
+    cv.addEventListener("pointermove", function (ev) {
+      if (!giu || fatto) return;
+      var p = punto(ev);
+      g.beginPath(); g.moveTo(ultimo[0], ultimo[1]); g.lineTo(p[0], p[1]); g.stroke(); ultimo = p;
+      if (++passi % 8 === 0 && quanto() > .45) { fatto = true; cmSblocca(); }
+    });
+    cv.addEventListener("pointerup", function () { giu = false; if (!fatto && quanto() > .45) { fatto = true; cmSblocca(); } });
+  }
+
   // Il percorso: i 5 muri come tappe di una strada. Quelli presi si vedono (e la mappa ci va),
   // quello di adesso e' "lo stai cercando", i prossimi restano chiusi finche' non prendi quello prima.
   function cmRoadmap() {
@@ -5128,7 +5175,7 @@
     var b = ev.target.closest("[data-cm]"); if (!b) return;
     var az = b.getAttribute("data-cm"), v = b.getAttribute("data-v");
     if (az === "chiudi") return cmChiudi();
-    if (az === "sblocca") { if (cm.sblocchi < 3) cm.sblocchi++; cmRender(); var aperta = cmScheda.querySelectorAll("details.cm-sez")[cm.sblocchi - 1]; if (aperta) aperta.open = true; return; }
+    if (az === "sblocca") return cmSblocca();
     if (az === "roadmap") return cmRoadmap();
     if (az === "torna") return cmRender();
     if (az === "vai") { var m = serviziDati[+v]; if (m) cm2D(function () { map.flyTo(m.latlng, 18, { duration: .8 }); }); return; }
