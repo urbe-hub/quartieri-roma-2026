@@ -118,6 +118,15 @@
   .cm-bottoni { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .cm-bottoni button { border: 2px solid #1b1b1b; background: #fff; color: #1b1b1b; padding: 7px 10px; font: 400 14px/1 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
   .cm-bottoni .cm-pieno { background: #1b1b1b; color: #FFD23F; }
+  .cm-sez { margin: 8px 0 0; border-top: 2px dashed rgba(0,0,0,.25); padding-top: 6px; }
+  .cm-sez summary { cursor: pointer; list-style: none; font: 400 16px/1.2 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+  .cm-sez summary::-webkit-details-marker { display: none; }
+  .cm-sez summary::before { content: "+ "; color: #E0457B; }
+  .cm-sez[open] summary::before { content: "– "; }
+  .cm-sez p, .cm-sez ul { margin: 6px 0 2px; padding: 0; list-style: none; font: 500 13px/1.45 var(--font, system-ui); }
+  .cm-sez li { margin: 3px 0; }
+  .cm-sez a, .cm-link { color: #c8102e; font-weight: 700; }
+  .cm-link { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; text-align: left; }
   .cm-scatta { display: inline-block; border: 2px solid #1b1b1b; padding: 7px 10px; font: 400 14px/1 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
   .cm-basta { font: 400 14px/1.3 "Marker Felt", "Segoe Print", cursive; }
   .cm-esito { margin: 8px 0 0; padding: 6px 9px; background: #FFD23F; font: 400 18px/1.15 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .02em; transform: rotate(-1deg); }
@@ -4941,6 +4950,35 @@
   }
   function cmBersaglio() { return cm.attiva ? cm.attiva.tappe[cm.tappa] : null; }
 
+  // Le card si aprono a sezioni: come arrivarci (indicazioni a piedi e fermate vicine, dai
+  // servizi della mappa), dove si trova (zona, con la scheda del quartiere), altri muri vicini.
+  var CM_FERMATE = { metro: "Metro", tram: "Tram", treno: "Treno" };
+  function cmPiedi(d) { return Math.max(1, Math.round(d / 80)) + " min a piedi"; }
+  function cmVicini(o, filtro, max, raggio) {
+    return serviziDati.filter(function (x) { return x !== o && filtro(x); })
+      .map(function (x) { return { o: x, d: cmDist(o.latlng, x.latlng) }; })
+      .filter(function (x) { return x.d <= raggio; })
+      .sort(function (a, b) { return a.d - b.d; }).slice(0, max);
+  }
+  function cmSezioni(o) {
+    var fermate = cmVicini(o, function (x) { return CM_FERMATE[x.props.categoria]; }, 3, 1200);
+    var muri = cmVicini(o, function (x) { return x.props.categoria === "street_art"; }, 3, 800);
+    var dest = o.latlng.lat.toFixed(5) + "," + o.latlng.lng.toFixed(5);
+    var h = '<details class="cm-sez"><summary>Come arrivarci</summary>' +
+      '<p><a href="https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&amp;route=%3B' + encodeURIComponent(dest) +
+      '" target="_blank" rel="noopener">Indicazioni a piedi</a> (OpenStreetMap: metti da dove parti)</p>' +
+      (fermate.length ? "<ul>" + fermate.map(function (f) {
+        return "<li><b>" + CM_FERMATE[f.o.props.categoria] + "</b> " + cmEsc(f.o.props.nome) +
+          (f.o.props.dettaglio ? " · " + cmEsc(f.o.props.dettaglio) : "") + " · " + cmPiedi(f.d) + "</li>";
+      }).join("") + "</ul>" : "<p>Nessuna fermata di metro, tram o treno entro 1,2 km: meglio l'autobus.</p>") + "</details>";
+    h += '<details class="cm-sez"><summary>Dove si trova</summary><p>' + cmEsc(cmTitolo(cmArea(o))) + ", Municipio " + cmEsc(o.props.municipio) +
+      '</p><button type="button" class="cm-link" data-cm="quartiere">Apri la scheda del quartiere</button></details>';
+    h += '<details class="cm-sez"><summary>Altri muri vicini</summary>' + (muri.length ? "<ul>" + muri.map(function (m) {
+        return '<li><button type="button" class="cm-link" data-cm="vai" data-v="' + serviziDati.indexOf(m.o) + '">' + cmEsc(m.o.props.nome) + "</button> · " + cmPiedi(m.d) + "</li>";
+      }).join("") + "</ul>" : "<p>Qui intorno nessun altro muro sulla mappa. Ne conosci uno? Mappalo su OpenStreetMap.</p>") + "</details>";
+    return h;
+  }
+
   // al massimo tre indizi, e basta
   function cmIndizi(o) {
     var art = cmArtista(o), out = [];
@@ -5002,6 +5040,7 @@
         (cm.foto ? "Foto di questa visita: " + cm.foto + ". " : "") + "Mandarle alla community: in arrivo.</p>";
     } else {
       var o = cmBersaglio(), c = cm.attiva;
+      cm.mostrata = o;
       h += '<p class="cm-sotto">' + cmEsc(c.nome) + " · " + CM_MODI.filter(function (m) { return m.id === cm.modo; })[0].nome + "</p>";
       h += '<div class="cm-passi">' + c.tappe.map(function (_, i) { return "<i" + (i < cm.tappa ? ' class="ok"' : i === cm.tappa ? ' class="ora"' : "") + "></i>"; }).join("") + "</div>";
       h += '<h2 class="cm-titolo cm-piccolo">Muro ' + (cm.tappa + 1) + " de " + c.tappe.length + "</h2>";
@@ -5013,6 +5052,7 @@
         h += '<div class="cm-bottoni"><button type="button" data-cm="scotta-mappa">Scotta qui?</button><button type="button" data-cm="scotta-io">Scotta dove sto?</button></div>';
       } else {
         h += '<ol class="cm-note"><li><b>!</b><span>«' + cmEsc(o.props.nome) + "», " + cmEsc(cmTitolo(cmArea(o))) + ". Er punto è sulla mappa.</span></li></ol>";
+        h += cmSezioni(o);
       }
       if (msg) h += '<p class="cm-esito">' + cmEsc(msg) + "</p>";
       h += '<div class="cm-bottoni">' + (cm.vicino === o
@@ -5023,6 +5063,7 @@
     cmScheda.innerHTML = h + "</div>";
   }
   function cmRacconto(o, url) {
+    cm.mostrata = o;
     var art = cmArtista(o), anno = cmAnno(o), fonte = /Turismo Roma/.test(o.props.dettaglio) ? "scheda di Turismo Roma (Roma Capitale)" : "OpenStreetMap";
     var h = '<div class="cm-foglio"><span class="cm-nastro sx"></span><span class="cm-nastro dx"></span>' +
       '<button class="cm-chiudi" type="button" data-cm="chiudi" aria-label="Chiudi">&times;</button>' +
@@ -5031,6 +5072,7 @@
       '<ol class="cm-note"><li><b>«</b><span>' + cmEsc(o.props.nome) + "</span></li>" +
       "<li><b>✎</b><span>" + (art ? cmEsc(art) : "Artista da scoprire: se lo sai, dillo alla mappa") + (anno ? ", " + anno : "") + "</span></li>" +
       "<li><b>⌖</b><span>" + cmEsc(cmTitolo(cmArea(o))) + ", Municipio " + cmEsc(o.props.municipio) + "</span></li></ol>" +
+      cmSezioni(o) +
       '<p class="cm-intanto">Fonte: ' + fonte + ". La foto resta sul tuo telefono. Mandarla alla community per avere la storia completa: in arrivo.</p>" +
       '<div class="cm-bottoni"><button type="button" class="cm-pieno" data-cm="avanti">' + (cm.tappa + 1 < cm.attiva.tappe.length ? "Prossimo muro" : "Fine della caccia") + "</button></div></div>";
     cmScheda.innerHTML = h;
@@ -5048,6 +5090,12 @@
     var b = ev.target.closest("[data-cm]"); if (!b) return;
     var az = b.getAttribute("data-cm"), v = b.getAttribute("data-v");
     if (az === "chiudi") return cmChiudi();
+    if (az === "vai") { var m = serviziDati[+v]; if (m) cm2D(function () { map.flyTo(m.latlng, 18, { duration: .8 }); }); return; }
+    if (az === "quartiere") {
+      var ob = cm.mostrata;
+      for (var k = 0; ob && k < entries.length; k++) if (entries[k].feature.properties.codice === ob.props.codice_area) { cm2D(function (e) { return function () { selezionaEntry(e, false); }; }(entries[k])); break; }
+      return;
+    }
     if (az === "modo") { cm.modo = v; cmRender(); }
     if (az === "inizia") { cm.attiva = cm.cacce.filter(function (c) { return c.id === v; })[0]; cm.tappa = 0; cm.indizi = 1; cm.vicino = null; cmRender(); cmDisegnaMappa(); cmInquadra(); }
     if (az === "indizio" && cm.indizi < 3) { cm.indizi++; cmRender(); cmDisegnaMappa(); cmInquadra(); }
