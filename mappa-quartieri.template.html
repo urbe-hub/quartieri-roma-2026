@@ -112,7 +112,21 @@
   .cm-caccia { margin-bottom: 5px; transform: rotate(-.4deg); }
   .cm-caccia:nth-child(odd) { transform: rotate(.5deg); }
   .cm-caccia:hover, .cm-modi button:hover { background: #fff6cf; }
-  .cm-passi { display: flex; gap: 6px; margin: 4px 0 6px; }
+  .cm-passi { display: flex; align-items: center; gap: 6px; margin: 4px 0 6px; padding: 4px 0; border: 0; background: none; cursor: pointer; }
+  .cm-passi span { margin-left: 4px; font: 400 13px/1 "Marker Felt", "Segoe Print", cursive; text-decoration: underline; color: #1b1b1b; }
+  .cm-chiuso { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 400 15px/1.2 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .04em; text-transform: uppercase; opacity: .9; }
+  .cm-chiuso .cm-link { font: 700 12px/1.2 var(--font, system-ui); text-transform: none; letter-spacing: 0; }
+  .cm-dopo { opacity: .45; } .cm-dopo small { font: 500 11px/1.2 var(--font, system-ui); text-transform: none; letter-spacing: 0; }
+  .cm-strada { list-style: none; margin: 6px 0 0; padding: 0; }
+  .cm-strada li { position: relative; display: flex; gap: 10px; padding: 0 0 12px; }
+  .cm-strada li::before { content: ""; position: absolute; left: 7px; top: 16px; bottom: 0; border-left: 3px dashed #1b1b1b; }
+  .cm-strada li.fine::before { display: none; }
+  .cm-strada i { flex: none; width: 14px; height: 14px; margin: 2px 0 0 2px; border: 2px solid #1b1b1b; background: #fff; transform: rotate(45deg); }
+  .cm-strada li.ok i { background: #1b1b1b; } .cm-strada li.ora i { background: #E0457B; } .cm-strada li.fine i { background: #c8102e; border-color: #c8102e; }
+  .cm-strada li.chiuso { opacity: .55; }
+  .cm-strada b { display: block; font: 400 16px/1.1 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .03em; text-transform: uppercase; }
+  .cm-strada span, .cm-strada small, .cm-strada .cm-link { display: block; font: 400 14px/1.3 "Marker Felt", "Segoe Print", cursive; }
+  .cm-strada small { font: 500 11px/1.3 var(--font, system-ui); opacity: .75; }
   .cm-passi i { width: 14px; height: 14px; border: 2px solid #1b1b1b; transform: rotate(45deg); }
   .cm-passi i.ok { background: #1b1b1b; } .cm-passi i.ora { background: #E0457B; }
   .cm-bottoni { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
@@ -136,7 +150,7 @@
   #caccia-muri-mirino[hidden] { display: none; }
   #caccia-muri-mirino span { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; background: #c8102e; border-radius: 50%; }
   @media (max-width: 720px) { #caccia-muri-scheda { right: 16px; left: 16px; width: auto; top: 64px; bottom: auto; max-height: calc(100% - 300px); } }
-  @media (prefers-reduced-motion: no-preference) { #caccia-muri-scheda:not([hidden]) .cm-foglio { animation: cm-attacca .28s ease-out; } }
+  @media (prefers-reduced-motion: no-preference) { #caccia-muri-scheda.cm-appena .cm-foglio { animation: cm-attacca .28s ease-out; } }
   @keyframes cm-attacca { from { transform: rotate(-6deg) scale(.92); opacity: 0; } }
 </style>
 <style>
@@ -4905,7 +4919,7 @@
     { id: "zona", nome: "Indizi de zona", testo: "Fino a 3 indizi, er cerchio se stringe." },
     { id: "dritto", nome: "Da dritto", testo: "Te faccio vede' dov'è. Niente indizi." }
   ];
-  var cm = { modo: "zona", cacce: null, attiva: null, tappa: 0, indizi: 1, foto: 0, url: null, vicino: null, fatte: {} };
+  var cm = { modo: "zona", cacce: null, attiva: null, tappa: 0, indizi: 1, sblocchi: 0, foto: 0, url: null, vicino: null, fatte: {} };
   var cmStrato = L.layerGroup().addTo(map);
   var cmScheda = document.createElement("div");
   cmScheda.id = "caccia-muri-scheda"; cmScheda.hidden = true;
@@ -4960,23 +4974,32 @@
       .filter(function (x) { return x.d <= raggio; })
       .sort(function (a, b) { return a.d - b.d; }).slice(0, max);
   }
-  function cmSezioni(o) {
+  // I consigli si sbloccano uno alla volta, dal meno al piu' rivelatore: dove si trova,
+  // altri muri vicini (senza i muri ancora da trovare in questa caccia), come arrivarci.
+  // "aperti" = quanti sono sbloccati: 3 in "Da dritto" e dopo la foto.
+  function cmSezioni(o, aperti) {
+    var prossimi = cm.attiva ? cm.attiva.tappe.slice(cm.tappa) : [];
     var fermate = cmVicini(o, function (x) { return CM_FERMATE[x.props.categoria]; }, 3, 1200);
-    var muri = cmVicini(o, function (x) { return x.props.categoria === "street_art"; }, 3, 800);
+    var muri = cmVicini(o, function (x) { return x.props.categoria === "street_art" && prossimi.indexOf(x) < 0; }, 3, 800);
     var dest = o.latlng.lat.toFixed(5) + "," + o.latlng.lng.toFixed(5);
-    var h = '<details class="cm-sez"><summary>Come arrivarci</summary>' +
-      '<p><a href="https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&amp;route=%3B' + encodeURIComponent(dest) +
-      '" target="_blank" rel="noopener">Indicazioni a piedi</a> (OpenStreetMap: metti da dove parti)</p>' +
-      (fermate.length ? "<ul>" + fermate.map(function (f) {
-        return "<li><b>" + CM_FERMATE[f.o.props.categoria] + "</b> " + cmEsc(f.o.props.nome) +
-          (f.o.props.dettaglio ? " · " + cmEsc(f.o.props.dettaglio) : "") + " · " + cmPiedi(f.d) + "</li>";
-      }).join("") + "</ul>" : "<p>Nessuna fermata di metro, tram o treno entro 1,2 km: meglio l'autobus.</p>") + "</details>";
-    h += '<details class="cm-sez"><summary>Dove si trova</summary><p>' + cmEsc(cmTitolo(cmArea(o))) + ", Municipio " + cmEsc(o.props.municipio) +
-      '</p><button type="button" class="cm-link" data-cm="quartiere">Apri la scheda del quartiere</button></details>';
-    h += '<details class="cm-sez"><summary>Altri muri vicini</summary>' + (muri.length ? "<ul>" + muri.map(function (m) {
-        return '<li><button type="button" class="cm-link" data-cm="vai" data-v="' + serviziDati.indexOf(m.o) + '">' + cmEsc(m.o.props.nome) + "</button> · " + cmPiedi(m.d) + "</li>";
-      }).join("") + "</ul>" : "<p>Qui intorno nessun altro muro sulla mappa. Ne conosci uno? Mappalo su OpenStreetMap.</p>") + "</details>";
-    return h;
+    var consigli = [
+      { titolo: "Dove si trova", corpo: "<p>" + cmEsc(cmTitolo(cmArea(o))) + ", Municipio " + cmEsc(o.props.municipio) +
+        '</p><button type="button" class="cm-link" data-cm="quartiere">Apri la scheda del quartiere</button>' },
+      { titolo: "Altri muri vicini", corpo: muri.length ? "<ul>" + muri.map(function (m) {
+          return '<li><button type="button" class="cm-link" data-cm="vai" data-v="' + serviziDati.indexOf(m.o) + '">' + cmEsc(m.o.props.nome) + "</button> · " + cmPiedi(m.d) + "</li>";
+        }).join("") + "</ul>" : "<p>Qui intorno nessun altro muro sulla mappa. Ne conosci uno? Mappalo su OpenStreetMap.</p>" },
+      { titolo: "Come arrivarci", corpo: '<p><a href="https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&amp;route=%3B' + encodeURIComponent(dest) +
+        '" target="_blank" rel="noopener">Indicazioni a piedi</a> (OpenStreetMap: metti da dove parti)</p>' +
+        (fermate.length ? "<ul>" + fermate.map(function (f) {
+          return "<li><b>" + CM_FERMATE[f.o.props.categoria] + "</b> " + cmEsc(f.o.props.nome) +
+            (f.o.props.dettaglio ? " · " + cmEsc(f.o.props.dettaglio) : "") + " · " + cmPiedi(f.d) + "</li>";
+        }).join("") + "</ul>" : "<p>Nessuna fermata di metro, tram o treno entro 1,2 km: meglio l'autobus.</p>") }
+    ];
+    return consigli.map(function (c, i) {
+      if (i < aperti) return '<details class="cm-sez"><summary>' + c.titolo + "</summary>" + c.corpo + "</details>";
+      if (i === aperti) return '<div class="cm-sez cm-chiuso"><span>🔒 ' + c.titolo + '</span><button type="button" class="cm-link" data-cm="sblocca">Sblocca er consiglio</button></div>';
+      return '<div class="cm-sez cm-chiuso cm-dopo"><span>🔒 ' + c.titolo + "</span><small>dopo er consiglio prima</small></div>";
+    }).join("");
   }
 
   // al massimo tre indizi, e basta
@@ -5042,7 +5065,7 @@
       var o = cmBersaglio(), c = cm.attiva;
       cm.mostrata = o;
       h += '<p class="cm-sotto">' + cmEsc(c.nome) + " · " + CM_MODI.filter(function (m) { return m.id === cm.modo; })[0].nome + "</p>";
-      h += '<div class="cm-passi">' + c.tappe.map(function (_, i) { return "<i" + (i < cm.tappa ? ' class="ok"' : i === cm.tappa ? ' class="ora"' : "") + "></i>"; }).join("") + "</div>";
+      h += '<button type="button" class="cm-passi" data-cm="roadmap" aria-label="Il percorso della caccia">' + c.tappe.map(function (_, i) { return "<i" + (i < cm.tappa ? ' class="ok"' : i === cm.tappa ? ' class="ora"' : "") + "></i>"; }).join("") + "<span>percorso</span></button>";
       h += '<h2 class="cm-titolo cm-piccolo">Muro ' + (cm.tappa + 1) + " de " + c.tappe.length + "</h2>";
       if (cm.modo === "zona") {
         h += '<ol class="cm-note">' + cmIndizi(o).slice(0, cm.indizi).map(function (x, i) { return "<li><b>" + (i + 1) + "</b><span>" + cmEsc(x) + "</span></li>"; }).join("") + "</ol>";
@@ -5052,8 +5075,8 @@
         h += '<div class="cm-bottoni"><button type="button" data-cm="scotta-mappa">Scotta qui?</button><button type="button" data-cm="scotta-io">Scotta dove sto?</button></div>';
       } else {
         h += '<ol class="cm-note"><li><b>!</b><span>«' + cmEsc(o.props.nome) + "», " + cmEsc(cmTitolo(cmArea(o))) + ". Er punto è sulla mappa.</span></li></ol>";
-        h += cmSezioni(o);
       }
+      h += '<p class="cm-etichetta">Consigli</p>' + cmSezioni(o, cm.modo === "dritto" ? 3 : cm.sblocchi);
       if (msg) h += '<p class="cm-esito">' + cmEsc(msg) + "</p>";
       h += '<div class="cm-bottoni">' + (cm.vicino === o
              ? '<label class="cm-pieno cm-scatta" for="caccia-muri-foto">Scatta la foto</label>'
@@ -5061,6 +5084,21 @@
            '<button type="button" data-cm="lascia">Lascia</button></div>';
     }
     cmScheda.innerHTML = h + "</div>";
+  }
+  // Il percorso: i 5 muri come tappe di una strada. Quelli presi si vedono (e la mappa ci va),
+  // quello di adesso e' "lo stai cercando", i prossimi restano chiusi finche' non prendi quello prima.
+  function cmRoadmap() {
+    var c = cm.attiva;
+    var h = '<div class="cm-foglio"><span class="cm-nastro sx"></span><span class="cm-nastro dx"></span>' +
+      '<button class="cm-chiudi" type="button" data-cm="chiudi" aria-label="Chiudi">&times;</button>' +
+      '<p class="cm-sotto">' + cmEsc(c.nome) + '</p><h2 class="cm-titolo cm-piccolo">Er percorso</h2><ol class="cm-strada">' +
+      c.tappe.map(function (o, i) {
+        if (i < cm.tappa) return '<li class="ok"><i></i><div><b>Muro ' + (i + 1) + '</b><button type="button" class="cm-link" data-cm="vai" data-v="' + serviziDati.indexOf(o) + '">' + cmEsc(o.props.nome) + "</button><small>preso ✓</small></div></li>";
+        if (i === cm.tappa) return '<li class="ora"><i></i><div><b>Muro ' + (i + 1) + "</b><span>Lo stai cercando</span><small>" + (cm.modo === "dritto" ? cmEsc(o.props.nome) : "consigli sbloccati: " + cm.sblocchi + "/3") + "</small></div></li>";
+        return '<li class="chiuso"><i></i><div><b>Muro ' + (i + 1) + "</b><span>🔒 Se sblocca prendendo er muro " + i + "</span></div></li>";
+      }).join("") + '<li class="fine"><i></i><div><b>Fine</b><span>La caccia è tua</span></div></li></ol>' +
+      '<div class="cm-bottoni"><button type="button" class="cm-pieno" data-cm="torna">Torna ar muro</button></div></div>';
+    cmScheda.innerHTML = h;
   }
   function cmRacconto(o, url) {
     cm.mostrata = o;
@@ -5072,7 +5110,7 @@
       '<ol class="cm-note"><li><b>«</b><span>' + cmEsc(o.props.nome) + "</span></li>" +
       "<li><b>✎</b><span>" + (art ? cmEsc(art) : "Artista da scoprire: se lo sai, dillo alla mappa") + (anno ? ", " + anno : "") + "</span></li>" +
       "<li><b>⌖</b><span>" + cmEsc(cmTitolo(cmArea(o))) + ", Municipio " + cmEsc(o.props.municipio) + "</span></li></ol>" +
-      cmSezioni(o) +
+      cmSezioni(o, 3) +
       '<p class="cm-intanto">Fonte: ' + fonte + ". La foto resta sul tuo telefono. Mandarla alla community per avere la storia completa: in arrivo.</p>" +
       '<div class="cm-bottoni"><button type="button" class="cm-pieno" data-cm="avanti">' + (cm.tappa + 1 < cm.attiva.tappe.length ? "Prossimo muro" : "Fine della caccia") + "</button></div></div>";
     cmScheda.innerHTML = h;
@@ -5090,6 +5128,9 @@
     var b = ev.target.closest("[data-cm]"); if (!b) return;
     var az = b.getAttribute("data-cm"), v = b.getAttribute("data-v");
     if (az === "chiudi") return cmChiudi();
+    if (az === "sblocca") { if (cm.sblocchi < 3) cm.sblocchi++; cmRender(); var aperta = cmScheda.querySelectorAll("details.cm-sez")[cm.sblocchi - 1]; if (aperta) aperta.open = true; return; }
+    if (az === "roadmap") return cmRoadmap();
+    if (az === "torna") return cmRender();
     if (az === "vai") { var m = serviziDati[+v]; if (m) cm2D(function () { map.flyTo(m.latlng, 18, { duration: .8 }); }); return; }
     if (az === "quartiere") {
       var ob = cm.mostrata;
@@ -5097,7 +5138,7 @@
       return;
     }
     if (az === "modo") { cm.modo = v; cmRender(); }
-    if (az === "inizia") { cm.attiva = cm.cacce.filter(function (c) { return c.id === v; })[0]; cm.tappa = 0; cm.indizi = 1; cm.vicino = null; cmRender(); cmDisegnaMappa(); cmInquadra(); }
+    if (az === "inizia") { cm.attiva = cm.cacce.filter(function (c) { return c.id === v; })[0]; cm.tappa = 0; cm.indizi = 1; cm.sblocchi = 0; cm.vicino = null; cmRender(); cmDisegnaMappa(); cmInquadra(); }
     if (az === "indizio" && cm.indizi < 3) { cm.indizi++; cmRender(); cmDisegnaMappa(); cmInquadra(); }
     if (az === "scotta-mappa") cmRender("Er mirino: " + cmTemperatura(cmDist(map.getCenter(), cmBersaglio().latlng)));
     if (az === "scotta-io") cmPosizione(function (ll, o) { cmRender("Da dove stai: " + cmTemperatura(cmDist(ll, o.latlng))); });
@@ -5110,7 +5151,7 @@
     });
     if (az === "lascia") { cm.attiva = null; cm.vicino = null; cmStrato.clearLayers(); cmRender(); cmDisegnaMappa(); }
     if (az === "avanti") {
-      cm.tappa++; cm.indizi = 1; cm.vicino = null;
+      cm.tappa++; cm.indizi = 1; cm.sblocchi = 0; cm.vicino = null;
       if (cm.tappa >= cm.attiva.tappe.length) { cm.fatte[cm.attiva.id] = true; cm.attiva = null; }
       cmRender(); cmDisegnaMappa(); cmInquadra();
     }
@@ -5124,7 +5165,9 @@
     cmRacconto(o, cm.url);
   });
   function cmApri() {
-    cmScheda.hidden = false; cmRender();
+    // l'animazione "attaccato al muro" solo all'apertura, non a ogni tocco
+    cmScheda.hidden = false; cmScheda.classList.add("cm-appena"); cmRender();
+    setTimeout(function () { cmScheda.classList.remove("cm-appena"); }, 320);
     caricaServizi().then(function (ok) { if (ok) { cmPrepara(); cmRender(); cmDisegnaMappa(); } else cmRender("Le opere nun se caricano: riprova."); });
   }
   function cmChiudi() { cmScheda.hidden = true; cmDisegnaMappa(); }
