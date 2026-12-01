@@ -119,6 +119,13 @@
   .cm-lucchetto { width: 13px; height: 13px; flex: none; color: #1b1b1b; }
   .cm-chiuso { opacity: .5; }
   .cm-chiuso small { display: block; margin-top: 2px; font: 400 13px/1.2 "Marker Felt", "Segoe Print", cursive; }
+  .cm-turno .cm-sez-tit { justify-content: flex-start; }
+  .cm-scopri { display: inline-block; margin-top: 4px; font: 400 14px/1.2 "Marker Felt", "Segoe Print", cursive !important; }
+  .cm-domanda, .cm-vago { margin: 5px 0 4px; font: 400 15px/1.3 "Marker Felt", "Segoe Print", "Bradley Hand", cursive; }
+  .cm-vago { padding: 6px 8px; background: #FFD23F; transform: rotate(-.6deg); }
+  .cm-scelta { display: flex; gap: 6px; flex-wrap: wrap; }
+  .cm-scelta button { border: 2px solid #1b1b1b; background: #fff; color: #1b1b1b; padding: 6px 9px; font: 400 13px/1 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+  .cm-scelta button:first-child { background: #1b1b1b; color: #FFD23F; }
   .cm-gratta-area { position: relative; margin: 6px 0 2px; min-height: 58px; }
   .cm-gratta-sotto { padding: 2px 0; }
   .cm-gratta-sotto p, .cm-gratta-sotto ul { margin: 4px 0; padding: 0; list-style: none; font: 500 13px/1.45 var(--font, system-ui); }
@@ -4926,7 +4933,7 @@
     { id: "zona", nome: "Indizi de zona", testo: "Fino a 3 indizi, er cerchio se stringe." },
     { id: "dritto", nome: "Da dritto", testo: "Te faccio vede' dov'è. Niente indizi." }
   ];
-  var cm = { modo: "zona", cacce: null, attiva: null, tappa: 0, indizi: 1, sblocchi: 0, foto: 0, url: null, vicino: null, fatte: {} };
+  var cm = { modo: "zona", cacce: null, attiva: null, tappa: 0, indizi: 1, sblocchi: 0, fase: "chiuso", foto: 0, url: null, vicino: null, fatte: {} };
   var cmStrato = L.layerGroup().addTo(map);
   var cmScheda = document.createElement("div");
   cmScheda.id = "caccia-muri-scheda"; cmScheda.hidden = true;
@@ -4984,11 +4991,24 @@
   // I consigli si sbloccano uno alla volta, dal meno al piu' rivelatore: dove si trova,
   // altri muri vicini (senza i muri ancora da trovare in questa caccia), come arrivarci.
   // "aperti" = quanti sono sbloccati: 3 in "Da dritto" e dopo la foto.
+  function cmVerso(a, b) {
+    var dy = b.lat - a.lat, dx = (b.lng - a.lng) * Math.cos(a.lat * Math.PI / 180);
+    var ang = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
+    return ["nord", "nord-est", "est", "sud-est", "sud", "sud-ovest", "ovest", "nord-ovest"][Math.round(ang / 45) % 8];
+  }
   function cmSezioni(o, aperti) {
     var prossimi = cm.attiva ? cm.attiva.tappe.slice(cm.tappa) : [];
     var fermate = cmVicini(o, function (x) { return CM_FERMATE[x.props.categoria]; }, 3, 1200);
     var muri = cmVicini(o, function (x) { return x.props.categoria === "street_art" && prossimi.indexOf(x) < 0; }, 3, 800);
     var dest = o.latlng.lat.toFixed(5) + "," + o.latlng.lng.toFixed(5);
+    var zona = cmTitolo(cmArea(o)), vic = muri[0], fer = fermate[0];
+    var vaghi = [
+      "Er nome della zona comincia co' «" + (zona.charAt(0) || "?") + "» e ha " + zona.replace(/[^A-Za-zÀ-ú]/g, "").length + " lettere. Sta ner Municipio " + o.props.municipio + ".",
+      vic ? "Qui intorno ce ne stanno " + muri.length + " de muri. Er più vicino sta a " + cmPiedi(vic.d) + ", verso " + cmVerso(o.latlng, vic.o.latlng) + "."
+          : "Questo muro sta da solo: intorno nun ce n'è un altro sulla mappa.",
+      fer ? "Ce arrivi " + ({ metro: "co' la metro", tram: "cor tram", treno: "cor treno" })[fer.o.props.categoria] + ": la fermata sta a meno de " + (Math.ceil(fer.d / 80 / 5) * 5) + " minuti a piedi."
+          : "Niente metro, tram o treno qui vicino: autobus o gambe."
+    ];
     var consigli = [
       { titolo: "Dove si trova", corpo: "<p>" + cmEsc(cmTitolo(cmArea(o))) + ", Municipio " + cmEsc(o.props.municipio) +
         '</p><button type="button" class="cm-link" data-cm="quartiere">Apri la scheda del quartiere</button>' },
@@ -5004,10 +5024,18 @@
     ];
     return consigli.map(function (c, i) {
       if (i < aperti) return '<details class="cm-sez"><summary>' + c.titolo + "</summary>" + c.corpo + "</details>";
+      if (i === aperti && cm.fase !== "gratta") {
+        var tit = '<div class="cm-sez cm-turno"><div class="cm-sez-tit"><svg class="cm-lucchetto" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>' + c.titolo + "</div>";
+        if (cm.fase === "domanda") return tit + '<p class="cm-domanda">Vuoi provà a scoprillo da solo? Basta pensacce un po\'.</p>' +
+          '<div class="cm-scelta"><button type="button" data-cm="prova">Sì, ce provo</button><button type="button" data-cm="gratta">No, fammi grattà</button></div></div>';
+        if (cm.fase === "vago") return tit + '<p class="cm-vago">' + cmEsc(vaghi[i]) + "</p>" +
+          '<button type="button" class="cm-link" data-cm="gratta">Niente, me arrendo: gratta</button></div>';
+        return tit + '<button type="button" class="cm-link cm-scopri" data-cm="scopri">Scoprilo</button></div>';
+      }
       if (i === aperti) return '<div class="cm-sez cm-gratta"><div class="cm-sez-tit"><svg class="cm-lucchetto" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>' + c.titolo +
         '</div><div class="cm-gratta-area"><div class="cm-gratta-sotto">' + c.corpo + '</div><canvas aria-hidden="true"></canvas></div>' +
         '<button type="button" class="cm-link cm-gratta-tasto" data-cm="sblocca">Nun riesci a grattà? Scoprilo qui</button></div>';
-      return '<div class="cm-sez cm-chiuso"><div class="cm-sez-tit"><svg class="cm-lucchetto" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>' + c.titolo + '</div><small>Se gratta dopo quello prima</small></div>';
+      return '<div class="cm-sez cm-chiuso"><div class="cm-sez-tit"><svg class="cm-lucchetto" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>' + c.titolo + '</div><small>Se scopre dopo quello prima</small></div>';
     }).join("");
   }
 
@@ -5099,6 +5127,7 @@
   // Tolto circa il 45%, il consiglio si sblocca. Il tasto sotto fa lo stesso senza grattare.
   function cmSblocca() {
     if (cm.sblocchi < 3) cm.sblocchi++;
+    cm.fase = "chiuso";
     cmRender();
     var aperta = cmScheda.querySelectorAll("details.cm-sez")[cm.sblocchi - 1];
     if (aperta) aperta.open = true;
@@ -5176,6 +5205,9 @@
     var az = b.getAttribute("data-cm"), v = b.getAttribute("data-v");
     if (az === "chiudi") return cmChiudi();
     if (az === "sblocca") return cmSblocca();
+    if (az === "scopri") { cm.fase = "domanda"; return cmRender(); }
+    if (az === "prova") { cm.fase = "vago"; return cmRender(); }
+    if (az === "gratta") { cm.fase = "gratta"; return cmRender(); }
     if (az === "roadmap") return cmRoadmap();
     if (az === "torna") return cmRender();
     if (az === "vai") { var m = serviziDati[+v]; if (m) cm2D(function () { map.flyTo(m.latlng, 18, { duration: .8 }); }); return; }
@@ -5185,7 +5217,7 @@
       return;
     }
     if (az === "modo") { cm.modo = v; cmRender(); }
-    if (az === "inizia") { cm.attiva = cm.cacce.filter(function (c) { return c.id === v; })[0]; cm.tappa = 0; cm.indizi = 1; cm.sblocchi = 0; cm.vicino = null; cmRender(); cmDisegnaMappa(); cmInquadra(); }
+    if (az === "inizia") { cm.attiva = cm.cacce.filter(function (c) { return c.id === v; })[0]; cm.tappa = 0; cm.indizi = 1; cm.sblocchi = 0; cm.fase = "chiuso"; cm.vicino = null; cmRender(); cmDisegnaMappa(); cmInquadra(); }
     if (az === "indizio" && cm.indizi < 3) { cm.indizi++; cmRender(); cmDisegnaMappa(); cmInquadra(); }
     if (az === "scotta-mappa") cmRender("Er mirino: " + cmTemperatura(cmDist(map.getCenter(), cmBersaglio().latlng)));
     if (az === "scotta-io") cmPosizione(function (ll, o) { cmRender("Da dove stai: " + cmTemperatura(cmDist(ll, o.latlng))); });
@@ -5198,7 +5230,7 @@
     });
     if (az === "lascia") { cm.attiva = null; cm.vicino = null; cmStrato.clearLayers(); cmRender(); cmDisegnaMappa(); }
     if (az === "avanti") {
-      cm.tappa++; cm.indizi = 1; cm.sblocchi = 0; cm.vicino = null;
+      cm.tappa++; cm.indizi = 1; cm.sblocchi = 0; cm.fase = "chiuso"; cm.vicino = null;
       if (cm.tappa >= cm.attiva.tappe.length) { cm.fatte[cm.attiva.id] = true; cm.attiva = null; }
       cmRender(); cmDisegnaMappa(); cmInquadra();
     }
