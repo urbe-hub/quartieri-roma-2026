@@ -295,6 +295,7 @@ CATEGORIA_ICONA = {
     "farmacie": "farmacia.svg",
     "parchi_e_aree_gioco": "parco.svg",
     "musei_e_cultura": "museo.svg",
+    "street_art": "street-art.svg",
     "centri_anziani": "centro-anziani.svg",
     "impianti_sportivi": "sport.svg",
     "mercati": "mercato.svg",

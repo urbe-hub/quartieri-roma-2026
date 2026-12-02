@@ -8,6 +8,11 @@ La mappa è online su [romaquartieri.it](https://romaquartieri.it/).
 
 ## Novità
 
+Con la Caccia ai muri (proposta, non ancora online):
+
+- la street art sulla mappa: 91 opere fra i servizi, sotto Cultura > Street art, da OpenStreetMap e dalle schede di Turismo Roma
+- la Caccia ai muri: una caccia al tesoro urbana sulle opere, dal badge «gioca» sopra «Dove sono» (vedi "Caccia ai muri")
+
 Con la lente Trasporti (in anteprima, non ancora online):
 
 - la lente Trasporti: bus, tram, metro, Cotral e treni dentro Roma, con gli orari programmati; per ogni linea il percorso nelle due direzioni, le fermate in ordine e le partenze del giorno, per ogni fermata le linee che passano, dove vanno e le prossime partenze, e la vista Copertura con la quota di residenti che ha un mezzo frequente vicino, area per area (vedi "Trasporti: rete e copertura")
@@ -184,6 +189,35 @@ Gli eventi non portano mai testo scritto da chi visita né la sua posizione, sol
 Con Global Privacy Control acceso la pagina non manda nulla, come con Do Not Track.
 
 Si contano solo i gesti veri: non la guida alla mappa, non la presentazione, non le aperture da un link o da avanti e indietro.
+
+## Caccia ai muri
+
+Una caccia al tesoro urbana sulle opere di street art della mappa. Si apre dal badge tondo «gioca», sopra il pulsante «Dove sono»: tutto il gioco sta in un manifesto attaccato a un muro di mattoni.
+
+**Le opere.** 91 opere nella categoria `street_art` dei servizi (Cultura > Street art): 76 da OpenStreetMap (`tourism=artwork` con `artwork_type` mural, graffiti o street_art) e 15 dalle schede di Turismo Roma (Blu Art 2025, M.U.Ro, Museo Condominiale di Tor Marancia). Le rifà `prepara_street_art.py`, che riscrive solo quella categoria di `data/servizi/servizi.json`; `--scarica` riscarica da Overpass.
+
+**Come si gioca.**
+
+1. Si sceglie il modo e una delle tre cacce da 5 muri: La Caccia Blu (Blu Art, da Testaccio), Er Giro de Torpigna (Municipio V), Ostiense e Garbatella (Municipio VIII).
+2. Si cerca il muro, in uno dei tre modi:
+   - *Acqua e foco*: un mirino al centro della mappa; «Scotta qui?» usa il mirino, «Scotta dove sto?» la posizione. Le risposte vanno da «Acqua gelata» a «Foco! Ce sei.»
+   - *Indizi de zona*: al massimo 3 indizi (municipio e artista, la zona, il titolo) e un cerchio che si stringe, mai centrato sull'opera;
+   - *Da dritto*: la mappa porta dritta al punto.
+3. Nella card del muro ci sono tre consigli chiusi, dal meno al più rivelatore: Dove si trova, Altri muri vicini (mai quelli ancora da trovare), Come arrivarci (indicazioni a piedi su OpenStreetMap e fermate di metro, tram e treno entro 1,2 km). Si scoprono uno alla volta: «Scoprilo» chiede se vuoi provarci da solo; con sì arriva un indizio più vago, con no un gratta e vinci sotto la vernice spray (con un tasto per chi non riesce a grattare). Ripartono chiusi a ogni muro; in *Da dritto* e dopo la foto sono già aperti.
+4. Sul posto, «So' arrivato: faccio la foto» controlla la posizione vera (entro 100 m); solo allora «Scatta la foto» apre la fotocamera. Dopo lo scatto la card «Preso!» racconta l'opera (titolo, artista e anno, zona, fonte) e si passa al muro dopo.
+5. I 5 rombi in cima alla card aprono «Er percorso»: i muri presi, quello che stai cercando e i prossimi chiusi fino al muro prima.
+6. Mentre giochi, «Fammi vedé la mappa» riduce la card a una striscia con l'essenziale (muro, indizio, «Scotta qui?», «So' arrivato»): la mappa e il mirino restano liberi. In *Acqua e foco* parte già ridotta, sulla zona della caccia.
+7. Alla fine, «La caccia è tua»: i km fatti, le foto e un collage delle 5 foto da salvare sul telefono, fatto nel browser.
+
+**Ogni caccia** dice quanto è lunga, quanto ci vuole a piedi e se è facile («Facile», «Media», «Lunga, meglio in bici o coi mezzi»). Sulla mappa i muri presi restano segnati e uniti da un tratteggio. Dopo la foto la card ha il link all'opera su OpenStreetMap, la ricerca dell'artista su Wikipedia e, se manca l'artista o il titolo, «Lo so io», che apre una nota su OpenStreetMap nel punto giusto.
+
+**La partita nell'indirizzo.** La caccia in corso sta nel parametro `?cm=<caccia>.<muro>.<modo>` (per esempio `?cm=torpigna.2.zona`): dopo un ricaricamento si riprende dal muro giusto, e «Manda er link» manda una caccia a chi vuoi (una classe, un amico). Il resto dell'indirizzo, compreso l'hash della mappa, non cambia.
+
+**Lingue.** Italiano (col romanesco del gioco), inglese, tedesco, spagnolo e cinese. Si parte sempre in italiano; il cambio (IT · EN · DE · ES · 中文 in cima al manifesto) va nel parametro `?cml=`, così un link condiviso porta con sé la lingua. I nomi delle cacce restano in italiano. I testi stanno tutti in `CM_TESTI`, nel template: per una lingua nuova basta aggiungere un blocco.
+
+**Cosa non fa.** Non salva niente nel browser e non manda niente: lo stato vive finché la pagina è aperta e la foto resta sul telefono di chi la scatta. Usa solo font di sistema, quindi la CSP non cambia. Si gioca in 2D: dalla 3D passa da sola alla 2D. Il badge sparisce in modalità presentazione.
+
+**In arrivo.** Mandare la foto alla community per avere la storia completa dell'opera.
 
 ## Antenne (beta)
 

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="street-art-t">
+  <title id="street-art-t">Street art</title>
+  <defs>
+    <linearGradient id="street-art-fondo" x1="0.3" y1="0" x2="0.7" y2="1"><stop offset="0" stop-color="#FFB27A"/><stop offset="1" stop-color="#E0457B"/></linearGradient>
+    <linearGradient id="street-art-luce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.32"/><stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14.5" fill="url(#street-art-fondo)"/>
+  <rect width="64" height="64" rx="14.5" fill="url(#street-art-luce)"/>
+  <rect x="0.5" y="0.5" width="63" height="63" rx="14.0" fill="none" stroke="#3A2420" stroke-opacity="0.12"/>
+  <!-- un muro di mattoni con uno spruzzo, e la bomboletta davanti -->
+  <rect x="9" y="14" width="34" height="36" rx="2" fill="#F7F0E4" stroke="#3A2420" stroke-width="1.4"/>
+  <path d="M9,23 H43 M9,32 H43 M9,41 H43 M20,14 V23 M32,14 V23 M14,23 V32 M26,23 V32 M38,23 V32 M20,32 V41 M32,32 V41 M14,41 V50 M26,41 V50 M38,41 V50" stroke="#3A2420" stroke-opacity="0.25" stroke-width="1"/>
+  <path d="M14,37 C17,27 23,24 27,29 C30,33 33,26 38,24" fill="none" stroke="#8E001C" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M27,29 L27,35 M38,24 L38,28" stroke="#8E001C" stroke-width="1.6" stroke-linecap="round"/>
+  <rect x="42" y="25" width="12" height="25" rx="3" fill="#2F6FB5" stroke="#3A2420" stroke-width="1.4"/>
+  <rect x="42" y="31" width="12" height="7" fill="#FFFFFF" stroke="#3A2420" stroke-width="1"/>
+  <rect x="45" y="20" width="6" height="5" rx="1" fill="#C9A24A" stroke="#3A2420" stroke-width="1.2"/>
+  <circle cx="44" cy="15" r="1.3" fill="#3A2420"/>
+  <circle cx="40.5" cy="17.5" r="1.1" fill="#3A2420"/>
+  <circle cx="43" cy="11.5" r="1" fill="#3A2420"/>
+</svg>
