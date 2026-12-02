@@ -213,7 +213,7 @@ Una caccia al tesoro urbana sulle opere di street art della mappa. Si apre dal b
 
 **La partita nell'indirizzo.** La caccia in corso sta nel parametro `?cm=<caccia>.<muro>.<modo>` (per esempio `?cm=torpigna.2.zona`): dopo un ricaricamento si riprende dal muro giusto, e «Manda er link» manda una caccia a chi vuoi (una classe, un amico). Il resto dell'indirizzo, compreso l'hash della mappa, non cambia.
 
-**Lingue.** Italiano (col romanesco del gioco), inglese, tedesco, spagnolo e cinese. Si parte dalla lingua del telefono (inglese se non è una di queste); il cambio (IT · EN · DE · ES · 中文 in cima al manifesto) va nel parametro `?cml=`, così un link condiviso porta con sé la lingua. I nomi delle cacce restano in italiano. I testi stanno tutti in `CM_TESTI`, nel template: per una lingua nuova basta aggiungere un blocco.
+**Lingue.** Italiano (col romanesco del gioco), inglese, tedesco, spagnolo e cinese. Si parte sempre in italiano; il cambio (IT · EN · DE · ES · 中文 in cima al manifesto) va nel parametro `?cml=`, così un link condiviso porta con sé la lingua. I nomi delle cacce restano in italiano. I testi stanno tutti in `CM_TESTI`, nel template: per una lingua nuova basta aggiungere un blocco.
 
 **Cosa non fa.** Non salva niente nel browser e non manda niente: lo stato vive finché la pagina è aperta e la foto resta sul telefono di chi la scatta. Usa solo font di sistema, quindi la CSP non cambia. Si gioca in 2D: dalla 3D passa da sola alla 2D. Il badge sparisce in modalità presentazione.
 

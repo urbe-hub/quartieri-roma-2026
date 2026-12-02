@@ -72,10 +72,10 @@
   html .leaflet-container .caccia-muri.leaflet-bar a { border-radius: 999px; display: flex; align-items: center; justify-content: center; line-height: normal; padding: 0; }
   html .leaflet-container .caccia-muri.leaflet-bar a svg { display: block; flex: none; }
   .caccia-muri svg { width: 26px; height: 26px; border-radius: 7px; }
-  @media (prefers-reduced-motion: no-preference) { .caccia-muri a { animation: cm-richiamo 1.6s ease-out 1.5s 3; } }
-  @keyframes cm-richiamo { 0% { box-shadow: 0 0 0 0 rgba(224,69,123,.6); } 100% { box-shadow: 0 0 0 16px rgba(224,69,123,0); } }
+  @media (prefers-reduced-motion: no-preference) { .caccia-muri .caccia-etichetta { animation: cm-adesivo .3s ease-out 1.2s 1; } }
+  @keyframes cm-adesivo { from { transform: rotate(-14deg) scale(1.15); } }
   .caccia-muri .caccia-etichetta { position: absolute; top: -8px; right: -12px; padding: 1px 5px 0; background: #111; color: #FFD23F;
-    font: 400 10px/14px Impact, "Haettenschweiler", "Arial Narrow Bold", sans-serif; letter-spacing: .06em; text-transform: uppercase;
+    font: 400 10px/14px var(--cm-stencil); letter-spacing: .06em; text-transform: uppercase;
     transform: rotate(8deg); pointer-events: none; }
   #caccia-muri-scheda { --mattone: #a2492f; --malta: #d8b79c; position: fixed; z-index: 1200; right: 64px; bottom: 120px; width: min(330px, calc(100vw - 32px));
     padding: 14px; border-radius: 4px; box-shadow: 0 14px 34px rgba(0,0,0,.35);
@@ -90,44 +90,44 @@
     clip-path: polygon(0 2%, 6% 0, 18% 1.5%, 33% 0, 51% 1%, 68% 0, 84% 1.5%, 100% 0, 99% 25%, 100% 52%, 98.8% 78%, 100% 100%, 82% 98.6%, 64% 100%, 47% 98.5%, 30% 100%, 12% 98.8%, 0 100%, 1.2% 74%, 0 49%, 1% 23%); }
   .cm-nastro { position: absolute; top: -9px; width: 62px; height: 20px; background: rgba(255,233,160,.78); z-index: 1; }
   .cm-nastro.sx { left: 14px; transform: rotate(-9deg); } .cm-nastro.dx { right: 14px; transform: rotate(7deg); }
-  .cm-titolo { margin: 0 34px 2px 0; font: 400 34px/0.95 Impact, "Haettenschweiler", "Arial Narrow Bold", sans-serif; letter-spacing: .02em;
+  .cm-titolo { margin: 0 34px 2px 0; font: 400 34px/0.95 var(--cm-stencil); letter-spacing: .02em;
     text-transform: uppercase; color: #111; }
   .cm-titolo span { color: #E0457B; }
   .cm-sotto { margin: 0 0 8px; font: 700 13px/1.3 var(--font, system-ui); text-transform: uppercase; letter-spacing: .12em; opacity: .7; }
   .cm-mappa { display: block; width: 100%; height: auto; margin: 2px 0 4px; }
-  .cm-note { margin: 0; padding: 0; list-style: none; font: 400 15px/1.3 "Marker Felt", "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive; }
+  .cm-note { margin: 0; padding: 0; list-style: none; font: 400 15px/1.3 var(--cm-pennarello); }
   .cm-note li { display: flex; gap: 8px; align-items: baseline; margin: 5px 0; }
-  .cm-note li b { flex: none; font: 400 18px/1 Impact, "Arial Narrow Bold", sans-serif; color: #E0457B; }
-  .cm-timbro { position: absolute; right: 14px; top: 64px; padding: 4px 10px 2px; border: 3px solid #c8102e; color: #c8102e; border-radius: 4px;
-    font: 400 18px/1 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .08em; text-transform: uppercase; transform: rotate(-12deg); opacity: .88;
+  .cm-note li b { flex: none; font: 400 18px/1 var(--cm-stencil); color: #E0457B; }
+  .cm-timbro { padding: 4px 10px 2px; border: 3px solid #c8102e; color: #c8102e; border-radius: 4px;
+    font: 400 18px/1 var(--cm-stencil); letter-spacing: .08em; text-transform: uppercase; transform: rotate(-12deg); opacity: .88;
     mix-blend-mode: multiply; pointer-events: none; }
   .cm-intanto { margin: 10px 0 0; padding-top: 8px; border-top: 2px dashed rgba(0,0,0,.25); font: 500 14px/1.4 var(--font, system-ui); }
   .cm-chiudi { position: absolute; top: 8px; right: 8px; z-index: 2; width: 30px; height: 30px; border: 0; background: none; color: #111;
-    font: 400 26px/1 "Marker Felt", "Segoe Print", cursive; cursor: pointer; }
+    font: 400 26px/1 var(--cm-pennarello); cursor: pointer; }
   #caccia-muri-scheda { max-height: calc(100% - 150px); overflow: auto; }
   .cm-piccolo { font-size: 26px; }
-  .cm-etichetta { margin: 10px 0 5px; font: 400 15px/1 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+  .cm-etichetta { margin: 10px 0 5px; font: 400 15px/1 var(--cm-stencil); letter-spacing: .06em; text-transform: uppercase; }
   .cm-modi { display: grid; gap: 5px; }
   .cm-modi button, .cm-caccia { display: block; width: 100%; text-align: left; border: 2px solid #1b1b1b; background: #fff; color: #1b1b1b; padding: 7px 9px; cursor: pointer; border-radius: 2px; }
-  .cm-modi button b, .cm-caccia b { display: block; font: 400 16px/1.1 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .03em; text-transform: uppercase; }
-  .cm-modi button span, .cm-caccia span { font: 400 15px/1.25 "Marker Felt", "Segoe Print", "Bradley Hand", cursive; }
+  .cm-modi button b, .cm-caccia b { display: block; font: 400 16px/1.1 var(--cm-stencil); letter-spacing: .03em; text-transform: uppercase; }
+  .cm-modi button span, .cm-caccia span { font: 400 15px/1.25 var(--cm-pennarello); }
   .cm-modi button[aria-pressed="true"] { background: #FFD23F; box-shadow: 3px 3px 0 #1b1b1b; }
   .cm-caccia { margin-bottom: 5px; transform: rotate(-.4deg); }
-  .cm-caccia:nth-child(odd) { transform: rotate(.5deg); }
+  .cm-caccia.cm-storta { transform: rotate(.6deg); }
   .cm-caccia:hover, .cm-modi button:hover { background: #fff6cf; }
   .cm-passi { display: flex; align-items: center; gap: 6px; margin: 4px 0 6px; padding: 4px 0; border: 0; background: none; cursor: pointer; }
-  .cm-passi span { margin-left: 4px; font: 400 15px/1 "Marker Felt", "Segoe Print", cursive; text-decoration: underline; color: #1b1b1b; }
+  .cm-passi span { margin-left: 4px; font: 400 15px/1 var(--cm-pennarello); text-decoration: underline; color: #1b1b1b; }
   .cm-sez-tit { display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    font: 400 16px/1.2 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+    font: 400 16px/1.2 var(--cm-stencil); letter-spacing: .04em; text-transform: uppercase; }
   .cm-lucchetto { width: 13px; height: 13px; flex: none; color: #1b1b1b; }
   .cm-chiuso { opacity: .5; }
-  .cm-chiuso small { display: block; margin-top: 2px; font: 400 14px/1.2 "Marker Felt", "Segoe Print", cursive; }
+  .cm-chiuso small { display: block; margin-top: 2px; font: 400 14px/1.2 var(--cm-pennarello); }
   .cm-turno .cm-sez-tit { justify-content: flex-start; }
-  .cm-scopri { display: inline-block; margin-top: 4px; font: 400 14px/1.2 "Marker Felt", "Segoe Print", cursive !important; }
-  .cm-domanda, .cm-vago { margin: 5px 0 4px; font: 400 15px/1.3 "Marker Felt", "Segoe Print", "Bradley Hand", cursive; }
+  .cm-scopri { display: inline-block; margin-top: 4px; font: 400 14px/1.2 var(--cm-pennarello) !important; }
+  .cm-domanda, .cm-vago { margin: 5px 0 4px; font: 400 15px/1.3 var(--cm-pennarello); }
   .cm-vago { padding: 6px 8px; background: #FFD23F; transform: rotate(-.6deg); }
   .cm-scelta { display: flex; gap: 6px; flex-wrap: wrap; }
-  .cm-scelta button { border: 2px solid #1b1b1b; background: #fff; color: #1b1b1b; padding: 6px 9px; font: 400 13px/1 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+  .cm-scelta button { border: 2px solid #1b1b1b; background: #fff; color: #1b1b1b; padding: 6px 9px; font: 400 13px/1 var(--cm-stencil); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
   .cm-scelta button:first-child { background: #1b1b1b; color: #FFD23F; }
   .cm-gratta-area { position: relative; margin: 6px 0 2px; min-height: 58px; }
   .cm-gratta-sotto { padding: 2px 0; }
@@ -141,24 +141,24 @@
   .cm-strada i { flex: none; width: 14px; height: 14px; margin: 2px 0 0 2px; border: 2px solid #1b1b1b; background: #fff; transform: rotate(45deg); }
   .cm-strada li.ok i { background: #1b1b1b; } .cm-strada li.ora i { background: #E0457B; } .cm-strada li.fine i { background: #c8102e; border-color: #c8102e; }
   .cm-strada li.chiuso { opacity: .55; }
-  .cm-strada b { display: block; font: 400 16px/1.1 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .03em; text-transform: uppercase; }
-  .cm-strada span, .cm-strada small, .cm-strada .cm-link { display: block; font: 400 14px/1.3 "Marker Felt", "Segoe Print", cursive; }
+  .cm-strada b { display: block; font: 400 16px/1.1 var(--cm-stencil); letter-spacing: .03em; text-transform: uppercase; }
+  .cm-strada span, .cm-strada small, .cm-strada .cm-link { display: block; font: 400 14px/1.3 var(--cm-pennarello); }
   .cm-strada small { font: 500 13px/1.3 var(--font, system-ui); opacity: .75; }
   .cm-passi i { width: 14px; height: 14px; border: 2px solid #1b1b1b; transform: rotate(45deg); }
   .cm-passi i.ok { background: #1b1b1b; } .cm-passi i.ora { background: #E0457B; }
   .cm-bottoni { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .cm-bottoni button { border: 2px solid #1b1b1b; background: #fff; color: #1b1b1b; padding: 7px 10px; font: 400 14px/1 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+  .cm-bottoni button { border: 2px solid #1b1b1b; background: #fff; color: #1b1b1b; padding: 7px 10px; font: 400 14px/1 var(--cm-stencil); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
   .cm-bottoni .cm-pieno { background: #1b1b1b; color: #FFD23F; }
   #caccia-muri-scheda.cm-ridotta { max-height: none; overflow: visible; padding: 8px; }
   .cm-striscia { padding: 10px 12px 10px; }
   .cm-striscia-testa { display: flex; align-items: baseline; gap: 8px; width: 100%; border: 0; background: none; padding: 0; color: #1b1b1b; cursor: pointer; text-align: left; }
-  .cm-striscia-testa b { font: 400 20px/1 Impact, "Arial Narrow Bold", sans-serif; text-transform: uppercase; }
+  .cm-striscia-testa b { font: 400 20px/1 var(--cm-stencil); text-transform: uppercase; }
   .cm-striscia-testa span { flex: 1; font: 700 13px/1.2 var(--font, system-ui); text-transform: uppercase; letter-spacing: .08em; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cm-striscia-testa i { font-style: normal; font-size: 16px; }
-  .cm-striscia-riga { margin: 6px 0 0; font: 400 16px/1.3 "Marker Felt", "Segoe Print", "Bradley Hand", cursive; }
+  .cm-striscia-riga { margin: 6px 0 0; font: 400 16px/1.3 var(--cm-pennarello); }
   .cm-riduci { display: block; margin: -4px 30px 6px 0; font-size: 14px !important; }
   .cm-lingue { display: flex; flex-wrap: wrap; gap: 3px; margin: 0 34px 8px 0; }
-  .cm-lingue button { border: 2px solid #1b1b1b; background: #fff; color: #1b1b1b; padding: 3px 6px; font: 400 13px/1 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .04em; cursor: pointer; }
+  .cm-lingue button { border: 2px solid #1b1b1b; background: #fff; color: #1b1b1b; padding: 3px 6px; font: 400 13px/1 var(--cm-stencil); letter-spacing: .04em; cursor: pointer; }
   .cm-lingue button[aria-pressed="true"] { background: #1b1b1b; color: #FFD23F; }
   .cm-caccia-riga { margin-bottom: 7px; }
   .cm-caccia-riga .cm-caccia { margin-bottom: 2px; }
@@ -167,12 +167,12 @@
   .cm-fonti, .cm-sai { margin: 6px 0 0; font: 500 14px/1.45 var(--font, system-ui); }
   .cm-fonti a, .cm-sai a { color: #c8102e; font-weight: 700; }
   .cm-sai { padding: 6px 8px; background: #fff6cf; }
-  .cm-festa { margin: 4px 0 8px; font: 400 18px/1.3 "Marker Felt", "Segoe Print", cursive; }
+  .cm-festa { margin: 4px 0 8px; font: 400 18px/1.3 var(--cm-pennarello); }
   .cm-timbro-fine { position: static; display: inline-block; margin: 2px 0 6px; transform: rotate(-6deg); }
   .cm-collage { display: block; width: 100%; height: auto; margin: 4px 0 8px; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
   a.cm-scatta { text-decoration: none; }
   .cm-sez { margin: 8px 0 0; border-top: 2px dashed rgba(0,0,0,.25); padding-top: 6px; }
-  .cm-sez summary { cursor: pointer; list-style: none; font: 400 16px/1.2 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+  .cm-sez summary { cursor: pointer; list-style: none; font: 400 16px/1.2 var(--cm-stencil); letter-spacing: .04em; text-transform: uppercase; }
   .cm-sez summary::-webkit-details-marker { display: none; }
   .cm-sez summary::before { content: "+ "; color: #E0457B; }
   .cm-sez[open] summary::before { content: "– "; }
@@ -180,15 +180,90 @@
   .cm-sez li { margin: 3px 0; }
   .cm-sez a, .cm-link { color: #c8102e; font-weight: 700; }
   .cm-link { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; text-align: left; }
-  .cm-scatta { display: inline-block; border: 2px solid #1b1b1b; padding: 7px 10px; font: 400 14px/1 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
-  .cm-basta { font: 400 14px/1.3 "Marker Felt", "Segoe Print", cursive; }
-  .cm-esito { margin: 8px 0 0; padding: 6px 9px; background: #FFD23F; font: 400 18px/1.15 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .02em; transform: rotate(-1deg); }
+  .cm-scatta { display: inline-block; border: 2px solid #1b1b1b; padding: 7px 10px; font: 400 14px/1 var(--cm-stencil); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+  .cm-basta { font: 400 14px/1.3 var(--cm-pennarello); }
+  .cm-esito { margin: 8px 0 0; padding: 6px 9px; background: #FFD23F; font: 400 18px/1.15 var(--cm-stencil); letter-spacing: .02em; transform: rotate(-1deg); }
   .cm-foto { display: block; width: 100%; max-height: 180px; object-fit: cover; border: 6px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.3); transform: rotate(1.5deg); margin: 6px 0 8px; }
   #caccia-muri-mirino { position: absolute; z-index: 650; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; pointer-events: none;
     border: 3px dashed #c8102e; border-radius: 50%; }
   #caccia-muri-mirino[hidden] { display: none; }
   #caccia-muri-mirino span { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; background: #c8102e; border-radius: 50%; }
   @media (max-width: 720px) { #caccia-muri-scheda { right: 16px; left: 16px; width: auto; top: 64px; bottom: auto; max-height: calc(100% - 300px); } }
+
+  /* --- finitura (revisione Impeccable) --- */
+  :root { --cm-stencil: Impact, Haettenschweiler, "Arial Narrow Bold", "sans-serif-condensed", "Roboto Condensed", "DejaVu Sans Condensed", sans-serif;
+    --cm-pennarello: "Marker Felt", "Segoe Print", "Bradley Hand", casual, "Comic Sans MS", sans-serif; }
+  #caccia-muri-scheda:lang(zh) { --cm-stencil: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; --cm-pennarello: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+  #caccia-muri-scheda:lang(zh) :is(.cm-titolo, .cm-sotto, .cm-etichetta, .cm-sez summary, .cm-sez-tit, .cm-bottoni button, .cm-striscia-testa span) { letter-spacing: 0; font-weight: 700; }
+  #caccia-muri-scheda:lang(zh) .cm-titolo { line-height: 1.1; }
+  #caccia-muri-scheda { overflow-x: hidden; overscroll-behavior: contain; }
+  .cm-chiuso, .cm-strada li.chiuso { opacity: 1; color: #5b544b; }
+  .cm-chiuso .cm-lucchetto, .cm-strada li.chiuso i { opacity: .6; }
+  .cm-gratta-tasto { opacity: 1; font-size: 14px !important; }
+  .cm-strada small { opacity: 1; color: #4a443c; }
+  .cm-modi button[aria-pressed="true"], .cm-modi button[aria-pressed="true"]:hover { background: #FFD23F; box-shadow: inset 0 0 0 2px #1b1b1b; }
+  .cm-bottoni button:hover, .cm-scelta button:hover, .cm-lingue button:hover { background: #FFD23F; }
+  .cm-bottoni .cm-pieno:hover, .cm-scelta button:first-child:hover, .cm-lingue button[aria-pressed="true"]:hover { background: #000; color: #FFD23F; }
+  :is(.cm-modi button, .cm-caccia, .cm-bottoni button, .cm-bottoni .cm-scatta, .cm-scelta button, .cm-lingue button):active { transform: translateY(1px) rotate(0); }
+  #caccia-muri-scheda :focus-visible { outline: 3px solid #1b1b1b; outline-offset: 2px; border-radius: 0; }
+  .cm-bottoni button:disabled { opacity: 1; background: #e9e2d2; color: #5b544b; cursor: progress; }
+  .cm-chiudi { width: 44px; height: 44px; top: 2px; right: 2px; }
+  .cm-titolo, .cm-lingue { margin-right: 44px; }
+  .cm-riduci { margin-right: 44px !important; }
+  .cm-lingue button { min-height: 32px; padding: 6px 9px; }
+  .cm-scelta button, .cm-bottoni button, .cm-bottoni .cm-scatta { min-height: 40px; }
+  @media (pointer: coarse) { .cm-lingue button { min-height: 40px; } }
+  .cm-sez-tit { white-space: normal; overflow: visible; align-items: flex-start; }
+  .cm-lucchetto { margin-top: 2px; }
+  .cm-striscia .cm-nastro { top: -7px; width: 44px; height: 14px; }
+  .cm-striscia .cm-chiudi { top: 2px; }
+  .cm-striscia-testa { padding-right: 40px; }
+  .cm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .caccia-muri .caccia-etichetta { font-size: 11px; line-height: 15px; padding: 1px 6px 0; }
+  @media (max-width: 720px) { #caccia-muri-scheda { max-height: max(300px, calc(100dvh - 330px)); } }
+  @media (max-height: 500px) and (pointer: coarse) { #caccia-muri-scheda { top: 8px; bottom: 8px; right: 72px; left: auto; width: min(330px, 60vw); max-height: none; } }
+
+  /* --- finitura (revisione Unslop) --- */
+  .caccia-muri svg { border-radius: 0; width: 32px; height: 30px; }
+  .caccia-muri .caccia-etichetta { font-size: 12px; line-height: 15px; }
+  .cm-chiudi { display: grid; place-items: center; }
+  .cm-foglio { padding: 20px 16px 16px; }
+  .cm-sotto { margin: 0 0 8px; font: 400 17px/1.25 var(--cm-pennarello); text-transform: none; letter-spacing: 0; opacity: 1; color: #8E001C; }
+  .cm-striscia-testa span { font: 400 15px/1.2 var(--cm-pennarello); text-transform: none; letter-spacing: 0; opacity: 1; color: #8E001C; }
+  .cm-etichetta { margin: 16px 0 8px; font: 400 17px/1.2 var(--cm-pennarello); text-transform: none; letter-spacing: 0; }
+  .cm-modi { gap: 4px; }
+  .cm-modi button { position: relative; border: 0; background: none; padding: 8px 0 8px 32px; box-shadow: none; }
+  .cm-modi button::before { content: ""; position: absolute; left: 4px; top: 11px; width: 16px; height: 16px; border: 2px solid #1b1b1b; border-radius: 50%; }
+  .cm-modi button[aria-pressed="true"], .cm-modi button[aria-pressed="true"]:hover { background: none; box-shadow: none; }
+  .cm-modi button[aria-pressed="true"]::before { background: #E0457B; box-shadow: inset 0 0 0 3px #f4efe3; }
+  .cm-modi button:hover { background: none; }
+  .cm-modi button:hover b { color: #E0457B; }
+  .cm-caccia-riga { margin-bottom: 12px; }
+  .cm-caccia { padding: 8px 12px; margin-bottom: 4px; }
+  .cm-caccia:hover { background: #fff; transform: translateY(-1px) rotate(0); }
+  .cm-durata { margin-top: 4px; font: 500 14px/1.3 var(--font, system-ui); color: #1b1b1b; font-variant-numeric: tabular-nums; }
+  .cm-condividi { font-size: 14px !important; }
+  .cm-timbro-mini { display: inline-block; margin-left: 8px; padding: 2px 6px 0; font-size: 14px; border-width: 2px; transform: rotate(-8deg); vertical-align: 2px; }
+  .cm-note li { margin: 4px 0; }
+  .cm-lingue { gap: 4px; margin: 0 48px 12px 0; }
+  .cm-bottoni { gap: 8px; margin-top: 12px; align-items: center; }
+  .cm-lascia { margin-left: auto; color: #1b1b1b !important; font-weight: 500 !important; font-size: 15px !important; }
+  .cm-testa-muro { display: flex; align-items: center; gap: 12px; margin-right: 92px; }
+  .cm-testa-muro .cm-titolo { margin: 0; white-space: nowrap; }
+  .cm-bottoni .cm-lascia, .cm-bottoni .cm-lascia:hover { border: 0; background: none; padding: 8px 4px; min-height: 40px; text-transform: none; letter-spacing: 0; font: 500 15px/1.2 var(--font, system-ui); text-decoration: underline; color: #1b1b1b; }
+  .cm-testa-muro .cm-passi { margin: 0; }
+  .cm-riduci { position: absolute; top: 2px; right: 48px; z-index: 2; display: flex; align-items: center; gap: 4px; min-width: 44px; height: 44px; justify-content: center; border: 0; background: none; color: #1b1b1b; cursor: pointer; margin: 0 !important; font: 700 14px/1 var(--font, system-ui); }
+  .cm-riduci span { display: none; }
+  @media (min-width: 721px) { .cm-riduci span { display: inline; } .cm-testa-muro { margin-right: 0; margin-top: 30px; } }
+  .cm-striscia-testa .cm-segno { transform: rotate(180deg); flex: none; }
+  .cm-didascalia { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 8px 0; }
+  .cm-didascalia dt { font: 400 15px/1.3 var(--cm-stencil); text-transform: uppercase; color: #E0457B; }
+  .cm-didascalia dd { margin: 0; font: 400 16px/1.3 var(--cm-pennarello); }
+  .cm-apre { display: flex; align-items: center; gap: 6px; }
+  @media (min-width: 721px) {
+    #caccia-muri-scheda { position: absolute; left: 60px; top: 10px; right: auto; bottom: auto; max-height: calc(100% - 20px); }
+    .caccia-muri .caccia-etichetta { top: auto; bottom: -6px; right: -16px; }
+  }
   @media (prefers-reduced-motion: no-preference) { #caccia-muri-scheda.cm-appena .cm-foglio { animation: cm-attacca .28s ease-out; } }
   @keyframes cm-attacca { from { transform: rotate(-6deg) scale(.92); opacity: 0; } }
 </style>
@@ -4947,16 +5022,21 @@
   // il punto). La foto si fa sul posto: si apre con la posizione vera entro 100 m.
   // Niente salvato nel browser: la partita sta nell'indirizzo (?cm=), la foto resta sul
   // telefono di chi la scatta. Per provarla da casa: la posizione simulata del browser.
-  // Lingue: italiano (col romanesco del gioco), inglese, tedesco, spagnolo, cinese. Si parte dalla lingua del
-  // telefono; il cambio sta nell'indirizzo (?cml=), cosi' un link condiviso la porta con se'.
-  var CACCIA_ICONA = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14.5" fill="#E0457B"/>' +
+  // Lingue: italiano (col romanesco del gioco), poi inglese, tedesco, spagnolo, cinese. Si parte sempre
+  // in italiano; il cambio sta nell'indirizzo (?cml=), cosi' un link condiviso la porta con se'.
+  var CACCIA_ICONA = '<svg viewBox="6 8 52 46" aria-hidden="true">' +
     '<rect x="9" y="14" width="34" height="36" rx="2" fill="#F7F0E4" stroke="#3A2420" stroke-width="1.6"/>' +
     '<path d="M14,37 C17,27 23,24 27,29 C30,33 33,26 38,24" fill="none" stroke="#8E001C" stroke-width="3.4" stroke-linecap="round"/>' +
     '<rect x="42" y="25" width="12" height="25" rx="3" fill="#2F6FB5" stroke="#3A2420" stroke-width="1.6"/>' +
     '<rect x="45" y="20" width="6" height="5" rx="1" fill="#C9A24A" stroke="#3A2420" stroke-width="1.2"/>' +
-    '<circle cx="44" cy="15" r="1.5" fill="#fff"/><circle cx="40.5" cy="17.5" r="1.3" fill="#fff"/><circle cx="43" cy="11.5" r="1.2" fill="#fff"/></svg>';
+    '<circle cx="44" cy="15" r="1.5" fill="#E0457B"/><circle cx="40.5" cy="17.5" r="1.3" fill="#E0457B"/><circle cx="43" cy="11.5" r="1.2" fill="#E0457B"/></svg>';
   var CM_LUCCHETTO = '<svg class="cm-lucchetto" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
 
+  // segni a pennarello, al posto di × ▾ ▴ (che cambiano faccia a seconda del font)
+  var CM_SEGNI = {
+    chiudi: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5.5 6.2 18.3 17.6M17.8 5.6 6.1 18.1"/></svg>',
+    giu: '<svg class="cm-segno" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5 12.2 16 19 8.8"/></svg>'
+  };
   // --- testi: {0}, {1}... sono i valori passati a cmT ---
   var CM_TESTI = {
     it: {
@@ -4966,11 +5046,11 @@
       dritto: "Da dritto", dritto_t: "Te faccio vede' dov'è. Niente indizi.",
       scegli: "Scegli la caccia · 5 muri",
       blu_s: "Blu Art, da Testaccio in giù", torpigna_s: "Quadraro, Pigneto, Torpignattara", ostiense_s: "Fra er gazometro e i lotti",
-      durata: "{0} · {1} min a piedi · {2}", facile: "Facile", media: "Media", lunga: "Lunga, meglio in bici o coi mezzi",
-      manda: "Manda er link", copiato: "Link copiato!", copia: "Copia il link della caccia",
-      intanto: "Arrivi sul posto, fai la foto e te raccontiamo l'opera. ", foto_visita: "Foto di questa visita: {0}. ",
+      durata: "{0} · {1} min a piedi · {2}", facile: "Facile", media: "Media", lunga: "Lunga, in bici o coi mezzi",
+      manda: "Manda er link", copiato: "Link copiato", copia: "Copia il link della caccia",
+      intanto: "Arrivi, scatti, e te raccontamo er muro. ", foto_visita: "Foto di questa visita: {0}. ",
       arrivo: "Mandarle alla community: in arrivo.",
-      riduci: "Fammi vedé la mappa ▾", percorso: "percorso", percorso_aria: "Il percorso della caccia",
+      riduci: "Fammi vedé la mappa", percorso: "percorso", percorso_aria: "Il percorso della caccia",
       muro_di: "Muro {0} de {1}", altro_indizio: "Un altro indizio ({0}/3)", indizi_finiti: "Indizi finiti: mo' tocca a te.",
       foco_nota: "Metti er mirino dove pensi che sia, o vacce davvero, poi chiedi.",
       scotta_qui: "Scotta qui?", scotta_io: "Scotta dove sto?", dove_sto: "Dove sto?",
@@ -4979,8 +5059,8 @@
       striscia_foco: "Sposta la mappa sotto er mirino e chiedi.", indizio_n: "Indizio {0}/3", apri_card: "Apri la card",
       i1: "Sta ner Municipio {0}.", i1_art: " L'ha firmata {0}.", i2: "Zona: {0}.", i3_tit: "Se chiama «{0}».",
       i3_art: "Cerca la firma de {0} sur muro.", i3_nulla: "Guarda bene i muri dentro ar cerchio: è lì.",
-      t_foco: "Foco! Ce sei.", t_scotta: "Scotta.", t_tiepido: "Tiepido.", t_acqua: "Acqua.", t_gelata: "Acqua gelata.",
-      e_mirino: "Er mirino: {0}", e_io: "Da dove stai: {0}", ce_sei: "Ce sei! Mo' scatta.", lontano: "Sei a {0}. La foto se fa davanti ar muro.",
+      t_foco: "Foco: ce sei.", t_scotta: "Scotta.", t_tiepido: "Tiepido.", t_acqua: "Acqua.", t_gelata: "Acqua gelata.",
+      e_mirino: "Er mirino: {0}", e_io: "Da dove stai: {0}", ce_sei: "Ce sei. Mo' scatta.", lontano: "Sei a {0}. La foto se fa davanti ar muro.",
       no_geo: "Er browser nun dà la posizione.", no_pos: "Senza posizione nun se gioca, su questo punto.", no_opere: "Le opere nun se caricano: riprova.",
       c_dove: "Dove si trova", c_muri: "Altri muri vicini", c_arrivare: "Come arrivarci",
       apri_quartiere: "Apri la scheda del quartiere",
@@ -4997,16 +5077,20 @@
       dir: "nord|nord-est|est|sud-est|sud|sud-ovest|ovest|nord-ovest",
       scopri: "Scoprilo", domanda: "Vuoi provà a scoprillo da solo? Basta pensacce un po'.", si: "Sì, ce provo", no: "No, fammi grattà",
       arrendo: "Niente, me arrendo: gratta", gratta_tasto: "Nun riesci a grattà? Scoprilo qui", dopo: "Se scopre dopo quello prima", gratta_qui: "GRATTA QUI",
-      percorso_tit: "Er percorso", muro_n: "Muro {0}", preso: "preso ✓", cercando: "Lo stai cercando", sbloccati: "consigli sbloccati: {0}/3",
-      chiuso_dopo: "🔒 Se sblocca prendendo er muro {0}", fine: "Fine", tua: "La caccia è tua", torna: "Torna ar muro",
-      preso_tit: "Preso!", foto_alt: "La tua foto", art_ignoto: "Artista da scoprire", chi_e: "Chi è {0}", vedila: "Vedila su OpenStreetMap",
+      percorso_tit: "Er percorso", muro_n: "Muro {0}", preso: "preso", cercando: "Lo stai cercando", sbloccati: "consigli sbloccati: {0}/3",
+      chiuso_dopo: "Se apre dopo er muro {0}", fine: "Fine", tua: "La caccia è tua", torna: "Torna ar muro",
+      preso_tit: "Preso", foto_alt: "La tua foto", art_ignoto: "Artista da scoprire", chi_e: "Chi è {0}", vedila: "Vedila su OpenStreetMap",
       sai: "Sai chi l'ha fatta o come se chiama? ", lo_so: "Lo so io", sai2: ": lascia una nota su OpenStreetMap, chi mappa la controlla e la mappa se completa.",
-      fonte: "Fonte: {0}. La foto resta sul tuo telefono. Mandarla alla community per avere la storia completa: in arrivo.",
+      fonte: "Fonte: {0}.",
       fonte_tr: "scheda di Turismo Roma (Roma Capitale)", prossimo: "Prossimo muro", fine_caccia: "Fine della caccia",
       fine_tit: "La caccia<br>è <span>tua</span>", timbro_fine: "5 muri su 5", festa: "{0} a piedi, {1} foto. Daje!",
       salva: "Salva er ricordo", altra: "Un'antra caccia", collage_aria: "Il collage delle tue foto",
-      fine_nota: "Er collage resta sur tuo telefono. Manda er link della caccia a chi vuoi: «Manda er link» nella scelta delle cacce.",
-      a_piedi_c: "A PIEDI", chiudi: "Chiudi", gioca: "gioca", badge_aria: "Caccia ai muri, caccia al tesoro della street art"
+      fine_nota: "Er collage sta solo sur tuo telefono.",
+      a_piedi_c: "A PIEDI", chiudi: "Chiudi", gioca: "gioca", badge_aria: "Caccia ai muri, caccia al tesoro della street art",
+      fatta: "Fatta",
+      d_opera: "Opera",
+      d_firma: "Firma",
+      d_dove: "Dove"
     },
     en: {
       sotto_home: "Urban treasure hunt", carico: "Loading the artworks…", come_giochi: "How to play",
@@ -5015,11 +5099,11 @@
       dritto: "Straight there", dritto_t: "I'll show you where it is. No clues.",
       scegli: "Pick a hunt · 5 walls",
       blu_s: "Blu Art, from Testaccio southwards", torpigna_s: "Quadraro, Pigneto, Torpignattara", ostiense_s: "Between the gasometer and the housing blocks",
-      durata: "{0} · {1} min walk · {2}", facile: "Easy", media: "Medium", lunga: "Long: better by bike or public transport",
-      manda: "Share the link", copiato: "Link copied!", copia: "Copy the hunt link",
-      intanto: "Get there, take the photo and we'll tell you about the artwork. ", foto_visita: "Photos on this visit: {0}. ",
+      durata: "{0} · {1} min walk · {2}", facile: "Easy", media: "Medium", lunga: "Long, by bike or transit",
+      manda: "Share the link", copiato: "Link copied", copia: "Copy the hunt link",
+      intanto: "Get there, take the photo, and we'll tell you about the wall. ", foto_visita: "Photos on this visit: {0}. ",
       arrivo: "Sharing them with the community: coming soon.",
-      riduci: "Show me the map ▾", percorso: "route", percorso_aria: "The hunt route",
+      riduci: "Show me the map", percorso: "route", percorso_aria: "The hunt route",
       muro_di: "Wall {0} of {1}", altro_indizio: "Another clue ({0}/3)", indizi_finiti: "No more clues: over to you.",
       foco_nota: "Put the crosshair where you think it is, or really go there, then ask.",
       scotta_qui: "Warm here?", scotta_io: "Warm where I am?", dove_sto: "Where I am?",
@@ -5028,8 +5112,8 @@
       striscia_foco: "Move the map under the crosshair and ask.", indizio_n: "Clue {0}/3", apri_card: "Open the card",
       i1: "It's in Municipio {0}.", i1_art: " Signed by {0}.", i2: "Area: {0}.", i3_tit: "It's called «{0}».",
       i3_art: "Look for {0}'s signature on the wall.", i3_nulla: "Look closely at the walls inside the circle: it's there.",
-      t_foco: "Hot! You're there.", t_scotta: "Warm.", t_tiepido: "Lukewarm.", t_acqua: "Cold.", t_gelata: "Freezing.",
-      e_mirino: "Crosshair: {0}", e_io: "Where you are: {0}", ce_sei: "You're there! Take it now.", lontano: "You're {0} away. The photo is taken in front of the wall.",
+      t_foco: "Hot: you're there.", t_scotta: "Warm.", t_tiepido: "Lukewarm.", t_acqua: "Cold.", t_gelata: "Freezing.",
+      e_mirino: "Crosshair: {0}", e_io: "Where you are: {0}", ce_sei: "You're there. Take it now.", lontano: "You're {0} away. The photo is taken in front of the wall.",
       no_geo: "This browser doesn't share your location.", no_pos: "No location, no game at this step.", no_opere: "The artworks didn't load: try again.",
       c_dove: "Where it is", c_muri: "Other walls nearby", c_arrivare: "How to get there",
       apri_quartiere: "Open the neighbourhood card",
@@ -5046,16 +5130,20 @@
       dir: "north|north-east|east|south-east|south|south-west|west|north-west",
       scopri: "Reveal it", domanda: "Want to figure it out yourself? Just think a little.", si: "Yes, I'll try", no: "No, let me scratch",
       arrendo: "I give up: scratch", gratta_tasto: "Can't scratch? Reveal it here", dopo: "Unlocks after the previous one", gratta_qui: "SCRATCH HERE",
-      percorso_tit: "The route", muro_n: "Wall {0}", preso: "found ✓", cercando: "You're looking for it", sbloccati: "tips unlocked: {0}/3",
-      chiuso_dopo: "🔒 Unlocks when you find wall {0}", fine: "Finish", tua: "The hunt is yours", torna: "Back to the wall",
-      preso_tit: "Got it!", foto_alt: "Your photo", art_ignoto: "Artist unknown", chi_e: "Who is {0}", vedila: "See it on OpenStreetMap",
+      percorso_tit: "The route", muro_n: "Wall {0}", preso: "found", cercando: "You're looking for it", sbloccati: "tips unlocked: {0}/3",
+      chiuso_dopo: "Opens after wall {0}", fine: "Finish", tua: "The hunt is yours", torna: "Back to the wall",
+      preso_tit: "Got it", foto_alt: "Your photo", art_ignoto: "Artist unknown", chi_e: "Who is {0}", vedila: "See it on OpenStreetMap",
       sai: "Know who made it or what it's called? ", lo_so: "I know", sai2: ": leave a note on OpenStreetMap, mappers check it and the map gets completed.",
-      fonte: "Source: {0}. The photo stays on your phone. Sharing it with the community for the full story: coming soon.",
+      fonte: "Source: {0}.",
       fonte_tr: "Turismo Roma card (City of Rome)", prossimo: "Next wall", fine_caccia: "Finish the hunt",
-      fine_tit: "The hunt<br>is <span>yours</span>", timbro_fine: "5 of 5 walls", festa: "{0} on foot, {1} photos. Daje! (Roman for «Go!»)",
+      fine_tit: "The hunt<br>is <span>yours</span>", timbro_fine: "5 of 5 walls", festa: "{0} on foot, {1} photos. Daje!",
       salva: "Save the memory", altra: "Another hunt", collage_aria: "The collage of your photos",
-      fine_nota: "The collage stays on your phone. Send a hunt to anyone with «Share the link» in the list of hunts.",
-      a_piedi_c: "ON FOOT", chiudi: "Close", gioca: "play", badge_aria: "Wall hunt, the street art treasure hunt"
+      fine_nota: "The collage stays on your phone only.",
+      a_piedi_c: "ON FOOT", chiudi: "Close", gioca: "play", badge_aria: "Wall hunt, the street art treasure hunt",
+      fatta: "Done",
+      d_opera: "Work",
+      d_firma: "Signed",
+      d_dove: "Where"
     },
     de: {
       sotto_home: "Urbane Schatzsuche", carico: "Die Werke werden geladen…", come_giochi: "So spielst du",
@@ -5064,11 +5152,11 @@
       dritto: "Direkt hin", dritto_t: "Ich zeige dir, wo es ist. Keine Hinweise.",
       scegli: "Wähl eine Jagd · 5 Wände",
       blu_s: "Blu Art, von Testaccio Richtung Süden", torpigna_s: "Quadraro, Pigneto, Torpignattara", ostiense_s: "Zwischen Gasometer und Wohnblöcken",
-      durata: "{0} · {1} Min. zu Fuß · {2}", facile: "Leicht", media: "Mittel", lunga: "Lang: besser mit Rad oder Öffis",
-      manda: "Link teilen", copiato: "Link kopiert!", copia: "Link der Jagd kopieren",
-      intanto: "Geh hin, mach das Foto, und wir erzählen dir vom Werk. ", foto_visita: "Fotos bei diesem Besuch: {0}. ",
+      durata: "{0} · {1} Min. zu Fuß · {2}", facile: "Leicht", media: "Mittel", lunga: "Lang, mit Rad oder Öffis",
+      manda: "Link teilen", copiato: "Link kopiert", copia: "Link der Jagd kopieren",
+      intanto: "Hingehen, Foto machen, und wir erzählen dir von der Wand. ", foto_visita: "Fotos bei diesem Besuch: {0}. ",
       arrivo: "Mit der Community teilen: kommt bald.",
-      riduci: "Karte zeigen ▾", percorso: "Route", percorso_aria: "Die Route der Jagd",
+      riduci: "Karte zeigen", percorso: "Route", percorso_aria: "Die Route der Jagd",
       muro_di: "Wand {0} von {1}", altro_indizio: "Noch ein Hinweis ({0}/3)", indizi_finiti: "Keine Hinweise mehr: jetzt bist du dran.",
       foco_nota: "Setz das Fadenkreuz dorthin, wo du es vermutest, oder geh wirklich hin, dann frag.",
       scotta_qui: "Heiß hier?", scotta_io: "Heiß, wo ich bin?", dove_sto: "Mein Standort?",
@@ -5077,8 +5165,8 @@
       striscia_foco: "Schieb die Karte unter das Fadenkreuz und frag.", indizio_n: "Hinweis {0}/3", apri_card: "Karte öffnen",
       i1: "Es liegt im Municipio {0}.", i1_art: " Signiert von {0}.", i2: "Gegend: {0}.", i3_tit: "Es heißt «{0}».",
       i3_art: "Such die Signatur von {0} an der Wand.", i3_nulla: "Schau dir die Wände im Kreis genau an: dort ist es.",
-      t_foco: "Heiß! Du bist da.", t_scotta: "Warm.", t_tiepido: "Lauwarm.", t_acqua: "Kalt.", t_gelata: "Eiskalt.",
-      e_mirino: "Fadenkreuz: {0}", e_io: "Wo du bist: {0}", ce_sei: "Du bist da! Jetzt fotografieren.", lontano: "Du bist {0} entfernt. Das Foto macht man vor der Wand.",
+      t_foco: "Heiß: du bist da.", t_scotta: "Warm.", t_tiepido: "Lauwarm.", t_acqua: "Kalt.", t_gelata: "Eiskalt.",
+      e_mirino: "Fadenkreuz: {0}", e_io: "Wo du bist: {0}", ce_sei: "Du bist da. Jetzt fotografieren.", lontano: "Du bist {0} entfernt. Das Foto macht man vor der Wand.",
       no_geo: "Dieser Browser gibt keinen Standort weiter.", no_pos: "Ohne Standort geht dieser Schritt nicht.", no_opere: "Die Werke laden nicht: versuch es nochmal.",
       c_dove: "Wo es ist", c_muri: "Weitere Wände in der Nähe", c_arrivare: "So kommst du hin",
       apri_quartiere: "Das Viertel öffnen",
@@ -5095,16 +5183,20 @@
       dir: "Norden|Nordosten|Osten|Südosten|Süden|Südwesten|Westen|Nordwesten",
       scopri: "Aufdecken", domanda: "Willst du es selbst herausfinden? Denk kurz nach.", si: "Ja, ich versuch's", no: "Nein, freirubbeln",
       arrendo: "Ich gebe auf: rubbeln", gratta_tasto: "Rubbeln klappt nicht? Hier aufdecken", dopo: "Nach dem vorherigen freigeschaltet", gratta_qui: "HIER RUBBELN",
-      percorso_tit: "Die Route", muro_n: "Wand {0}", preso: "gefunden ✓", cercando: "Die suchst du gerade", sbloccati: "Tipps freigeschaltet: {0}/3",
-      chiuso_dopo: "🔒 Wird mit Wand {0} freigeschaltet", fine: "Ziel", tua: "Die Jagd gehört dir", torna: "Zurück zur Wand",
-      preso_tit: "Gefunden!", foto_alt: "Dein Foto", art_ignoto: "Künstler unbekannt", chi_e: "Wer ist {0}", vedila: "Auf OpenStreetMap ansehen",
+      percorso_tit: "Die Route", muro_n: "Wand {0}", preso: "gefunden", cercando: "Die suchst du gerade", sbloccati: "Tipps freigeschaltet: {0}/3",
+      chiuso_dopo: "Öffnet nach Wand {0}", fine: "Ziel", tua: "Die Jagd gehört dir", torna: "Zurück zur Wand",
+      preso_tit: "Gefunden", foto_alt: "Dein Foto", art_ignoto: "Künstler unbekannt", chi_e: "Wer ist {0}", vedila: "Auf OpenStreetMap ansehen",
       sai: "Weißt du, wer es gemacht hat oder wie es heißt? ", lo_so: "Ich weiß es", sai2: ": hinterlass eine Notiz auf OpenStreetMap, Mapper prüfen sie und die Karte wird ergänzt.",
-      fonte: "Quelle: {0}. Das Foto bleibt auf deinem Handy. Mit der Community teilen für die ganze Geschichte: kommt bald.",
+      fonte: "Quelle: {0}.",
       fonte_tr: "Seite von Turismo Roma (Stadt Rom)", prossimo: "Nächste Wand", fine_caccia: "Jagd beenden",
-      fine_tit: "Die Jagd<br>gehört <span>dir</span>", timbro_fine: "5 von 5 Wänden", festa: "{0} zu Fuß, {1} Fotos. Daje! (römisch für «Los!»)",
+      fine_tit: "Die Jagd<br>gehört <span>dir</span>", timbro_fine: "5 von 5 Wänden", festa: "{0} zu Fuß, {1} Fotos. Daje!",
       salva: "Erinnerung speichern", altra: "Noch eine Jagd", collage_aria: "Die Collage deiner Fotos",
-      fine_nota: "Die Collage bleibt auf deinem Handy. Teil eine Jagd mit wem du willst: «Link teilen» in der Liste der Jagden.",
-      a_piedi_c: "ZU FUSS", chiudi: "Schließen", gioca: "spielen", badge_aria: "Mauerjagd, die Street-Art-Schatzsuche"
+      fine_nota: "Die Collage bleibt nur auf deinem Handy.",
+      a_piedi_c: "ZU FUSS", chiudi: "Schließen", gioca: "spielen", badge_aria: "Mauerjagd, die Street-Art-Schatzsuche",
+      fatta: "Geschafft",
+      d_opera: "Werk",
+      d_firma: "Signatur",
+      d_dove: "Wo"
     },
     es: {
       sotto_home: "Búsqueda del tesoro urbana",
@@ -5123,14 +5215,14 @@
       durata: "{0} · {1} min a pie · {2}",
       facile: "Fácil",
       media: "Media",
-      lunga: "Larga: mejor en bici o en transporte público",
+      lunga: "Larga, en bici o transporte",
       manda: "Compartir el enlace",
-      copiato: "¡Enlace copiado!",
+      copiato: "Enlace copiado",
       copia: "Copia el enlace de la búsqueda",
-      intanto: "Llega al sitio, haz la foto y te contamos la obra. ",
+      intanto: "Llegas, haces la foto y te contamos el muro. ",
       foto_visita: "Fotos de esta visita: {0}. ",
       arrivo: "Compartirlas con la comunidad: muy pronto.",
-      riduci: "Enséñame el mapa ▾",
+      riduci: "Enséñame el mapa",
       percorso: "recorrido",
       percorso_aria: "El recorrido de la búsqueda",
       muro_di: "Muro {0} de {1}",
@@ -5156,14 +5248,14 @@
       i3_tit: "Se llama «{0}».",
       i3_art: "Busca la firma de {0} en el muro.",
       i3_nulla: "Mira bien los muros dentro del círculo: está ahí.",
-      t_foco: "¡Te quemas! Ya estás.",
+      t_foco: "Te quemas: ya estás.",
       t_scotta: "Caliente.",
       t_tiepido: "Templado.",
       t_acqua: "Frío.",
       t_gelata: "Helado.",
       e_mirino: "La mira: {0}",
       e_io: "Donde estás: {0}",
-      ce_sei: "¡Ya estás! Haz la foto.",
+      ce_sei: "Ya estás. Haz la foto.",
       lontano: "Estás a {0}. La foto se hace delante del muro.",
       no_geo: "Este navegador no da tu ubicación.",
       no_pos: "Sin ubicación no se puede seguir en este paso.",
@@ -5199,14 +5291,14 @@
       gratta_qui: "RASCA AQUÍ",
       percorso_tit: "El recorrido",
       muro_n: "Muro {0}",
-      preso: "encontrado ✓",
+      preso: "encontrado",
       cercando: "Lo estás buscando",
       sbloccati: "consejos desbloqueados: {0}/3",
-      chiuso_dopo: "🔒 Se desbloquea al encontrar el muro {0}",
+      chiuso_dopo: "Se abre tras el muro {0}",
       fine: "Meta",
       tua: "La búsqueda es tuya",
       torna: "Volver al muro",
-      preso_tit: "¡Encontrado!",
+      preso_tit: "Encontrado",
       foto_alt: "Tu foto",
       art_ignoto: "Artista desconocido",
       chi_e: "Quién es {0}",
@@ -5214,21 +5306,25 @@
       sai: "¿Sabes quién la hizo o cómo se llama? ",
       lo_so: "Yo lo sé",
       sai2: ": deja una nota en OpenStreetMap, quien mapea la revisa y el mapa se completa.",
-      fonte: "Fuente: {0}. La foto se queda en tu móvil. Compartirla con la comunidad para conocer toda la historia: muy pronto.",
+      fonte: "Fuente: {0}.",
       fonte_tr: "ficha de Turismo Roma (Ayuntamiento de Roma)",
       prossimo: "Siguiente muro",
       fine_caccia: "Terminar la búsqueda",
       fine_tit: "La búsqueda<br>es <span>tuya</span>",
       timbro_fine: "5 de 5 muros",
-      festa: "{0} a pie, {1} fotos. ¡Daje! («¡Vamos!» en romano)",
+      festa: "{0} a pie, {1} fotos. ¡Daje!",
       salva: "Guardar el recuerdo",
       altra: "Otra búsqueda",
       collage_aria: "El collage de tus fotos",
-      fine_nota: "El collage se queda en tu móvil. Comparte una búsqueda con quien quieras: «Compartir el enlace» en la lista de búsquedas.",
+      fine_nota: "El collage se queda solo en tu móvil.",
       a_piedi_c: "A PIE",
       chiudi: "Cerrar",
       gioca: "jugar",
-      badge_aria: "Caza de muros, la búsqueda del tesoro del arte urbano"
+      badge_aria: "Caza de muros, la búsqueda del tesoro del arte urbano",
+      fatta: "Hecha",
+      d_opera: "Obra",
+      d_firma: "Firma",
+      d_dove: "Dónde"
     },
     zh: {
       sotto_home: "城市寻宝游戏",
@@ -5247,14 +5343,14 @@
       durata: "{0} · 步行{1}分钟 · {2}",
       facile: "简单",
       media: "中等",
-      lunga: "较长：建议骑车或乘公共交通",
+      lunga: "较长，建议骑车或乘公共交通",
       manda: "分享链接",
-      copiato: "链接已复制！",
+      copiato: "链接已复制",
       copia: "复制这条路线的链接",
-      intanto: "到达现场，拍下照片，我们会为你介绍这件作品。",
+      intanto: "到达现场拍照，我们为你讲这面墙。",
       foto_visita: "本次拍摄：{0}张。",
       arrivo: "与社区分享：即将推出。",
-      riduci: "显示地图 ▾",
+      riduci: "显示地图",
       percorso: "路线",
       percorso_aria: "寻宝路线",
       muro_di: "第{0}面墙，共{1}面",
@@ -5280,14 +5376,14 @@
       i3_tit: "它叫«{0}»。",
       i3_art: "在墙上找{0}的签名。",
       i3_nulla: "仔细看看圆圈里的墙：就在那里。",
-      t_foco: "很烫！你到了。",
+      t_foco: "很烫：你到了。",
       t_scotta: "热。",
       t_tiepido: "温。",
       t_acqua: "冷。",
       t_gelata: "冰冷。",
       e_mirino: "准星：{0}",
       e_io: "你的位置：{0}",
-      ce_sei: "你到了！现在拍照。",
+      ce_sei: "你到了。现在拍照。",
       lontano: "你距离{0}。照片要在墙前拍。",
       no_geo: "此浏览器无法提供你的位置。",
       no_pos: "没有位置信息，这一步无法继续。",
@@ -5323,14 +5419,14 @@
       gratta_qui: "刮开这里",
       percorso_tit: "路线",
       muro_n: "第{0}面墙",
-      preso: "已找到 ✓",
+      preso: "已找到",
       cercando: "正在寻找",
       sbloccati: "已解锁提示：{0}/3",
-      chiuso_dopo: "🔒 找到第{0}面墙后解锁",
+      chiuso_dopo: "第{0}面墙之后开放",
       fine: "终点",
       tua: "寻宝完成",
       torna: "返回这面墙",
-      preso_tit: "找到了！",
+      preso_tit: "找到了",
       foto_alt: "你的照片",
       art_ignoto: "作者未知",
       chi_e: "{0}是谁",
@@ -5338,28 +5434,31 @@
       sai: "你知道作者或作品名吗？",
       lo_so: "我知道",
       sai2: "：在OpenStreetMap上留言，制图者核实后地图就会补全。",
-      fonte: "来源：{0}。照片保存在你的手机里。与社区分享以了解完整故事：即将推出。",
+      fonte: "来源：{0}。",
       fonte_tr: "罗马旅游局（罗马市政府）页面",
       prossimo: "下一面墙",
       fine_caccia: "完成寻宝",
       fine_tit: "寻宝<br><span>完成</span>",
       timbro_fine: "5面墙全部找到",
-      festa: "步行{0}，{1}张照片。Daje！（罗马话「加油」）",
+      festa: "步行{0}，{1}张照片。Daje！",
       salva: "保存纪念",
       altra: "再来一次",
       collage_aria: "你的照片拼图",
-      fine_nota: "拼图保存在你的手机里。在路线列表中点「分享链接」，把寻宝路线发给任何人。",
+      fine_nota: "拼图只保存在你的手机里。",
       a_piedi_c: "步行",
       chiudi: "关闭",
       gioca: "开玩",
-      badge_aria: "墙面寻宝，街头艺术寻宝游戏"
+      badge_aria: "墙面寻宝，街头艺术寻宝游戏",
+      fatta: "已完成",
+      d_opera: "作品",
+      d_firma: "署名",
+      d_dove: "位置"
     }
   };
+  // il gioco nasce in italiano; le altre lingue si scelgono dal manifesto o arrivano con un link (?cml=)
   var cmLingua = (function () {
     var q = new URL(location.href).searchParams.get("cml");
-    if (CM_TESTI[q]) return q;
-    var l = String(navigator.language || "it").slice(0, 2).toLowerCase();
-    return CM_TESTI[l] ? l : "en";
+    return CM_TESTI[q] ? q : "it";
   })();
   function cmT(k) {
     var s = CM_TESTI[cmLingua][k] != null ? CM_TESTI[cmLingua][k] : CM_TESTI.it[k], a = arguments;
@@ -5374,7 +5473,8 @@
   var cmScheda = document.createElement("div");
   cmScheda.id = "caccia-muri-scheda"; cmScheda.hidden = true;
   cmScheda.setAttribute("role", "dialog"); cmScheda.setAttribute("aria-label", "Caccia ai muri");
-  document.body.appendChild(cmScheda);
+  document.getElementById("map").appendChild(cmScheda);
+  L.DomEvent.disableClickPropagation(cmScheda); L.DomEvent.disableScrollPropagation(cmScheda);
   var cmMirino = document.createElement("div"); cmMirino.id = "caccia-muri-mirino"; cmMirino.hidden = true;
   cmMirino.innerHTML = '<span></span>';
   document.getElementById("map").appendChild(cmMirino);
@@ -5503,7 +5603,7 @@
       if (i === aperti && cm.fase !== "gratta") {
         var tit = '<div class="cm-sez cm-turno"><div class="cm-sez-tit">' + CM_LUCCHETTO + c.titolo + "</div>";
         if (cm.fase === "domanda") return tit + '<p class="cm-domanda">' + cmEsc(cmT("domanda")) + "</p>" +
-          '<div class="cm-scelta"><button type="button" data-cm="prova">' + cmT("si") + '</button><button type="button" data-cm="gratta">' + cmT("no") + "</button></div></div>";
+          '<div class="cm-scelta"><button type="button" class="cm-pieno" data-cm="prova">' + cmT("si") + '</button><button type="button" data-cm="gratta">' + cmT("no") + "</button></div></div>";
         if (cm.fase === "vago") return tit + '<p class="cm-vago">' + cmEsc(vaghi[i]) + "</p>" +
           '<button type="button" class="cm-link" data-cm="gratta">' + cmT("arrendo") + "</button></div>";
         return tit + '<button type="button" class="cm-link cm-scopri" data-cm="scopri">' + cmT("scopri") + "</button></div>";
@@ -5511,7 +5611,7 @@
       if (i === aperti) return '<div class="cm-sez cm-gratta"><div class="cm-sez-tit">' + CM_LUCCHETTO + c.titolo +
         '</div><div class="cm-gratta-area"><div class="cm-gratta-sotto">' + c.corpo + '</div><canvas aria-hidden="true"></canvas></div>' +
         '<button type="button" class="cm-link cm-gratta-tasto" data-cm="sblocca">' + cmT("gratta_tasto") + "</button></div>";
-      return '<div class="cm-sez cm-chiuso"><div class="cm-sez-tit">' + CM_LUCCHETTO + c.titolo + "</div><small>" + cmT("dopo") + "</small></div>";
+      return '<div class="cm-sez cm-chiuso"><div class="cm-sez-tit">' + CM_LUCCHETTO + c.titolo + "</div>" + (i === aperti + 1 ? "<small>" + cmT("dopo") + "</small>" : "") + "</div>";
     }).join("");
   }
 
@@ -5556,15 +5656,29 @@
   function cmInquadra() { cm2D(cmInquadraOra); }
   function cmInquadraOra() {
     var o = cmBersaglio(); if (!o) return;
-    if (cm.modo === "dritto") map.flyTo(o.latlng, 17, { duration: .8 });
-    else if (cm.modo === "zona") { var g = cmStrato.getLayers().filter(function (x) { return x instanceof L.Circle; })[0]; if (g) map.flyToBounds(g.getBounds(), { duration: .8, padding: [30, 30] }); }
+    if (cm.modo === "dritto") cmVola(o.latlng, 17);
+    else if (cm.modo === "zona") { var g = cmStrato.getLayers().filter(function (x) { return x instanceof L.Circle; })[0]; if (g) cmVolaB(g.getBounds(), { padding: [30, 30] }); }
     // "Acqua e foco": la zona di tutta la caccia, larga, senza dire dove sono i muri
-    else map.flyToBounds(L.latLngBounds(cm.attiva.tappe.map(function (x) { return x.latlng; })).pad(1.2), { duration: .8 });
+    else cmVolaB(L.latLngBounds(cm.attiva.tappe.map(function (x) { return x.latlng; })).pad(1.2));
   }
 
+  // Il fuoco: dopo ogni disegno della card torna sul tasto premuto (se c'e' ancora) o sul titolo,
+  // cosi' chi usa tastiera o lettore di schermo non riparte dall'inizio della pagina.
+  var cmBadge = null, cmTornaA = null;
+  function cmFuoco() {
+    var el = (cmTornaA && cmScheda.querySelector(cmTornaA)) || cmScheda.querySelector("h2, .cm-striscia-testa");
+    cmTornaA = null;
+    if (!el || cmScheda.hidden) return;
+    if (el.tagName === "H2") el.tabIndex = -1;
+    try { el.focus({ preventScroll: true }); } catch (x) { el.focus(); }
+  }
+  // movimento ridotto: la mappa salta invece di volare
+  var cmFermo = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function cmVola(ll, z) { if (cmFermo) map.setView(ll, z, { animate: false }); else map.flyTo(ll, z, { duration: .8 }); }
+  function cmVolaB(bb, o) { o = o || {}; if (cmFermo) { o.animate = false; map.fitBounds(bb, o); } else { o.duration = .8; map.flyToBounds(bb, o); } }
   function cmTesta() {
     return '<div class="cm-foglio"><span class="cm-nastro sx"></span><span class="cm-nastro dx"></span>' +
-      '<button class="cm-chiudi" type="button" data-cm="chiudi" aria-label="' + cmT("chiudi") + '">&times;</button>';
+      '<button class="cm-chiudi" type="button" data-cm="chiudi" aria-label="' + cmT("chiudi") + '">' + CM_SEGNI.chiudi + "</button>";
   }
   function cmRender(msg) {
     var h = cmTesta();
@@ -5578,52 +5692,56 @@
       h += '<p class="cm-etichetta">' + cmT("come_giochi") + '</p><div class="cm-modi">' + CM_MODI.map(function (m) {
         return '<button type="button" data-cm="modo" data-v="' + m + '" aria-pressed="' + (cm.modo === m) + '"><b>' + cmT(m) + "</b><span>" + cmT(m + "_t") + "</span></button>";
       }).join("") + "</div>";
-      h += '<p class="cm-etichetta">' + cmT("scegli") + "</p>" + cm.cacce.map(function (c) {
+      h += '<p class="cm-etichetta">' + cmT("scegli") + "</p>" + cm.cacce.map(function (c, ic) {
         cmLunghezza(c);
-        return '<div class="cm-caccia-riga"><button type="button" class="cm-caccia" data-cm="inizia" data-v="' + c.id + '"><b>' + cmEsc(c.nome) + (cm.fatte[c.id] ? " ✓" : "") +
+        return '<div class="cm-caccia-riga"><button type="button" class="cm-caccia' + (ic % 2 ? " cm-storta" : "") + '" data-cm="inizia" data-v="' + c.id + '"><b>' + cmEsc(c.nome) + (cm.fatte[c.id] ? ' <span class="cm-timbro cm-timbro-mini">' + cmT("fatta") + "</span>" : "") +
           "</b><span>" + cmEsc(cmT(c.id + "_s")) + '</span><em class="cm-durata">' + cmT("durata", cmKm(c.km), c.minuti, cmT(c.livello)) + "</em></button>" +
           '<button type="button" class="cm-link cm-condividi" data-cm="condividi" data-v="' + c.id + '">' + cmT("manda") + "</button></div>";
       }).join("");
-      h += '<p class="cm-intanto">' + cmEsc(cmT("intanto")) + (cm.foto ? cmT("foto_visita", cm.foto) : "") + cmT("arrivo") + "</p>";
+      h += '<p class="cm-intanto">' + cmEsc(cmT("intanto")) + (cm.foto ? cmT("foto_visita", cm.foto) : "") + "</p>";
     } else {
       var o = cmBersaglio(), c = cm.attiva;
       cm.mostrata = o;
-      if (cm.compatta) { cmScheda.innerHTML = cmStriscia(o, c, msg); cmScheda.classList.add("cm-ridotta"); return; }
-      h += '<button type="button" class="cm-link cm-riduci" data-cm="riduci">' + cmT("riduci") + "</button>";
+      if (cm.compatta) { cmScheda.lang = cmLingua; cmScheda.innerHTML = cmStriscia(o, c, msg); cmScheda.classList.add("cm-ridotta"); cmFuoco(); return; }
+      h += '<button type="button" class="cm-riduci" data-cm="riduci" aria-label="' + cmT("riduci") + '">' + CM_SEGNI.giu + "<span>" + cmT("riduci") + "</span></button>";
+      h += '<div class="cm-testa-muro"><h2 class="cm-titolo cm-piccolo">' + cmT("muro_n", cm.tappa + 1) + "</h2>" +
+        '<button type="button" class="cm-passi" data-cm="roadmap" aria-label="' + cmT("percorso_aria") + " · " + cmT("muro_di", cm.tappa + 1, c.tappe.length) + '">' +
+        c.tappe.map(function (_, i) { return "<i" + (i < cm.tappa ? ' class="ok"' : i === cm.tappa ? ' class="ora"' : "") + "></i>"; }).join("") + "<span>" + cmT("percorso") + "</span></button></div>";
       h += '<p class="cm-sotto">' + cmEsc(c.nome) + " · " + cmT(cm.modo) + "</p>";
-      h += '<button type="button" class="cm-passi" data-cm="roadmap" aria-label="' + cmT("percorso_aria") + '">' + c.tappe.map(function (_, i) { return "<i" + (i < cm.tappa ? ' class="ok"' : i === cm.tappa ? ' class="ora"' : "") + "></i>"; }).join("") + "<span>" + cmT("percorso") + "</span></button>";
-      h += '<h2 class="cm-titolo cm-piccolo">' + cmT("muro_di", cm.tappa + 1, c.tappe.length) + "</h2>";
       if (cm.modo === "zona") {
         h += '<ol class="cm-note">' + cmIndizi(o).slice(0, cm.indizi).map(function (x, i) { return "<li><b>" + (i + 1) + "</b><span>" + cmEsc(x) + "</span></li>"; }).join("") + "</ol>";
         h += '<div class="cm-bottoni">' + (cm.indizi < 3 ? '<button type="button" data-cm="indizio">' + cmT("altro_indizio", cm.indizi + 1) + "</button>" : '<span class="cm-basta">' + cmEsc(cmT("indizi_finiti")) + "</span>") + "</div>";
       } else if (cm.modo === "foco") {
-        h += '<ol class="cm-note"><li><b>→</b><span>' + cmEsc(cmT("foco_nota")) + "</span></li></ol>";
+        h += '<p class="cm-domanda">' + cmEsc(cmT("foco_nota")) + "</p>";
         h += '<div class="cm-bottoni"><button type="button" data-cm="scotta-mappa">' + cmT("scotta_qui") + '</button><button type="button" data-cm="scotta-io">' + cmT("scotta_io") + "</button></div>";
       } else {
-        h += '<ol class="cm-note"><li><b>!</b><span>' + cmEsc(cmT("dritto_nota", cmNome(o), cmTitolo(cmArea(o)))) + "</span></li></ol>";
+        h += '<p class="cm-domanda">' + cmEsc(cmT("dritto_nota", cmNome(o), cmTitolo(cmArea(o)))) + "</p>";
       }
       h += '<p class="cm-etichetta">' + cmT("consigli") + "</p>" + cmSezioni(o, cm.modo === "dritto" ? 3 : cm.sblocchi);
-      if (msg) h += '<p class="cm-esito">' + cmEsc(msg) + "</p>";
+      if (msg) h += '<p class="cm-esito" role="status">' + cmEsc(msg) + "</p>";
       h += '<div class="cm-bottoni">' + (cm.vicino === o
-             ? '<label class="cm-pieno cm-scatta" for="caccia-muri-foto">' + cmT("scatta") + "</label>"
+             ? '<button type="button" class="cm-pieno" data-cm="scatta">' + cmT("scatta") + "</button>"
              : '<button type="button" class="cm-pieno" data-cm="foto">' + cmEsc(cmT("arrivato")) + "</button>") +
-           '<button type="button" data-cm="lascia">' + cmT("lascia") + "</button></div>";
+           '<button type="button" class="cm-link cm-lascia" data-cm="lascia">' + cmT("lascia") + "</button></div>";
     }
     cmScheda.classList.remove("cm-ridotta");
+    cmScheda.lang = cmLingua;
     cmScheda.innerHTML = h + "</div>";
-    cmGratta();
+    cmGratta(); cmFuoco();
   }
   // La card ridotta: una striscia con l'essenziale, cosi' mappa e mirino restano liberi.
   function cmStriscia(o, c, msg) {
     var riga = cm.modo === "zona" ? cmIndizi(o)[cm.indizi - 1]
       : cm.modo === "foco" ? cmT("striscia_foco")
       : "«" + cmNome(o) + "», " + cmTitolo(cmArea(o)) + ".";
-    var h = '<div class="cm-foglio cm-striscia"><button type="button" class="cm-striscia-testa" data-cm="espandi" aria-label="' + cmT("apri_card") + '">' +
-      "<b>" + cmT("muro_n", (cm.tappa + 1) + "/" + c.tappe.length) + "</b><span>" + cmEsc(c.nome) + "</span><i>▴</i></button>" +
-      '<p class="cm-striscia-riga">' + cmEsc(msg || riga) + '</p><div class="cm-bottoni">';
+    var h = '<div class="cm-foglio cm-striscia"><span class="cm-nastro sx"></span><span class="cm-nastro dx"></span>' +
+      '<button class="cm-chiudi" type="button" data-cm="chiudi" aria-label="' + cmT("chiudi") + '">' + CM_SEGNI.chiudi + "</button>" +
+      '<button type="button" class="cm-striscia-testa" data-cm="espandi" aria-expanded="false">' +
+      "<b>" + cmT("muro_n", (cm.tappa + 1) + "/" + c.tappe.length) + "</b><span>" + cmEsc(c.nome) + '</span>' + CM_SEGNI.giu + '<span class="cm-sr"> · ' + cmT("apri_card") + "</span></button>" +
+      '<p class="cm-striscia-riga" role="status">' + cmEsc(msg || riga) + '</p><div class="cm-bottoni">';
     if (cm.modo === "foco") h += '<button type="button" data-cm="scotta-mappa">' + cmT("scotta_qui") + '</button><button type="button" data-cm="scotta-io">' + cmT("dove_sto") + "</button>";
     if (cm.modo === "zona" && cm.indizi < 3) h += '<button type="button" data-cm="indizio">' + cmT("indizio_n", cm.indizi + 1) + "</button>";
-    h += cm.vicino === o ? '<label class="cm-pieno cm-scatta" for="caccia-muri-foto">' + cmT("scatta_c") + "</label>"
+    h += cm.vicino === o ? '<button type="button" class="cm-pieno" data-cm="scatta">' + cmT("scatta_c") + "</button>"
                          : '<button type="button" class="cm-pieno" data-cm="foto">' + cmEsc(cmT("arrivato_c")) + "</button>";
     return h + "</div></div>";
   }
@@ -5645,7 +5763,7 @@
     g.fillStyle = "#3b3b3b"; g.fillRect(0, 0, w, hh);
     var col = ["#E0457B", "#FFD23F", "#2F6FB5", "#5a5a5a"];
     for (var k = 0; k < 140; k++) { g.fillStyle = col[k % 4]; g.globalAlpha = .55; g.beginPath(); g.arc((k * 37) % w, (k * 53) % hh, 1 + (k % 3), 0, 7); g.fill(); }
-    g.globalAlpha = 1; g.fillStyle = "#FFD23F"; g.font = "18px Impact, 'Arial Narrow Bold', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.globalAlpha = 1; g.fillStyle = "#FFD23F"; g.font = "18px Impact, Haettenschweiler, 'Arial Narrow Bold', 'Roboto Condensed', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
     g.fillText(cmT("gratta_qui"), w / 2, hh / 2);
     g.globalCompositeOperation = "destination-out"; g.lineWidth = 30; g.lineCap = g.lineJoin = "round";
     var giu = false, ultimo = null, passi = 0, fatto = false;
@@ -5669,27 +5787,29 @@
   // quello di adesso e' "lo stai cercando", i prossimi restano chiusi finche' non prendi quello prima.
   function cmRoadmap() {
     var c = cm.attiva;
+    cmScheda.lang = cmLingua;
     cmScheda.classList.remove("cm-ridotta");
     var h = cmTesta() + '<p class="cm-sotto">' + cmEsc(c.nome) + '</p><h2 class="cm-titolo cm-piccolo">' + cmT("percorso_tit") + '</h2><ol class="cm-strada">' +
       c.tappe.map(function (o, i) {
         if (i < cm.tappa) return '<li class="ok"><i></i><div><b>' + cmT("muro_n", i + 1) + '</b><button type="button" class="cm-link" data-cm="vai" data-v="' + serviziDati.indexOf(o) + '">' + cmEsc(cmNome(o)) + "</button><small>" + cmT("preso") + "</small></div></li>";
         if (i === cm.tappa) return '<li class="ora"><i></i><div><b>' + cmT("muro_n", i + 1) + "</b><span>" + cmT("cercando") + "</span><small>" + (cm.modo === "dritto" ? cmEsc(cmNome(o)) : cmT("sbloccati", cm.sblocchi)) + "</small></div></li>";
-        return '<li class="chiuso"><i></i><div><b>' + cmT("muro_n", i + 1) + "</b><span>" + cmT("chiuso_dopo", i) + "</span></div></li>";
+        return '<li class="chiuso"><i></i><div><b>' + cmT("muro_n", i + 1) + "</b>" + (i === cm.tappa + 1 ? '<span class="cm-apre">' + CM_LUCCHETTO + cmT("chiuso_dopo", i) + "</span>" : "") + "</div></li>";
       }).join("") + '<li class="fine"><i></i><div><b>' + cmT("fine") + "</b><span>" + cmT("tua") + "</span></div></li></ol>" +
       '<div class="cm-bottoni"><button type="button" class="cm-pieno" data-cm="torna">' + cmT("torna") + "</button></div></div>";
-    cmScheda.innerHTML = h;
+    cmScheda.innerHTML = h; cmFuoco();
   }
   function cmRacconto(o, url) {
     cm.mostrata = o;
+    cmScheda.lang = cmLingua;
     cmScheda.classList.remove("cm-ridotta");
     var art = cmArtista(o), anno = cmAnno(o), fonte = /Turismo Roma/.test(o.props.dettaglio) ? cmT("fonte_tr") : "OpenStreetMap";
     var lat = o.latlng.lat.toFixed(5), lon = o.latlng.lng.toFixed(5);
     var wiki = cmLingua;
-    var h = cmTesta() + '<h2 class="cm-titolo cm-piccolo">' + cmT("preso_tit") + "</h2>" +
+    var h = cmTesta() + '<h2 class="cm-sr">' + cmEsc(cmNome(o)) + '</h2><p class="cm-timbro cm-timbro-fine">' + cmT("preso_tit") + "</p>" +
       (url ? '<img class="cm-foto" alt="' + cmT("foto_alt") + '" src="' + url + '">' : "") +
-      '<ol class="cm-note"><li><b>«</b><span>' + cmEsc(cmNome(o)) + "</span></li>" +
-      "<li><b>✎</b><span>" + (art ? cmEsc(art) : cmT("art_ignoto")) + (anno ? ", " + anno : "") + "</span></li>" +
-      "<li><b>⌖</b><span>" + cmEsc(cmTitolo(cmArea(o))) + ", Municipio " + cmEsc(o.props.municipio) + "</span></li></ol>" +
+      '<dl class="cm-didascalia"><dt>' + cmT("d_opera") + "</dt><dd>" + cmEsc(cmNome(o)) + "</dd><dt>" + cmT("d_firma") + "</dt><dd>" +
+      (art ? cmEsc(art) : cmT("art_ignoto")) + (anno ? ", " + anno : "") + "</dd><dt>" + cmT("d_dove") + "</dt><dd>" +
+      cmEsc(cmTitolo(cmArea(o))) + ", Municipio " + cmEsc(o.props.municipio) + "</dd></dl>" +
       '<p class="cm-fonti">' +
       (art ? '<a href="https://' + wiki + ".wikipedia.org/w/index.php?search=" + encodeURIComponent(art) + '" target="_blank" rel="noopener">' + cmEsc(cmT("chi_e", art)) + "</a> · " : "") +
       '<a href="https://www.openstreetmap.org/?mlat=' + lat + "&amp;mlon=" + lon + "#map=19/" + lat + "/" + lon + '" target="_blank" rel="noopener">' + cmT("vedila") + "</a></p>" +
@@ -5698,7 +5818,7 @@
       cmSezioni(o, 3) +
       '<p class="cm-intanto">' + cmEsc(cmT("fonte", fonte)) + "</p>" +
       '<div class="cm-bottoni"><button type="button" class="cm-pieno" data-cm="avanti">' + (cm.tappa + 1 < cm.attiva.tappe.length ? cmT("prossimo") : cmT("fine_caccia")) + "</button></div></div>";
-    cmScheda.innerHTML = h;
+    cmScheda.innerHTML = h; cmFuoco();
   }
 
   function cmLiberaFoto() { cm.fotoCaccia.forEach(function (u) { if (u) URL.revokeObjectURL(u); }); cm.fotoCaccia = []; }
@@ -5709,32 +5829,33 @@
     var h = cmTesta() + '<p class="cm-sotto">' + cmEsc(c.nome) + '</p><h2 class="cm-titolo">' + cmT("fine_tit") + "</h2>" +
       '<p class="cm-timbro cm-timbro-fine">' + cmT("timbro_fine") + "</p>" +
       '<p class="cm-festa">' + cmEsc(cmT("festa", cmKm(c.km), cm.fotoCaccia.filter(Boolean).length)) + "</p>" +
-      '<canvas class="cm-collage" width="900" height="1100" aria-label="' + cmT("collage_aria") + '"></canvas>' +
+      '<canvas class="cm-collage" width="900" height="1100" role="img" aria-label="' + cmT("collage_aria") + '"></canvas>' +
       '<div class="cm-bottoni"><a class="cm-pieno cm-scatta" data-cm="salva" download="caccia-ai-muri.png" href="#">' + cmT("salva") + "</a>" +
       '<button type="button" data-cm="altra">' + cmEsc(cmT("altra")) + "</button></div>" +
       '<p class="cm-intanto">' + cmEsc(cmT("fine_nota")) + "</p></div>";
     cmScheda.classList.remove("cm-ridotta");
+    cmScheda.lang = cmLingua;
     cmScheda.innerHTML = h;
-    cmCollage(c);
+    cmCollage(c); cmFuoco();
   }
   function cmCollage(c) {
     var cv = cmScheda.querySelector(".cm-collage"); if (!cv) return;
     var g = cv.getContext("2d"), W = 900, H = 1100;
     g.fillStyle = "#a2492f"; g.fillRect(0, 0, W, H);
     g.fillStyle = "#f4efe3"; g.fillRect(30, 30, W - 60, H - 60);
-    g.fillStyle = "#111"; g.font = "76px Impact, 'Arial Narrow Bold', sans-serif"; g.textBaseline = "top";
+    g.fillStyle = "#111"; g.font = "76px Impact, Haettenschweiler, 'Arial Narrow Bold', 'Roboto Condensed', sans-serif"; g.textBaseline = "top";
     g.fillText("CACCIA AI MURI", 70, 60);
-    g.fillStyle = "#E0457B"; g.font = "40px Impact, 'Arial Narrow Bold', sans-serif";
+    g.fillStyle = "#E0457B"; g.font = "40px Impact, Haettenschweiler, 'Arial Narrow Bold', 'Roboto Condensed', sans-serif";
     g.fillText(c.nome.toUpperCase() + " · ROMA", 70, 150);
     var celle = [[70, 230], [470, 230], [70, 530], [470, 530], [270, 820]], fatte = 0, foto = cm.fotoCaccia;
     function scrivi() {
-      g.fillStyle = "#111"; g.font = "28px Impact, 'Arial Narrow Bold', sans-serif";
+      g.fillStyle = "#111"; g.font = "28px Impact, Haettenschweiler, 'Arial Narrow Bold', 'Roboto Condensed', sans-serif";
       g.fillText(cmKm(c.km) + " " + cmT("a_piedi_c") + " · " + new Date().toLocaleDateString(({ it: "it-IT", en: "en-GB", de: "de-DE", es: "es-ES", zh: "zh-CN" })[cmLingua]), 70, H - 85);
       cv.toBlob(function (b) { var a = cmScheda.querySelector('[data-cm="salva"]'); if (a && b) { if (cm.collageUrl) URL.revokeObjectURL(cm.collageUrl); cm.collageUrl = URL.createObjectURL(b); a.href = cm.collageUrl; } });
     }
     celle.forEach(function (p, i) {
       g.fillStyle = "#fff"; g.fillRect(p[0], p[1], 360, 270);
-      g.fillStyle = "#1b1b1b"; g.font = "22px Impact, 'Arial Narrow Bold', sans-serif";
+      g.fillStyle = "#1b1b1b"; g.font = "22px Impact, Haettenschweiler, 'Arial Narrow Bold', 'Roboto Condensed', sans-serif";
       var nome = (c.tappe[i] ? cmNome(c.tappe[i]) : "").slice(0, 28);
       if (!foto[i]) { g.fillStyle = "#ddd"; g.fillRect(p[0] + 10, p[1] + 10, 340, 210); g.fillStyle = "#1b1b1b"; g.fillText(nome, p[0] + 14, p[1] + 232); if (++fatte === celle.length) scrivi(); return; }
       var img = new Image();
@@ -5750,9 +5871,10 @@
     });
   }
 
-  function cmPosizione(fatto) {
+  function cmPosizione(fatto, tasto) {
     if (!navigator.geolocation) return cmRender(cmT("no_geo"));
     var o = cmBersaglio();
+    if (tasto) { tasto.disabled = true; tasto.setAttribute("aria-busy", "true"); tasto.textContent += " …"; }
     // la risposta puo' arrivare dopo che la caccia e' cambiata o finita: in quel caso niente
     navigator.geolocation.getCurrentPosition(function (p) { if (o && cmBersaglio() === o) fatto(L.latLng(p.coords.latitude, p.coords.longitude), o); },
       function () { cmRender(cmT("no_pos")); }, { enableHighAccuracy: true, timeout: 10000 });
@@ -5761,7 +5883,9 @@
   cmScheda.addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-cm]"); if (!b) return;
     var az = b.getAttribute("data-cm"), v = b.getAttribute("data-v");
+    cmTornaA = '[data-cm="' + az + '"]' + (v ? '[data-v="' + v + '"]' : "");
     if (az === "chiudi") return cmChiudi();
+    if (az === "scatta") { cmFile.click(); return; }
     if (az === "lingua") { cmCambiaLingua(v); return cmRender(); }
     if (az === "sblocca") return cmSblocca();
     if (az === "scopri") { cm.fase = "domanda"; return cmRender(); }
@@ -5780,7 +5904,7 @@
       else window.prompt(cmT("copia"), link);
       return;
     }
-    if (az === "vai") { var m = serviziDati[+v]; if (m) cm2D(function () { map.flyTo(m.latlng, 18, { duration: .8 }); }); return; }
+    if (az === "vai") { var m = serviziDati[+v]; if (m) cm2D(function () { cmVola(m.latlng, 18); }); return; }
     if (az === "quartiere") {
       var ob = cm.mostrata;
       for (var k = 0; ob && k < entries.length; k++) if (entries[k].feature.properties.codice === ob.props.codice_area) { cm2D(function (e) { return function () { selezionaEntry(e, false); }; }(entries[k])); break; }
@@ -5790,14 +5914,14 @@
     if (az === "inizia") { cmLiberaFoto(); cm.attiva = cm.cacce.filter(function (c) { return c.id === v; })[0]; cm.tappa = 0; cm.indizi = 1; cm.sblocchi = 0; cm.fase = "chiuso"; cm.vicino = null; cm.compatta = cm.modo === "foco"; cmScriviIndirizzo(); cmRender(); cmDisegnaMappa(); cmInquadra(); }
     if (az === "indizio" && cm.indizi < 3) { cm.indizi++; cmRender(); cmDisegnaMappa(); cmInquadra(); }
     if (az === "scotta-mappa") cmRender(cmT("e_mirino", cmTemperatura(cmDist(map.getCenter(), cmBersaglio().latlng))));
-    if (az === "scotta-io") cmPosizione(function (ll, o) { cmRender(cmT("e_io", cmTemperatura(cmDist(ll, o.latlng)))); });
+    if (az === "scotta-io") cmPosizione(function (ll, o) { cmRender(cmT("e_io", cmTemperatura(cmDist(ll, o.latlng)))); }, b);
     // prima la posizione, poi un tasto vero per la fotocamera: aprirla dalla risposta del GPS
     // non funziona sui telefoni (il gesto e' scaduto e il browser la blocca)
     if (az === "foto") cmPosizione(function (ll, o) {
       var d = cmDist(ll, o.latlng);
       if (d <= 100) { cm.vicino = o; cmRender(cmT("ce_sei")); }
       else cmRender(cmT("lontano", cmDistanza(d)));
-    });
+    }, b);
     if (az === "lascia") { cm.attiva = null; cm.vicino = null; cm.compatta = false; cmLiberaFoto(); cmScriviIndirizzo(); cmStrato.clearLayers(); cmRender(); cmDisegnaMappa(); }
     if (az === "avanti") {
       cm.tappa++; cm.indizi = 1; cm.sblocchi = 0; cm.fase = "chiuso"; cm.vicino = null;
@@ -5820,6 +5944,7 @@
   function cmApri() {
     // l'animazione "attaccato al muro" solo all'apertura, non a ogni tocco
     cmScheda.hidden = false; cmScheda.classList.add("cm-appena"); cmRender();
+    if (cmBadge) cmBadge.setAttribute("aria-expanded", "true");
     setTimeout(function () { cmScheda.classList.remove("cm-appena"); }, 320);
     caricaServizi().then(function (ok) {
       if (!ok) return cmRender(cmT("no_opere"));
@@ -5831,7 +5956,7 @@
   }
   // aperta da un link con ?cm=: la caccia riparte da dove era, con la card ridotta
   if (/[?&]cm=/.test(location.search)) setTimeout(cmApri, 1200);
-  function cmChiudi() { cmScheda.hidden = true; cmDisegnaMappa(); }
+  function cmChiudi() { cmScheda.hidden = true; cmDisegnaMappa(); if (cmBadge) { cmBadge.setAttribute("aria-expanded", "false"); cmBadge.focus(); } }
   document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !cmScheda.hidden) cmChiudi(); });
   var CacciaMuri = L.Control.extend({
     options: { position: "topleft" },
@@ -5840,7 +5965,8 @@
       var a = L.DomUtil.create("a", "", div);
       a.href = "#"; a.title = "Caccia ai muri";
       a.setAttribute("role", "button"); a.setAttribute("aria-label", cmT("badge_aria"));
-      a.setAttribute("aria-controls", "caccia-muri-scheda");
+      a.setAttribute("aria-controls", "caccia-muri-scheda"); a.setAttribute("aria-expanded", "false");
+      cmBadge = a;
       a.innerHTML = CACCIA_ICONA + '<span class="caccia-etichetta">' + cmT("gioca") + "</span>";
       L.DomEvent.disableClickPropagation(div);
       L.DomEvent.on(a, "click", function (ev) { L.DomEvent.preventDefault(ev); cmScheda.hidden ? cmApri() : cmChiudi(); });
