@@ -52,6 +52,9 @@ def scarica():
 
 
 def dettaglio(artista, anno, fonte):
+    # OSM separa piu' artisti con ";": si mostrano separati da una virgola
+    if artista:
+        artista = ", ".join(a.strip() for a in artista.split(";") if a.strip())
     return " · ".join(x for x in [artista or "artista da scoprire", anno, fonte] if x)
 
 

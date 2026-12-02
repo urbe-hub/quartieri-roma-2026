@@ -71,6 +71,8 @@
   .caccia-muri a { position: relative; display: grid; place-items: center; }
   html .leaflet-container .caccia-muri.leaflet-bar a { border-radius: 999px; }
   .caccia-muri svg { width: 26px; height: 26px; border-radius: 7px; }
+  @media (prefers-reduced-motion: no-preference) { .caccia-muri a { animation: cm-richiamo 1.6s ease-out 1.5s 3; } }
+  @keyframes cm-richiamo { 0% { box-shadow: 0 0 0 0 rgba(224,69,123,.6); } 100% { box-shadow: 0 0 0 16px rgba(224,69,123,0); } }
   .caccia-muri .caccia-etichetta { position: absolute; top: -8px; right: -12px; padding: 1px 5px 0; background: #111; color: #FFD23F;
     font: 400 10px/14px Impact, "Haettenschweiler", "Arial Narrow Bold", sans-serif; letter-spacing: .06em; text-transform: uppercase;
     transform: rotate(8deg); pointer-events: none; }
@@ -90,7 +92,7 @@
   .cm-titolo { margin: 0 34px 2px 0; font: 400 34px/0.95 Impact, "Haettenschweiler", "Arial Narrow Bold", sans-serif; letter-spacing: .02em;
     text-transform: uppercase; color: #111; }
   .cm-titolo span { color: #E0457B; }
-  .cm-sotto { margin: 0 0 8px; font: 700 12px/1.3 var(--font, system-ui); text-transform: uppercase; letter-spacing: .12em; opacity: .7; }
+  .cm-sotto { margin: 0 0 8px; font: 700 13px/1.3 var(--font, system-ui); text-transform: uppercase; letter-spacing: .12em; opacity: .7; }
   .cm-mappa { display: block; width: 100%; height: auto; margin: 2px 0 4px; }
   .cm-note { margin: 0; padding: 0; list-style: none; font: 400 15px/1.3 "Marker Felt", "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive; }
   .cm-note li { display: flex; gap: 8px; align-items: baseline; margin: 5px 0; }
@@ -98,7 +100,7 @@
   .cm-timbro { position: absolute; right: 14px; top: 64px; padding: 4px 10px 2px; border: 3px solid #c8102e; color: #c8102e; border-radius: 4px;
     font: 400 18px/1 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .08em; text-transform: uppercase; transform: rotate(-12deg); opacity: .88;
     mix-blend-mode: multiply; pointer-events: none; }
-  .cm-intanto { margin: 10px 0 0; padding-top: 8px; border-top: 2px dashed rgba(0,0,0,.25); font: 500 12px/1.4 var(--font, system-ui); }
+  .cm-intanto { margin: 10px 0 0; padding-top: 8px; border-top: 2px dashed rgba(0,0,0,.25); font: 500 14px/1.4 var(--font, system-ui); }
   .cm-chiudi { position: absolute; top: 8px; right: 8px; z-index: 2; width: 30px; height: 30px; border: 0; background: none; color: #111;
     font: 400 26px/1 "Marker Felt", "Segoe Print", cursive; cursor: pointer; }
   #caccia-muri-scheda { max-height: calc(100% - 150px); overflow: auto; }
@@ -107,18 +109,18 @@
   .cm-modi { display: grid; gap: 5px; }
   .cm-modi button, .cm-caccia { display: block; width: 100%; text-align: left; border: 2px solid #1b1b1b; background: #fff; color: #1b1b1b; padding: 7px 9px; cursor: pointer; border-radius: 2px; }
   .cm-modi button b, .cm-caccia b { display: block; font: 400 16px/1.1 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .03em; text-transform: uppercase; }
-  .cm-modi button span, .cm-caccia span { font: 400 13px/1.25 "Marker Felt", "Segoe Print", "Bradley Hand", cursive; }
+  .cm-modi button span, .cm-caccia span { font: 400 15px/1.25 "Marker Felt", "Segoe Print", "Bradley Hand", cursive; }
   .cm-modi button[aria-pressed="true"] { background: #FFD23F; box-shadow: 3px 3px 0 #1b1b1b; }
   .cm-caccia { margin-bottom: 5px; transform: rotate(-.4deg); }
   .cm-caccia:nth-child(odd) { transform: rotate(.5deg); }
   .cm-caccia:hover, .cm-modi button:hover { background: #fff6cf; }
   .cm-passi { display: flex; align-items: center; gap: 6px; margin: 4px 0 6px; padding: 4px 0; border: 0; background: none; cursor: pointer; }
-  .cm-passi span { margin-left: 4px; font: 400 13px/1 "Marker Felt", "Segoe Print", cursive; text-decoration: underline; color: #1b1b1b; }
+  .cm-passi span { margin-left: 4px; font: 400 15px/1 "Marker Felt", "Segoe Print", cursive; text-decoration: underline; color: #1b1b1b; }
   .cm-sez-tit { display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     font: 400 16px/1.2 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .04em; text-transform: uppercase; }
   .cm-lucchetto { width: 13px; height: 13px; flex: none; color: #1b1b1b; }
   .cm-chiuso { opacity: .5; }
-  .cm-chiuso small { display: block; margin-top: 2px; font: 400 13px/1.2 "Marker Felt", "Segoe Print", cursive; }
+  .cm-chiuso small { display: block; margin-top: 2px; font: 400 14px/1.2 "Marker Felt", "Segoe Print", cursive; }
   .cm-turno .cm-sez-tit { justify-content: flex-start; }
   .cm-scopri { display: inline-block; margin-top: 4px; font: 400 14px/1.2 "Marker Felt", "Segoe Print", cursive !important; }
   .cm-domanda, .cm-vago { margin: 5px 0 4px; font: 400 15px/1.3 "Marker Felt", "Segoe Print", "Bradley Hand", cursive; }
@@ -128,9 +130,9 @@
   .cm-scelta button:first-child { background: #1b1b1b; color: #FFD23F; }
   .cm-gratta-area { position: relative; margin: 6px 0 2px; min-height: 58px; }
   .cm-gratta-sotto { padding: 2px 0; }
-  .cm-gratta-sotto p, .cm-gratta-sotto ul { margin: 4px 0; padding: 0; list-style: none; font: 500 13px/1.45 var(--font, system-ui); }
+  .cm-gratta-sotto p, .cm-gratta-sotto ul { margin: 4px 0; padding: 0; list-style: none; font: 500 14px/1.45 var(--font, system-ui); }
   .cm-gratta canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 3px; cursor: grab; touch-action: none; }
-  .cm-gratta-tasto { display: block; margin-top: 4px; font-size: 11px !important; opacity: .7; }
+  .cm-gratta-tasto { display: block; margin-top: 4px; font-size: 13px !important; opacity: .75; }
   .cm-strada { list-style: none; margin: 6px 0 0; padding: 0; }
   .cm-strada li { position: relative; display: flex; gap: 10px; padding: 0 0 12px; }
   .cm-strada li::before { content: ""; position: absolute; left: 7px; top: 16px; bottom: 0; border-left: 3px dashed #1b1b1b; }
@@ -140,18 +142,37 @@
   .cm-strada li.chiuso { opacity: .55; }
   .cm-strada b { display: block; font: 400 16px/1.1 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .03em; text-transform: uppercase; }
   .cm-strada span, .cm-strada small, .cm-strada .cm-link { display: block; font: 400 14px/1.3 "Marker Felt", "Segoe Print", cursive; }
-  .cm-strada small { font: 500 11px/1.3 var(--font, system-ui); opacity: .75; }
+  .cm-strada small { font: 500 13px/1.3 var(--font, system-ui); opacity: .75; }
   .cm-passi i { width: 14px; height: 14px; border: 2px solid #1b1b1b; transform: rotate(45deg); }
   .cm-passi i.ok { background: #1b1b1b; } .cm-passi i.ora { background: #E0457B; }
   .cm-bottoni { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .cm-bottoni button { border: 2px solid #1b1b1b; background: #fff; color: #1b1b1b; padding: 7px 10px; font: 400 14px/1 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
   .cm-bottoni .cm-pieno { background: #1b1b1b; color: #FFD23F; }
+  #caccia-muri-scheda.cm-ridotta { max-height: none; overflow: visible; padding: 8px; }
+  .cm-striscia { padding: 10px 12px 10px; }
+  .cm-striscia-testa { display: flex; align-items: baseline; gap: 8px; width: 100%; border: 0; background: none; padding: 0; color: #1b1b1b; cursor: pointer; text-align: left; }
+  .cm-striscia-testa b { font: 400 20px/1 Impact, "Arial Narrow Bold", sans-serif; text-transform: uppercase; }
+  .cm-striscia-testa span { flex: 1; font: 700 13px/1.2 var(--font, system-ui); text-transform: uppercase; letter-spacing: .08em; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cm-striscia-testa i { font-style: normal; font-size: 16px; }
+  .cm-striscia-riga { margin: 6px 0 0; font: 400 16px/1.3 "Marker Felt", "Segoe Print", "Bradley Hand", cursive; }
+  .cm-riduci { display: block; margin: -4px 30px 6px 0; font-size: 14px !important; }
+  .cm-caccia-riga { margin-bottom: 7px; }
+  .cm-caccia-riga .cm-caccia { margin-bottom: 2px; }
+  .cm-durata { display: block; margin-top: 3px; font: 700 13px/1.3 var(--font, system-ui); font-style: normal; color: #8E001C; }
+  .cm-condividi { font-size: 13px !important; }
+  .cm-fonti, .cm-sai { margin: 6px 0 0; font: 500 14px/1.45 var(--font, system-ui); }
+  .cm-fonti a, .cm-sai a { color: #c8102e; font-weight: 700; }
+  .cm-sai { padding: 6px 8px; background: #fff6cf; }
+  .cm-festa { margin: 4px 0 8px; font: 400 18px/1.3 "Marker Felt", "Segoe Print", cursive; }
+  .cm-timbro-fine { position: static; display: inline-block; margin: 2px 0 6px; transform: rotate(-6deg); }
+  .cm-collage { display: block; width: 100%; height: auto; margin: 4px 0 8px; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
+  a.cm-scatta { text-decoration: none; }
   .cm-sez { margin: 8px 0 0; border-top: 2px dashed rgba(0,0,0,.25); padding-top: 6px; }
   .cm-sez summary { cursor: pointer; list-style: none; font: 400 16px/1.2 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .04em; text-transform: uppercase; }
   .cm-sez summary::-webkit-details-marker { display: none; }
   .cm-sez summary::before { content: "+ "; color: #E0457B; }
   .cm-sez[open] summary::before { content: "– "; }
-  .cm-sez p, .cm-sez ul { margin: 6px 0 2px; padding: 0; list-style: none; font: 500 13px/1.45 var(--font, system-ui); }
+  .cm-sez p, .cm-sez ul { margin: 6px 0 2px; padding: 0; list-style: none; font: 500 14px/1.45 var(--font, system-ui); }
   .cm-sez li { margin: 3px 0; }
   .cm-sez a, .cm-link { color: #c8102e; font-weight: 700; }
   .cm-link { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; text-align: left; }
@@ -4933,7 +4954,7 @@
     { id: "zona", nome: "Indizi de zona", testo: "Fino a 3 indizi, er cerchio se stringe." },
     { id: "dritto", nome: "Da dritto", testo: "Te faccio vede' dov'è. Niente indizi." }
   ];
-  var cm = { modo: "zona", cacce: null, attiva: null, tappa: 0, indizi: 1, sblocchi: 0, fase: "chiuso", foto: 0, url: null, vicino: null, fatte: {} };
+  var cm = { modo: "zona", cacce: null, attiva: null, tappa: 0, indizi: 1, sblocchi: 0, fase: "chiuso", foto: 0, fotoCaccia: [], vicino: null, fatte: {}, compatta: false, finita: null };
   var cmStrato = L.layerGroup().addTo(map);
   var cmScheda = document.createElement("div");
   cmScheda.id = "caccia-muri-scheda"; cmScheda.hidden = true;
@@ -4976,7 +4997,42 @@
         tappe: cmCatena(opere.filter(function (o) { return o.props.municipio === "VIII" && (cmTitolato(o) || cmArtista(o)); }), L.latLng(41.872, 12.481), 5) }
     ];
   }
+  // Lunghezza di una caccia: somma dei tratti in linea d'aria, piu' un terzo per le strade vere.
+  // A piedi a circa 4,8 km/h (80 m al minuto), come i 15 minuti della mappa.
+  function cmLunghezza(c) {
+    if (c.km != null) return c;
+    var m = 0;
+    for (var i = 1; i < c.tappe.length; i++) m += cmDist(c.tappe[i - 1].latlng, c.tappe[i].latlng);
+    m *= 1.3;
+    c.km = m / 1000; c.minuti = Math.max(10, Math.round(m / 80 / 5) * 5);
+    c.livello = c.km < 1.5 ? "Facile" : c.km < 4 ? "Media" : "Lunga, meglio in bici o coi mezzi";
+    return c;
+  }
+  function cmKm(km) { return km.toFixed(1).replace(".", ",") + " km"; }
   function cmBersaglio() { return cm.attiva ? cm.attiva.tappe[cm.tappa] : null; }
+
+  // La partita sta nell'indirizzo (?cm=caccia.muro.modo): si riprende dopo un ricaricamento e si
+  // manda il link a chi vuoi, senza salvare niente nel browser. Il resto dell'indirizzo non cambia.
+  function cmScriviIndirizzo() {
+    var u = new URL(location.href);
+    if (cm.attiva) u.searchParams.set("cm", cm.attiva.id + "." + cm.tappa + "." + cm.modo);
+    else u.searchParams.delete("cm");
+    if (u.href !== location.href) history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+  }
+  function cmLeggiIndirizzo() {
+    var p = (new URL(location.href).searchParams.get("cm") || "").split(".");
+    var c = cm.cacce && cm.cacce.filter(function (x) { return x.id === p[0]; })[0];
+    if (!c) return false;
+    cm.attiva = c; cm.tappa = Math.min(Math.max(parseInt(p[1], 10) || 0, 0), c.tappe.length - 1);
+    if (CM_MODI.some(function (m) { return m.id === p[2]; })) cm.modo = p[2];
+    cm.compatta = true;
+    return true;
+  }
+  function cmLink(c) {
+    var u = new URL(location.href); u.hash = "";
+    u.searchParams.set("cm", c.id + ".0." + cm.modo);
+    return u.href;
+  }
 
   // Le card si aprono a sezioni: come arrivarci (indicazioni a piedi e fermate vicine, dai
   // servizi della mappa), dove si trova (zona, con la scheda del quartiere), altri muri vicini.
@@ -5061,6 +5117,10 @@
     var o = cmBersaglio();
     cmMirino.hidden = !(o && cm.modo === "foco");
     if (!o) return;
+    // er percorso fatto: i muri presi, uniti da un tratteggio
+    var presi = cm.attiva.tappe.slice(0, cm.tappa);
+    if (presi.length > 1) L.polyline(presi.map(function (x) { return x.latlng; }), { color: "#1b1b1b", weight: 3, dashArray: "2 7", interactive: false }).addTo(cmStrato);
+    presi.forEach(function (x) { L.circleMarker(x.latlng, { radius: 7, color: "#1b1b1b", weight: 2, fillColor: "#1b1b1b", fillOpacity: 1, interactive: false }).addTo(cmStrato); });
     if (cm.modo === "zona") {
       var r = [1400, 650, 280][cm.indizi - 1], h = 0, id = o.props.nome + o.props.codice_area;
       for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 360;
@@ -5080,7 +5140,9 @@
   function cmInquadraOra() {
     var o = cmBersaglio(); if (!o) return;
     if (cm.modo === "dritto") map.flyTo(o.latlng, 17, { duration: .8 });
-    else if (cm.modo === "zona") { var g = cmStrato.getLayers()[0]; if (g) map.flyToBounds(g.getBounds(), { duration: .8, padding: [30, 30] }); }
+    else if (cm.modo === "zona") { var g = cmStrato.getLayers().filter(function (x) { return x instanceof L.Circle; })[0]; if (g) map.flyToBounds(g.getBounds(), { duration: .8, padding: [30, 30] }); }
+    // "Acqua e foco": la zona di tutta la caccia, larga, senza dire dove sono i muri
+    else map.flyToBounds(L.latLngBounds(cm.attiva.tappe.map(function (x) { return x.latlng; })).pad(1.2), { duration: .8 });
   }
 
   function cmRender(msg) {
@@ -5094,13 +5156,19 @@
         return '<button type="button" data-cm="modo" data-v="' + m.id + '" aria-pressed="' + (cm.modo === m.id) + '"><b>' + m.nome + "</b><span>" + m.testo + "</span></button>";
       }).join("") + "</div>";
       h += '<p class="cm-etichetta">Scegli la caccia · 5 muri</p>' + cm.cacce.map(function (c) {
-        return '<button type="button" class="cm-caccia" data-cm="inizia" data-v="' + c.id + '"><b>' + cmEsc(c.nome) + (cm.fatte[c.id] ? " ✓" : "") + "</b><span>" + cmEsc(c.sotto) + "</span></button>";
+        cmLunghezza(c);
+        return '<div class="cm-caccia-riga"><button type="button" class="cm-caccia" data-cm="inizia" data-v="' + c.id + '"><b>' + cmEsc(c.nome) + (cm.fatte[c.id] ? " ✓" : "") +
+          "</b><span>" + cmEsc(c.sotto) + '</span><em class="cm-durata">' + cmKm(c.km) + " · " + c.minuti + " min a piedi · " + c.livello + "</em></button>" +
+          '<button type="button" class="cm-link cm-condividi" data-cm="condividi" data-v="' + c.id + '">Manda er link</button></div>';
       }).join("");
       h += '<p class="cm-intanto">Arrivi sul posto, fai la foto e te raccontiamo l\'opera. ' +
         (cm.foto ? "Foto di questa visita: " + cm.foto + ". " : "") + "Mandarle alla community: in arrivo.</p>";
     } else {
       var o = cmBersaglio(), c = cm.attiva;
       cm.mostrata = o;
+      if (cm.compatta) { cmScheda.innerHTML = cmStriscia(o, c, msg); cmScheda.classList.add("cm-ridotta"); return; }
+      cmScheda.classList.remove("cm-ridotta");
+      h += '<button type="button" class="cm-link cm-riduci" data-cm="riduci">Fammi vedé la mappa ▾</button>';
       h += '<p class="cm-sotto">' + cmEsc(c.nome) + " · " + CM_MODI.filter(function (m) { return m.id === cm.modo; })[0].nome + "</p>";
       h += '<button type="button" class="cm-passi" data-cm="roadmap" aria-label="Il percorso della caccia">' + c.tappe.map(function (_, i) { return "<i" + (i < cm.tappa ? ' class="ok"' : i === cm.tappa ? ' class="ora"' : "") + "></i>"; }).join("") + "<span>percorso</span></button>";
       h += '<h2 class="cm-titolo cm-piccolo">Muro ' + (cm.tappa + 1) + " de " + c.tappe.length + "</h2>";
@@ -5120,8 +5188,23 @@
              : '<button type="button" class="cm-pieno" data-cm="foto">So\' arrivato: faccio la foto</button>') +
            '<button type="button" data-cm="lascia">Lascia</button></div>';
     }
+    cmScheda.classList.remove("cm-ridotta");
     cmScheda.innerHTML = h + "</div>";
     cmGratta();
+  }
+  // La card ridotta: una striscia con l'essenziale, cosi' mappa e mirino restano liberi.
+  function cmStriscia(o, c, msg) {
+    var riga = cm.modo === "zona" ? cmIndizi(o)[cm.indizi - 1]
+      : cm.modo === "foco" ? "Sposta la mappa sotto er mirino e chiedi."
+      : "«" + o.props.nome + "», " + cmTitolo(cmArea(o)) + ".";
+    var h = '<div class="cm-foglio cm-striscia"><button type="button" class="cm-striscia-testa" data-cm="espandi" aria-label="Apri la card">' +
+      "<b>Muro " + (cm.tappa + 1) + "/" + c.tappe.length + "</b><span>" + cmEsc(c.nome) + "</span><i>▴</i></button>" +
+      '<p class="cm-striscia-riga">' + cmEsc(msg || riga) + '</p><div class="cm-bottoni">';
+    if (cm.modo === "foco") h += '<button type="button" data-cm="scotta-mappa">Scotta qui?</button><button type="button" data-cm="scotta-io">Dove sto?</button>';
+    if (cm.modo === "zona" && cm.indizi < 3) h += '<button type="button" data-cm="indizio">Indizio ' + (cm.indizi + 1) + "/3</button>";
+    h += cm.vicino === o ? '<label class="cm-pieno cm-scatta" for="caccia-muri-foto">Scatta</label>'
+                         : '<button type="button" class="cm-pieno" data-cm="foto">So\' arrivato</button>';
+    return h + "</div></div>";
   }
   // Il consiglio di turno sta sotto uno strato di vernice: si gratta col dito o col mouse.
   // Tolto circa il 45%, il consiglio si sblocca. Il tasto sotto fa lo stesso senza grattare.
@@ -5165,6 +5248,7 @@
   // quello di adesso e' "lo stai cercando", i prossimi restano chiusi finche' non prendi quello prima.
   function cmRoadmap() {
     var c = cm.attiva;
+    cmScheda.classList.remove("cm-ridotta");
     var h = '<div class="cm-foglio"><span class="cm-nastro sx"></span><span class="cm-nastro dx"></span>' +
       '<button class="cm-chiudi" type="button" data-cm="chiudi" aria-label="Chiudi">&times;</button>' +
       '<p class="cm-sotto">' + cmEsc(c.nome) + '</p><h2 class="cm-titolo cm-piccolo">Er percorso</h2><ol class="cm-strada">' +
@@ -5178,18 +5262,76 @@
   }
   function cmRacconto(o, url) {
     cm.mostrata = o;
+    cmScheda.classList.remove("cm-ridotta");
     var art = cmArtista(o), anno = cmAnno(o), fonte = /Turismo Roma/.test(o.props.dettaglio) ? "scheda di Turismo Roma (Roma Capitale)" : "OpenStreetMap";
     var h = '<div class="cm-foglio"><span class="cm-nastro sx"></span><span class="cm-nastro dx"></span>' +
       '<button class="cm-chiudi" type="button" data-cm="chiudi" aria-label="Chiudi">&times;</button>' +
       '<h2 class="cm-titolo cm-piccolo">Preso!</h2>' +
       (url ? '<img class="cm-foto" alt="La tua foto" src="' + url + '">' : "") +
       '<ol class="cm-note"><li><b>«</b><span>' + cmEsc(o.props.nome) + "</span></li>" +
-      "<li><b>✎</b><span>" + (art ? cmEsc(art) : "Artista da scoprire: se lo sai, dillo alla mappa") + (anno ? ", " + anno : "") + "</span></li>" +
+      "<li><b>✎</b><span>" + (art ? cmEsc(art) : "Artista da scoprire") + (anno ? ", " + anno : "") + "</span></li>" +
       "<li><b>⌖</b><span>" + cmEsc(cmTitolo(cmArea(o))) + ", Municipio " + cmEsc(o.props.municipio) + "</span></li></ol>" +
+      '<p class="cm-fonti">' +
+      (art ? '<a href="https://it.wikipedia.org/w/index.php?search=' + encodeURIComponent(art) + '" target="_blank" rel="noopener">Chi è ' + cmEsc(art) + "</a> · " : "") +
+      '<a href="https://www.openstreetmap.org/?mlat=' + o.latlng.lat.toFixed(5) + "&amp;mlon=" + o.latlng.lng.toFixed(5) + "#map=19/" + o.latlng.lat.toFixed(5) + "/" + o.latlng.lng.toFixed(5) +
+      '" target="_blank" rel="noopener">Vedila su OpenStreetMap</a></p>' +
+      (!art || !cmTitolato(o) ? '<p class="cm-sai">Sai chi l\'ha fatta o come se chiama? <a href="https://www.openstreetmap.org/note/new#map=19/' + o.latlng.lat.toFixed(5) + "/" + o.latlng.lng.toFixed(5) +
+        '" target="_blank" rel="noopener">Lo so io</a>: lascia una nota su OpenStreetMap, chi mappa la controlla e la mappa se completa.</p>' : "") +
       cmSezioni(o, 3) +
       '<p class="cm-intanto">Fonte: ' + fonte + ". La foto resta sul tuo telefono. Mandarla alla community per avere la storia completa: in arrivo.</p>" +
       '<div class="cm-bottoni"><button type="button" class="cm-pieno" data-cm="avanti">' + (cm.tappa + 1 < cm.attiva.tappe.length ? "Prossimo muro" : "Fine della caccia") + "</button></div></div>";
     cmScheda.innerHTML = h;
+  }
+
+  function cmLiberaFoto() { cm.fotoCaccia.forEach(function (u) { if (u) URL.revokeObjectURL(u); }); cm.fotoCaccia = []; }
+  // La fine: un manifesto «La caccia è tua» e le foto della caccia in un collage da salvare.
+  // Il collage si fa nel browser e si scarica sul telefono: non parte niente.
+  function cmFine() {
+    var c = cm.finita;
+    var h = '<div class="cm-foglio"><span class="cm-nastro sx"></span><span class="cm-nastro dx"></span>' +
+      '<button class="cm-chiudi" type="button" data-cm="chiudi" aria-label="Chiudi">&times;</button>' +
+      '<p class="cm-sotto">' + cmEsc(c.nome) + '</p><h2 class="cm-titolo">La caccia<br>è <span>tua</span></h2>' +
+      '<p class="cm-timbro cm-timbro-fine">5 muri su 5</p>' +
+      '<p class="cm-festa">' + cmKm(c.km) + " a piedi, " + cm.fotoCaccia.filter(Boolean).length + " foto. Daje!</p>" +
+      '<canvas class="cm-collage" width="900" height="1100" aria-label="Il collage delle tue foto"></canvas>' +
+      '<div class="cm-bottoni"><a class="cm-pieno cm-scatta" data-cm="salva" download="caccia-ai-muri.png" href="#">Salva er ricordo</a>' +
+      '<button type="button" data-cm="altra">Un\'antra caccia</button></div>' +
+      '<p class="cm-intanto">Er collage resta sur tuo telefono. Manda er link della caccia a chi vuoi: «Manda er link» nella scelta delle cacce.</p></div>';
+    cmScheda.classList.remove("cm-ridotta");
+    cmScheda.innerHTML = h;
+    cmCollage(c);
+  }
+  function cmCollage(c) {
+    var cv = cmScheda.querySelector(".cm-collage"); if (!cv) return;
+    var g = cv.getContext("2d"), W = 900, H = 1100;
+    g.fillStyle = "#a2492f"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#f4efe3"; g.fillRect(30, 30, W - 60, H - 60);
+    g.fillStyle = "#111"; g.font = "76px Impact, 'Arial Narrow Bold', sans-serif"; g.textBaseline = "top";
+    g.fillText("CACCIA AI MURI", 70, 60);
+    g.fillStyle = "#E0457B"; g.font = "40px Impact, 'Arial Narrow Bold', sans-serif";
+    g.fillText(c.nome.toUpperCase() + " · ROMA", 70, 150);
+    var celle = [[70, 230], [470, 230], [70, 530], [470, 530], [270, 820]], fatte = 0, foto = cm.fotoCaccia;
+    function scrivi() {
+      g.fillStyle = "#111"; g.font = "28px Impact, 'Arial Narrow Bold', sans-serif";
+      g.fillText(cmKm(c.km) + " A PIEDI · " + new Date().toLocaleDateString("it-IT"), 70, H - 85);
+      cv.toBlob(function (b) { var a = cmScheda.querySelector('[data-cm="salva"]'); if (a && b) { if (cm.collageUrl) URL.revokeObjectURL(cm.collageUrl); cm.collageUrl = URL.createObjectURL(b); a.href = cm.collageUrl; } });
+    }
+    celle.forEach(function (p, i) {
+      g.fillStyle = "#fff"; g.fillRect(p[0], p[1], 360, 270);
+      g.fillStyle = "#1b1b1b"; g.font = "22px Impact, 'Arial Narrow Bold', sans-serif";
+      var nome = (c.tappe[i] && c.tappe[i].props.nome || "").slice(0, 28);
+      if (!foto[i]) { g.fillStyle = "#ddd"; g.fillRect(p[0] + 10, p[1] + 10, 340, 210); g.fillStyle = "#1b1b1b"; g.fillText(nome, p[0] + 14, p[1] + 232); if (++fatte === celle.length) scrivi(); return; }
+      var img = new Image();
+      img.onload = function () {
+        var r = Math.max(340 / img.width, 210 / img.height), w = img.width * r, hh = img.height * r;
+        g.save(); g.beginPath(); g.rect(p[0] + 10, p[1] + 10, 340, 210); g.clip();
+        g.drawImage(img, p[0] + 10 + (340 - w) / 2, p[1] + 10 + (210 - hh) / 2, w, hh); g.restore();
+        g.fillStyle = "#1b1b1b"; g.fillText(nome, p[0] + 14, p[1] + 232);
+        if (++fatte === celle.length) scrivi();
+      };
+      img.onerror = function () { if (++fatte === celle.length) scrivi(); };
+      img.src = foto[i];
+    });
   }
 
   function cmPosizione(fatto) {
@@ -5210,6 +5352,17 @@
     if (az === "gratta") { cm.fase = "gratta"; return cmRender(); }
     if (az === "roadmap") return cmRoadmap();
     if (az === "torna") return cmRender();
+    if (az === "riduci") { cm.compatta = true; return cmRender(); }
+    if (az === "espandi") { cm.compatta = false; return cmRender(); }
+    if (az === "altra") { cm.finita = null; cmLiberaFoto(); return cmRender(); }
+    if (az === "salva") { if (!cm.collageUrl) ev.preventDefault(); return; }
+    if (az === "condividi") {
+      var cc = cm.cacce.filter(function (x) { return x.id === v; })[0], link = cmLink(cc);
+      if (navigator.share) navigator.share({ title: "Caccia ai muri: " + cc.nome, url: link }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(link).then(function () { b.textContent = "Link copiato!"; });
+      else window.prompt("Copia il link della caccia", link);
+      return;
+    }
     if (az === "vai") { var m = serviziDati[+v]; if (m) cm2D(function () { map.flyTo(m.latlng, 18, { duration: .8 }); }); return; }
     if (az === "quartiere") {
       var ob = cm.mostrata;
@@ -5217,7 +5370,7 @@
       return;
     }
     if (az === "modo") { cm.modo = v; cmRender(); }
-    if (az === "inizia") { cm.attiva = cm.cacce.filter(function (c) { return c.id === v; })[0]; cm.tappa = 0; cm.indizi = 1; cm.sblocchi = 0; cm.fase = "chiuso"; cm.vicino = null; cmRender(); cmDisegnaMappa(); cmInquadra(); }
+    if (az === "inizia") { cmLiberaFoto(); cm.attiva = cm.cacce.filter(function (c) { return c.id === v; })[0]; cm.tappa = 0; cm.indizi = 1; cm.sblocchi = 0; cm.fase = "chiuso"; cm.vicino = null; cm.compatta = cm.modo === "foco"; cmScriviIndirizzo(); cmRender(); cmDisegnaMappa(); cmInquadra(); }
     if (az === "indizio" && cm.indizi < 3) { cm.indizi++; cmRender(); cmDisegnaMappa(); cmInquadra(); }
     if (az === "scotta-mappa") cmRender("Er mirino: " + cmTemperatura(cmDist(map.getCenter(), cmBersaglio().latlng)));
     if (az === "scotta-io") cmPosizione(function (ll, o) { cmRender("Da dove stai: " + cmTemperatura(cmDist(ll, o.latlng))); });
@@ -5228,27 +5381,39 @@
       if (d <= 100) { cm.vicino = o; cmRender("Ce sei! Mo' scatta."); }
       else cmRender("Sei a " + cmDistanza(d) + ". La foto se fa davanti ar muro.");
     });
-    if (az === "lascia") { cm.attiva = null; cm.vicino = null; cmStrato.clearLayers(); cmRender(); cmDisegnaMappa(); }
+    if (az === "lascia") { cm.attiva = null; cm.vicino = null; cm.compatta = false; cmLiberaFoto(); cmScriviIndirizzo(); cmStrato.clearLayers(); cmRender(); cmDisegnaMappa(); }
     if (az === "avanti") {
       cm.tappa++; cm.indizi = 1; cm.sblocchi = 0; cm.fase = "chiuso"; cm.vicino = null;
-      if (cm.tappa >= cm.attiva.tappe.length) { cm.fatte[cm.attiva.id] = true; cm.attiva = null; }
-      cmRender(); cmDisegnaMappa(); cmInquadra();
+      if (cm.tappa >= cm.attiva.tappe.length) {
+        cm.fatte[cm.attiva.id] = true; cm.finita = cmLunghezza(cm.attiva); cm.attiva = null; cm.compatta = false;
+        cmScriviIndirizzo(); cmDisegnaMappa(); return cmFine();
+      }
+      cmScriviIndirizzo(); cmRender(); cmDisegnaMappa(); cmInquadra();
     }
   });
   cmFile.addEventListener("change", function () {
     var f = cmFile.files && cmFile.files[0], o = cmBersaglio();
     cmFile.value = "";
     if (!f || !o || cm.vicino !== o) return;   // caccia cambiata mentre la fotocamera era aperta
-    if (cm.url) URL.revokeObjectURL(cm.url);   // si tiene solo l'ultima foto
-    cm.url = URL.createObjectURL(f); cm.foto++;
-    cmRacconto(o, cm.url);
+    // si tengono solo le foto di questa caccia (al massimo 5), per il ricordo finale
+    var url = URL.createObjectURL(f); cm.foto++;
+    cm.fotoCaccia[cm.tappa] = url;
+    cmRacconto(o, url);
   });
   function cmApri() {
     // l'animazione "attaccato al muro" solo all'apertura, non a ogni tocco
     cmScheda.hidden = false; cmScheda.classList.add("cm-appena"); cmRender();
     setTimeout(function () { cmScheda.classList.remove("cm-appena"); }, 320);
-    caricaServizi().then(function (ok) { if (ok) { cmPrepara(); cmRender(); cmDisegnaMappa(); } else cmRender("Le opere nun se caricano: riprova."); });
+    caricaServizi().then(function (ok) {
+      if (!ok) return cmRender("Le opere nun se caricano: riprova.");
+      cmPrepara();
+      var ripresa = !cm.attiva && cmLeggiIndirizzo();
+      cmRender(); cmDisegnaMappa();
+      if (ripresa) cmInquadra();
+    });
   }
+  // aperta da un link con ?cm=: la caccia riparte da dove era, con la card ridotta
+  if (/[?&]cm=/.test(location.search)) setTimeout(cmApri, 1200);
   function cmChiudi() { cmScheda.hidden = true; cmDisegnaMappa(); }
   document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !cmScheda.hidden) cmChiudi(); });
   var CacciaMuri = L.Control.extend({
