@@ -69,7 +69,8 @@
   /* Caccia ai muri: un badge piccolo sopra "Dove sono" e il gioco dentro un manifesto attaccato al muro.
      Solo font di sistema (la CSP non carica font esterni): Impact per lo stencil, un pennarello per le note. */
   .caccia-muri a { position: relative; display: grid; place-items: center; }
-  html .leaflet-container .caccia-muri.leaflet-bar a { border-radius: 999px; }
+  html .leaflet-container .caccia-muri.leaflet-bar a { border-radius: 999px; display: flex; align-items: center; justify-content: center; line-height: normal; padding: 0; }
+  html .leaflet-container .caccia-muri.leaflet-bar a svg { display: block; flex: none; }
   .caccia-muri svg { width: 26px; height: 26px; border-radius: 7px; }
   @media (prefers-reduced-motion: no-preference) { .caccia-muri a { animation: cm-richiamo 1.6s ease-out 1.5s 3; } }
   @keyframes cm-richiamo { 0% { box-shadow: 0 0 0 0 rgba(224,69,123,.6); } 100% { box-shadow: 0 0 0 16px rgba(224,69,123,0); } }
@@ -156,7 +157,7 @@
   .cm-striscia-testa i { font-style: normal; font-size: 16px; }
   .cm-striscia-riga { margin: 6px 0 0; font: 400 16px/1.3 "Marker Felt", "Segoe Print", "Bradley Hand", cursive; }
   .cm-riduci { display: block; margin: -4px 30px 6px 0; font-size: 14px !important; }
-  .cm-lingue { position: absolute; top: 12px; right: 44px; z-index: 2; display: flex; gap: 2px; }
+  .cm-lingue { display: flex; flex-wrap: wrap; gap: 3px; margin: 0 34px 8px 0; }
   .cm-lingue button { border: 2px solid #1b1b1b; background: #fff; color: #1b1b1b; padding: 3px 6px; font: 400 13px/1 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .04em; cursor: pointer; }
   .cm-lingue button[aria-pressed="true"] { background: #1b1b1b; color: #FFD23F; }
   .cm-caccia-riga { margin-bottom: 7px; }
@@ -1981,7 +1982,7 @@
     .leaflet-container .dove-sono a { border-radius: 999px; }
     .leaflet-container .caccia-muri.leaflet-bar { border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow-sm); }
     html .leaflet-container .caccia-muri.leaflet-bar a { border-radius: 999px; }
-    html .leaflet-container .caccia-muri.leaflet-bar { margin-bottom: 0; }
+    html .leaflet-container .caccia-muri.leaflet-bar { margin-bottom: 10px; }
     #topbar { padding: 4px 4px 4px 14px; min-height: 50px; }
     #topbar-azioni { display: flex; align-items: center; margin-left: auto; flex: 0 0 auto; }
     #topbar-azioni #about-btn, #topbar-azioni #tour-btn { margin: 0; padding: 8px; min-width: 44px; min-height: 44px; justify-content: center; }
@@ -4946,7 +4947,7 @@
   // il punto). La foto si fa sul posto: si apre con la posizione vera entro 100 m.
   // Niente salvato nel browser: la partita sta nell'indirizzo (?cm=), la foto resta sul
   // telefono di chi la scatta. Per provarla da casa: la posizione simulata del browser.
-  // Lingue: italiano (col romanesco del gioco), inglese, tedesco. Si parte dalla lingua del
+  // Lingue: italiano (col romanesco del gioco), inglese, tedesco, spagnolo, cinese. Si parte dalla lingua del
   // telefono; il cambio sta nell'indirizzo (?cml=), cosi' un link condiviso la porta con se'.
   var CACCIA_ICONA = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14.5" fill="#E0457B"/>' +
     '<rect x="9" y="14" width="34" height="36" rx="2" fill="#F7F0E4" stroke="#3A2420" stroke-width="1.6"/>' +
@@ -5104,6 +5105,254 @@
       salva: "Erinnerung speichern", altra: "Noch eine Jagd", collage_aria: "Die Collage deiner Fotos",
       fine_nota: "Die Collage bleibt auf deinem Handy. Teil eine Jagd mit wem du willst: «Link teilen» in der Liste der Jagden.",
       a_piedi_c: "ZU FUSS", chiudi: "Schließen", gioca: "spielen", badge_aria: "Mauerjagd, die Street-Art-Schatzsuche"
+    },
+    es: {
+      sotto_home: "Búsqueda del tesoro urbana",
+      carico: "Cargando las obras…",
+      come_giochi: "Cómo jugar",
+      foco: "Frío o caliente",
+      foco_t: "Mueve el mapa o usa tu ubicación: te digo si te quemas.",
+      zona: "Pistas de la zona",
+      zona_t: "Hasta 3 pistas, y el círculo se hace más pequeño.",
+      dritto: "Directo",
+      dritto_t: "Te enseño dónde está. Sin pistas.",
+      scegli: "Elige una búsqueda · 5 muros",
+      blu_s: "Blu Art, de Testaccio hacia el sur",
+      torpigna_s: "Quadraro, Pigneto, Torpignattara",
+      ostiense_s: "Entre el gasómetro y los bloques de viviendas",
+      durata: "{0} · {1} min a pie · {2}",
+      facile: "Fácil",
+      media: "Media",
+      lunga: "Larga: mejor en bici o en transporte público",
+      manda: "Compartir el enlace",
+      copiato: "¡Enlace copiado!",
+      copia: "Copia el enlace de la búsqueda",
+      intanto: "Llega al sitio, haz la foto y te contamos la obra. ",
+      foto_visita: "Fotos de esta visita: {0}. ",
+      arrivo: "Compartirlas con la comunidad: muy pronto.",
+      riduci: "Enséñame el mapa ▾",
+      percorso: "recorrido",
+      percorso_aria: "El recorrido de la búsqueda",
+      muro_di: "Muro {0} de {1}",
+      altro_indizio: "Otra pista ({0}/3)",
+      indizi_finiti: "No hay más pistas: te toca a ti.",
+      foco_nota: "Pon la mira donde crees que está, o ve de verdad, y luego pregunta.",
+      scotta_qui: "¿Quema aquí?",
+      scotta_io: "¿Quema donde estoy?",
+      dove_sto: "¿Dónde estoy?",
+      dritto_nota: "«{0}», {1}. El punto está en el mapa.",
+      consigli: "Consejos",
+      arrivato: "Ya estoy: hago la foto",
+      arrivato_c: "Ya estoy",
+      scatta: "Hacer la foto",
+      scatta_c: "Foto",
+      lascia: "Dejar",
+      striscia_foco: "Mueve el mapa bajo la mira y pregunta.",
+      indizio_n: "Pista {0}/3",
+      apri_card: "Abrir la tarjeta",
+      i1: "Está en el Municipio {0}.",
+      i1_art: " La firmó {0}.",
+      i2: "Zona: {0}.",
+      i3_tit: "Se llama «{0}».",
+      i3_art: "Busca la firma de {0} en el muro.",
+      i3_nulla: "Mira bien los muros dentro del círculo: está ahí.",
+      t_foco: "¡Te quemas! Ya estás.",
+      t_scotta: "Caliente.",
+      t_tiepido: "Templado.",
+      t_acqua: "Frío.",
+      t_gelata: "Helado.",
+      e_mirino: "La mira: {0}",
+      e_io: "Donde estás: {0}",
+      ce_sei: "¡Ya estás! Haz la foto.",
+      lontano: "Estás a {0}. La foto se hace delante del muro.",
+      no_geo: "Este navegador no da tu ubicación.",
+      no_pos: "Sin ubicación no se puede seguir en este paso.",
+      no_opere: "Las obras no cargan: inténtalo otra vez.",
+      c_dove: "Dónde está",
+      c_muri: "Otros muros cerca",
+      c_arrivare: "Cómo llegar",
+      apri_quartiere: "Abrir la ficha del barrio",
+      nessun_muro: "No hay otros muros en el mapa por aquí. ¿Conoces uno? Añádelo en OpenStreetMap.",
+      indicazioni: "Cómo llegar a pie",
+      ind_nota: " (OpenStreetMap: pon desde dónde sales)",
+      nessuna_fermata: "No hay parada de metro, tranvía o tren a menos de 1,2 km: mejor el autobús.",
+      metro: "Metro",
+      tram: "Tranvía",
+      treno: "Tren",
+      piedi: "{0} min a pie",
+      v1: "El nombre de la zona empieza por «{0}» y tiene {1} letras. Está en el Municipio {2}.",
+      v2: "Por aquí hay {0} muros. El más cercano está a {1}, hacia el {2}.",
+      v2_solo: "Este muro está solo: no hay otro cerca en el mapa.",
+      v3: "Llegas {0}: la parada está a menos de {1} minutos a pie.",
+      con_metro: "en metro",
+      con_tram: "en tranvía",
+      con_treno: "en tren",
+      v3_niente: "No hay metro, tranvía ni tren cerca: autobús o a pie.",
+      dir: "norte|noreste|este|sureste|sur|suroeste|oeste|noroeste",
+      scopri: "Descúbrelo",
+      domanda: "¿Quieres intentar descubrirlo tú? Solo hay que pensar un poco.",
+      si: "Sí, lo intento",
+      no: "No, déjame rascar",
+      arrendo: "Me rindo: rascar",
+      gratta_tasto: "¿No puedes rascar? Descúbrelo aquí",
+      dopo: "Se desbloquea después del anterior",
+      gratta_qui: "RASCA AQUÍ",
+      percorso_tit: "El recorrido",
+      muro_n: "Muro {0}",
+      preso: "encontrado ✓",
+      cercando: "Lo estás buscando",
+      sbloccati: "consejos desbloqueados: {0}/3",
+      chiuso_dopo: "🔒 Se desbloquea al encontrar el muro {0}",
+      fine: "Meta",
+      tua: "La búsqueda es tuya",
+      torna: "Volver al muro",
+      preso_tit: "¡Encontrado!",
+      foto_alt: "Tu foto",
+      art_ignoto: "Artista desconocido",
+      chi_e: "Quién es {0}",
+      vedila: "Verla en OpenStreetMap",
+      sai: "¿Sabes quién la hizo o cómo se llama? ",
+      lo_so: "Yo lo sé",
+      sai2: ": deja una nota en OpenStreetMap, quien mapea la revisa y el mapa se completa.",
+      fonte: "Fuente: {0}. La foto se queda en tu móvil. Compartirla con la comunidad para conocer toda la historia: muy pronto.",
+      fonte_tr: "ficha de Turismo Roma (Ayuntamiento de Roma)",
+      prossimo: "Siguiente muro",
+      fine_caccia: "Terminar la búsqueda",
+      fine_tit: "La búsqueda<br>es <span>tuya</span>",
+      timbro_fine: "5 de 5 muros",
+      festa: "{0} a pie, {1} fotos. ¡Daje! («¡Vamos!» en romano)",
+      salva: "Guardar el recuerdo",
+      altra: "Otra búsqueda",
+      collage_aria: "El collage de tus fotos",
+      fine_nota: "El collage se queda en tu móvil. Comparte una búsqueda con quien quieras: «Compartir el enlace» en la lista de búsquedas.",
+      a_piedi_c: "A PIE",
+      chiudi: "Cerrar",
+      gioca: "jugar",
+      badge_aria: "Caza de muros, la búsqueda del tesoro del arte urbano"
+    },
+    zh: {
+      sotto_home: "城市寻宝游戏",
+      carico: "正在加载作品…",
+      come_giochi: "玩法",
+      foco: "冷热提示",
+      foco_t: "移动地图或使用你的位置：我会告诉你是不是越来越近。",
+      zona: "区域线索",
+      zona_t: "最多3条线索，圆圈会越来越小。",
+      dritto: "直接前往",
+      dritto_t: "直接告诉你在哪里，没有线索。",
+      scegli: "选择一条路线 · 5面墙",
+      blu_s: "Blu Art，从Testaccio向南",
+      torpigna_s: "Quadraro、Pigneto、Torpignattara",
+      ostiense_s: "在储气罐和住宅区之间",
+      durata: "{0} · 步行{1}分钟 · {2}",
+      facile: "简单",
+      media: "中等",
+      lunga: "较长：建议骑车或乘公共交通",
+      manda: "分享链接",
+      copiato: "链接已复制！",
+      copia: "复制这条路线的链接",
+      intanto: "到达现场，拍下照片，我们会为你介绍这件作品。",
+      foto_visita: "本次拍摄：{0}张。",
+      arrivo: "与社区分享：即将推出。",
+      riduci: "显示地图 ▾",
+      percorso: "路线",
+      percorso_aria: "寻宝路线",
+      muro_di: "第{0}面墙，共{1}面",
+      altro_indizio: "再来一条线索（{0}/3）",
+      indizi_finiti: "线索用完了：现在看你的了。",
+      foco_nota: "把准星放到你认为的位置，或者亲自走过去，然后提问。",
+      scotta_qui: "这里热吗？",
+      scotta_io: "我这里热吗？",
+      dove_sto: "我的位置？",
+      dritto_nota: "«{0}»，{1}。位置已在地图上标出。",
+      consigli: "提示",
+      arrivato: "我到了：拍照",
+      arrivato_c: "我到了",
+      scatta: "拍照",
+      scatta_c: "拍照",
+      lascia: "放弃",
+      striscia_foco: "移动地图，让准星对准目标，然后提问。",
+      indizio_n: "线索 {0}/3",
+      apri_card: "打开卡片",
+      i1: "它在第{0}区（Municipio {0}）。",
+      i1_art: "作者是{0}。",
+      i2: "区域：{0}。",
+      i3_tit: "它叫«{0}»。",
+      i3_art: "在墙上找{0}的签名。",
+      i3_nulla: "仔细看看圆圈里的墙：就在那里。",
+      t_foco: "很烫！你到了。",
+      t_scotta: "热。",
+      t_tiepido: "温。",
+      t_acqua: "冷。",
+      t_gelata: "冰冷。",
+      e_mirino: "准星：{0}",
+      e_io: "你的位置：{0}",
+      ce_sei: "你到了！现在拍照。",
+      lontano: "你距离{0}。照片要在墙前拍。",
+      no_geo: "此浏览器无法提供你的位置。",
+      no_pos: "没有位置信息，这一步无法继续。",
+      no_opere: "作品加载失败：请重试。",
+      c_dove: "它在哪里",
+      c_muri: "附近的其他墙",
+      c_arrivare: "怎么去",
+      apri_quartiere: "打开街区信息",
+      nessun_muro: "这附近地图上没有其他墙。你知道吗？请在OpenStreetMap上添加。",
+      indicazioni: "步行路线",
+      ind_nota: "（OpenStreetMap：输入出发地）",
+      nessuna_fermata: "1.2公里内没有地铁、有轨电车或火车站：建议乘公交车。",
+      metro: "地铁",
+      tram: "有轨电车",
+      treno: "火车",
+      piedi: "步行{0}分钟",
+      v1: "这个区域的名字以«{0}»开头，共{1}个字母。它在第{2}区。",
+      v2: "这附近有{0}面墙。最近的一面{1}，在{2}方向。",
+      v2_solo: "这面墙独自一处：附近地图上没有其他墙。",
+      v3: "你可以{0}到达：车站步行不到{1}分钟。",
+      con_metro: "乘地铁",
+      con_tram: "乘有轨电车",
+      con_treno: "乘火车",
+      v3_niente: "附近没有地铁、有轨电车或火车：乘公交或步行。",
+      dir: "北|东北|东|东南|南|西南|西|西北",
+      scopri: "揭晓",
+      domanda: "想自己找出答案吗？稍微想一想就行。",
+      si: "好，我试试",
+      no: "不，让我刮开",
+      arrendo: "我放弃：刮开",
+      gratta_tasto: "刮不开？点这里揭晓",
+      dopo: "完成上一条后解锁",
+      gratta_qui: "刮开这里",
+      percorso_tit: "路线",
+      muro_n: "第{0}面墙",
+      preso: "已找到 ✓",
+      cercando: "正在寻找",
+      sbloccati: "已解锁提示：{0}/3",
+      chiuso_dopo: "🔒 找到第{0}面墙后解锁",
+      fine: "终点",
+      tua: "寻宝完成",
+      torna: "返回这面墙",
+      preso_tit: "找到了！",
+      foto_alt: "你的照片",
+      art_ignoto: "作者未知",
+      chi_e: "{0}是谁",
+      vedila: "在OpenStreetMap上查看",
+      sai: "你知道作者或作品名吗？",
+      lo_so: "我知道",
+      sai2: "：在OpenStreetMap上留言，制图者核实后地图就会补全。",
+      fonte: "来源：{0}。照片保存在你的手机里。与社区分享以了解完整故事：即将推出。",
+      fonte_tr: "罗马旅游局（罗马市政府）页面",
+      prossimo: "下一面墙",
+      fine_caccia: "完成寻宝",
+      fine_tit: "寻宝<br><span>完成</span>",
+      timbro_fine: "5面墙全部找到",
+      festa: "步行{0}，{1}张照片。Daje！（罗马话「加油」）",
+      salva: "保存纪念",
+      altra: "再来一次",
+      collage_aria: "你的照片拼图",
+      fine_nota: "拼图保存在你的手机里。在路线列表中点「分享链接」，把寻宝路线发给任何人。",
+      a_piedi_c: "步行",
+      chiudi: "关闭",
+      gioca: "开玩",
+      badge_aria: "墙面寻宝，街头艺术寻宝游戏"
     }
   };
   var cmLingua = (function () {
@@ -5116,7 +5365,8 @@
     var s = CM_TESTI[cmLingua][k] != null ? CM_TESTI[cmLingua][k] : CM_TESTI.it[k], a = arguments;
     return String(s).replace(/\{(\d)\}/g, function (m, i) { return a[+i + 1]; });
   }
-  function cmNumero(x) { var s = x.toFixed(1); return cmLingua === "en" ? s : s.replace(".", ","); }
+  var CM_LINGUE = ["it", "en", "de", "es", "zh"];
+  function cmNumero(x) { var s = x.toFixed(1); return cmLingua === "en" || cmLingua === "zh" ? s : s.replace(".", ","); }
 
   var CM_MODI = ["foco", "zona", "dritto"];
   var cm = { modo: "zona", cacce: null, attiva: null, tappa: 0, indizi: 1, sblocchi: 0, fase: "chiuso", foto: 0, fotoCaccia: [], vicino: null, fatte: {}, compatta: false, finita: null };
@@ -5137,7 +5387,7 @@
   function cmArtista(o) { var p = o.props.dettaglio.split(" · ")[0]; return p && p !== "artista da scoprire" ? p : null; }
   function cmAnno(o) { var m = o.props.dettaglio.match(/\b(19|20)\d\d\b/); return m ? m[0] : null; }
   function cmTitolato(o) { return o.props.nome && o.props.nome !== "Opera senza titolo"; }
-  function cmNome(o) { return cmTitolato(o) ? o.props.nome : ({ it: "Opera senza titolo", en: "Untitled work", de: "Werk ohne Titel" })[cmLingua]; }
+  function cmNome(o) { return cmTitolato(o) ? o.props.nome : ({ it: "Opera senza titolo", en: "Untitled work", de: "Werk ohne Titel", es: "Obra sin título", zh: "无题作品" })[cmLingua]; }
   function cmArea(o) {
     for (var i = 0; i < entries.length; i++) if (entries[i].feature.properties.codice === o.props.codice_area) return entries[i].feature.properties.denominazione;
     return "";
@@ -5321,8 +5571,8 @@
     if (!cm.cacce) {
       h += '<h2 class="cm-titolo">Caccia<br>ai <span>muri</span></h2><p class="cm-sotto">' + cmT("carico") + "</p>";
     } else if (!cm.attiva) {
-      h += '<div class="cm-lingue" role="group" aria-label="Lingua / Language / Sprache">' + ["it", "en", "de"].map(function (l) {
-        return '<button type="button" data-cm="lingua" data-v="' + l + '" aria-pressed="' + (cmLingua === l) + '">' + l.toUpperCase() + "</button>";
+      h += '<div class="cm-lingue" role="group" aria-label="Lingua / Language / Sprache / Idioma / 语言">' + CM_LINGUE.map(function (l) {
+        return '<button type="button" data-cm="lingua" data-v="' + l + '" lang="' + l + '" aria-pressed="' + (cmLingua === l) + '">' + (l === "zh" ? "中文" : l.toUpperCase()) + "</button>";
       }).join("") + "</div>";
       h += '<h2 class="cm-titolo">Caccia<br>ai <span>muri</span></h2><p class="cm-sotto">' + cmT("sotto_home") + "</p>";
       h += '<p class="cm-etichetta">' + cmT("come_giochi") + '</p><div class="cm-modi">' + CM_MODI.map(function (m) {
@@ -5434,7 +5684,7 @@
     cmScheda.classList.remove("cm-ridotta");
     var art = cmArtista(o), anno = cmAnno(o), fonte = /Turismo Roma/.test(o.props.dettaglio) ? cmT("fonte_tr") : "OpenStreetMap";
     var lat = o.latlng.lat.toFixed(5), lon = o.latlng.lng.toFixed(5);
-    var wiki = cmLingua === "it" ? "it" : cmLingua === "de" ? "de" : "en";
+    var wiki = cmLingua;
     var h = cmTesta() + '<h2 class="cm-titolo cm-piccolo">' + cmT("preso_tit") + "</h2>" +
       (url ? '<img class="cm-foto" alt="' + cmT("foto_alt") + '" src="' + url + '">' : "") +
       '<ol class="cm-note"><li><b>«</b><span>' + cmEsc(cmNome(o)) + "</span></li>" +
@@ -5479,7 +5729,7 @@
     var celle = [[70, 230], [470, 230], [70, 530], [470, 530], [270, 820]], fatte = 0, foto = cm.fotoCaccia;
     function scrivi() {
       g.fillStyle = "#111"; g.font = "28px Impact, 'Arial Narrow Bold', sans-serif";
-      g.fillText(cmKm(c.km) + " " + cmT("a_piedi_c") + " · " + new Date().toLocaleDateString(cmLingua === "en" ? "en-GB" : cmLingua + "-" + cmLingua.toUpperCase()), 70, H - 85);
+      g.fillText(cmKm(c.km) + " " + cmT("a_piedi_c") + " · " + new Date().toLocaleDateString(({ it: "it-IT", en: "en-GB", de: "de-DE", es: "es-ES", zh: "zh-CN" })[cmLingua]), 70, H - 85);
       cv.toBlob(function (b) { var a = cmScheda.querySelector('[data-cm="salva"]'); if (a && b) { if (cm.collageUrl) URL.revokeObjectURL(cm.collageUrl); cm.collageUrl = URL.createObjectURL(b); a.href = cm.collageUrl; } });
     }
     celle.forEach(function (p, i) {
