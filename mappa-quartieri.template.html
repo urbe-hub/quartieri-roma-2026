@@ -156,6 +156,9 @@
   .cm-striscia-testa i { font-style: normal; font-size: 16px; }
   .cm-striscia-riga { margin: 6px 0 0; font: 400 16px/1.3 "Marker Felt", "Segoe Print", "Bradley Hand", cursive; }
   .cm-riduci { display: block; margin: -4px 30px 6px 0; font-size: 14px !important; }
+  .cm-lingue { position: absolute; top: 12px; right: 44px; z-index: 2; display: flex; gap: 2px; }
+  .cm-lingue button { border: 2px solid #1b1b1b; background: #fff; color: #1b1b1b; padding: 3px 6px; font: 400 13px/1 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .04em; cursor: pointer; }
+  .cm-lingue button[aria-pressed="true"] { background: #1b1b1b; color: #FFD23F; }
   .cm-caccia-riga { margin-bottom: 7px; }
   .cm-caccia-riga .cm-caccia { margin-bottom: 2px; }
   .cm-durata { display: block; margin-top: 3px; font: 700 13px/1.3 var(--font, system-ui); font-style: normal; color: #8E001C; }
@@ -4941,19 +4944,181 @@
   // Tre modi: "Acqua e foco" (sposti la mappa o usi la posizione: ti dice se scotta),
   // "Indizi de zona" (al massimo 3 indizi, il cerchio si stringe), "Da dritto" (ti mostra
   // il punto). La foto si fa sul posto: si apre con la posizione vera entro 100 m.
-  // Niente salvato nel browser: lo stato vive finche' la pagina e' aperta, la foto resta
-  // sul telefono di chi la scatta. Per provarla da casa: la posizione simulata del browser.
+  // Niente salvato nel browser: la partita sta nell'indirizzo (?cm=), la foto resta sul
+  // telefono di chi la scatta. Per provarla da casa: la posizione simulata del browser.
+  // Lingue: italiano (col romanesco del gioco), inglese, tedesco. Si parte dalla lingua del
+  // telefono; il cambio sta nell'indirizzo (?cml=), cosi' un link condiviso la porta con se'.
   var CACCIA_ICONA = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14.5" fill="#E0457B"/>' +
     '<rect x="9" y="14" width="34" height="36" rx="2" fill="#F7F0E4" stroke="#3A2420" stroke-width="1.6"/>' +
     '<path d="M14,37 C17,27 23,24 27,29 C30,33 33,26 38,24" fill="none" stroke="#8E001C" stroke-width="3.4" stroke-linecap="round"/>' +
     '<rect x="42" y="25" width="12" height="25" rx="3" fill="#2F6FB5" stroke="#3A2420" stroke-width="1.6"/>' +
     '<rect x="45" y="20" width="6" height="5" rx="1" fill="#C9A24A" stroke="#3A2420" stroke-width="1.2"/>' +
     '<circle cx="44" cy="15" r="1.5" fill="#fff"/><circle cx="40.5" cy="17.5" r="1.3" fill="#fff"/><circle cx="43" cy="11.5" r="1.2" fill="#fff"/></svg>';
-  var CM_MODI = [
-    { id: "foco", nome: "Acqua e foco", testo: "Sposti la mappa o usi la tua posizione: te dico se scotta." },
-    { id: "zona", nome: "Indizi de zona", testo: "Fino a 3 indizi, er cerchio se stringe." },
-    { id: "dritto", nome: "Da dritto", testo: "Te faccio vede' dov'è. Niente indizi." }
-  ];
+  var CM_LUCCHETTO = '<svg class="cm-lucchetto" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+
+  // --- testi: {0}, {1}... sono i valori passati a cmT ---
+  var CM_TESTI = {
+    it: {
+      sotto_home: "Caccia al tesoro urbana", carico: "Carico le opere…", come_giochi: "Come giochi",
+      foco: "Acqua e foco", foco_t: "Sposti la mappa o usi la tua posizione: te dico se scotta.",
+      zona: "Indizi de zona", zona_t: "Fino a 3 indizi, er cerchio se stringe.",
+      dritto: "Da dritto", dritto_t: "Te faccio vede' dov'è. Niente indizi.",
+      scegli: "Scegli la caccia · 5 muri",
+      blu_s: "Blu Art, da Testaccio in giù", torpigna_s: "Quadraro, Pigneto, Torpignattara", ostiense_s: "Fra er gazometro e i lotti",
+      durata: "{0} · {1} min a piedi · {2}", facile: "Facile", media: "Media", lunga: "Lunga, meglio in bici o coi mezzi",
+      manda: "Manda er link", copiato: "Link copiato!", copia: "Copia il link della caccia",
+      intanto: "Arrivi sul posto, fai la foto e te raccontiamo l'opera. ", foto_visita: "Foto di questa visita: {0}. ",
+      arrivo: "Mandarle alla community: in arrivo.",
+      riduci: "Fammi vedé la mappa ▾", percorso: "percorso", percorso_aria: "Il percorso della caccia",
+      muro_di: "Muro {0} de {1}", altro_indizio: "Un altro indizio ({0}/3)", indizi_finiti: "Indizi finiti: mo' tocca a te.",
+      foco_nota: "Metti er mirino dove pensi che sia, o vacce davvero, poi chiedi.",
+      scotta_qui: "Scotta qui?", scotta_io: "Scotta dove sto?", dove_sto: "Dove sto?",
+      dritto_nota: "«{0}», {1}. Er punto è sulla mappa.", consigli: "Consigli",
+      arrivato: "So' arrivato: faccio la foto", arrivato_c: "So' arrivato", scatta: "Scatta la foto", scatta_c: "Scatta", lascia: "Lascia",
+      striscia_foco: "Sposta la mappa sotto er mirino e chiedi.", indizio_n: "Indizio {0}/3", apri_card: "Apri la card",
+      i1: "Sta ner Municipio {0}.", i1_art: " L'ha firmata {0}.", i2: "Zona: {0}.", i3_tit: "Se chiama «{0}».",
+      i3_art: "Cerca la firma de {0} sur muro.", i3_nulla: "Guarda bene i muri dentro ar cerchio: è lì.",
+      t_foco: "Foco! Ce sei.", t_scotta: "Scotta.", t_tiepido: "Tiepido.", t_acqua: "Acqua.", t_gelata: "Acqua gelata.",
+      e_mirino: "Er mirino: {0}", e_io: "Da dove stai: {0}", ce_sei: "Ce sei! Mo' scatta.", lontano: "Sei a {0}. La foto se fa davanti ar muro.",
+      no_geo: "Er browser nun dà la posizione.", no_pos: "Senza posizione nun se gioca, su questo punto.", no_opere: "Le opere nun se caricano: riprova.",
+      c_dove: "Dove si trova", c_muri: "Altri muri vicini", c_arrivare: "Come arrivarci",
+      apri_quartiere: "Apri la scheda del quartiere",
+      nessun_muro: "Qui intorno nessun altro muro sulla mappa. Ne conosci uno? Mappalo su OpenStreetMap.",
+      indicazioni: "Indicazioni a piedi", ind_nota: " (OpenStreetMap: metti da dove parti)",
+      nessuna_fermata: "Nessuna fermata di metro, tram o treno entro 1,2 km: meglio l'autobus.",
+      metro: "Metro", tram: "Tram", treno: "Treno", piedi: "{0} min a piedi",
+      v1: "Er nome della zona comincia co' «{0}» e ha {1} lettere. Sta ner Municipio {2}.",
+      v2: "Qui intorno ce ne stanno {0} de muri. Er più vicino sta a {1}, verso {2}.",
+      v2_solo: "Questo muro sta da solo: intorno nun ce n'è un altro sulla mappa.",
+      v3: "Ce arrivi {0}: la fermata sta a meno de {1} minuti a piedi.",
+      con_metro: "co' la metro", con_tram: "cor tram", con_treno: "cor treno",
+      v3_niente: "Niente metro, tram o treno qui vicino: autobus o gambe.",
+      dir: "nord|nord-est|est|sud-est|sud|sud-ovest|ovest|nord-ovest",
+      scopri: "Scoprilo", domanda: "Vuoi provà a scoprillo da solo? Basta pensacce un po'.", si: "Sì, ce provo", no: "No, fammi grattà",
+      arrendo: "Niente, me arrendo: gratta", gratta_tasto: "Nun riesci a grattà? Scoprilo qui", dopo: "Se scopre dopo quello prima", gratta_qui: "GRATTA QUI",
+      percorso_tit: "Er percorso", muro_n: "Muro {0}", preso: "preso ✓", cercando: "Lo stai cercando", sbloccati: "consigli sbloccati: {0}/3",
+      chiuso_dopo: "🔒 Se sblocca prendendo er muro {0}", fine: "Fine", tua: "La caccia è tua", torna: "Torna ar muro",
+      preso_tit: "Preso!", foto_alt: "La tua foto", art_ignoto: "Artista da scoprire", chi_e: "Chi è {0}", vedila: "Vedila su OpenStreetMap",
+      sai: "Sai chi l'ha fatta o come se chiama? ", lo_so: "Lo so io", sai2: ": lascia una nota su OpenStreetMap, chi mappa la controlla e la mappa se completa.",
+      fonte: "Fonte: {0}. La foto resta sul tuo telefono. Mandarla alla community per avere la storia completa: in arrivo.",
+      fonte_tr: "scheda di Turismo Roma (Roma Capitale)", prossimo: "Prossimo muro", fine_caccia: "Fine della caccia",
+      fine_tit: "La caccia<br>è <span>tua</span>", timbro_fine: "5 muri su 5", festa: "{0} a piedi, {1} foto. Daje!",
+      salva: "Salva er ricordo", altra: "Un'antra caccia", collage_aria: "Il collage delle tue foto",
+      fine_nota: "Er collage resta sur tuo telefono. Manda er link della caccia a chi vuoi: «Manda er link» nella scelta delle cacce.",
+      a_piedi_c: "A PIEDI", chiudi: "Chiudi", gioca: "gioca", badge_aria: "Caccia ai muri, caccia al tesoro della street art"
+    },
+    en: {
+      sotto_home: "Urban treasure hunt", carico: "Loading the artworks…", come_giochi: "How to play",
+      foco: "Hot and cold", foco_t: "Move the map or use your location: I'll tell you if you're getting warm.",
+      zona: "Area clues", zona_t: "Up to 3 clues, and the circle gets smaller.",
+      dritto: "Straight there", dritto_t: "I'll show you where it is. No clues.",
+      scegli: "Pick a hunt · 5 walls",
+      blu_s: "Blu Art, from Testaccio southwards", torpigna_s: "Quadraro, Pigneto, Torpignattara", ostiense_s: "Between the gasometer and the housing blocks",
+      durata: "{0} · {1} min walk · {2}", facile: "Easy", media: "Medium", lunga: "Long: better by bike or public transport",
+      manda: "Share the link", copiato: "Link copied!", copia: "Copy the hunt link",
+      intanto: "Get there, take the photo and we'll tell you about the artwork. ", foto_visita: "Photos on this visit: {0}. ",
+      arrivo: "Sharing them with the community: coming soon.",
+      riduci: "Show me the map ▾", percorso: "route", percorso_aria: "The hunt route",
+      muro_di: "Wall {0} of {1}", altro_indizio: "Another clue ({0}/3)", indizi_finiti: "No more clues: over to you.",
+      foco_nota: "Put the crosshair where you think it is, or really go there, then ask.",
+      scotta_qui: "Warm here?", scotta_io: "Warm where I am?", dove_sto: "Where I am?",
+      dritto_nota: "«{0}», {1}. The spot is on the map.", consigli: "Tips",
+      arrivato: "I'm here: take the photo", arrivato_c: "I'm here", scatta: "Take the photo", scatta_c: "Shoot", lascia: "Quit",
+      striscia_foco: "Move the map under the crosshair and ask.", indizio_n: "Clue {0}/3", apri_card: "Open the card",
+      i1: "It's in Municipio {0}.", i1_art: " Signed by {0}.", i2: "Area: {0}.", i3_tit: "It's called «{0}».",
+      i3_art: "Look for {0}'s signature on the wall.", i3_nulla: "Look closely at the walls inside the circle: it's there.",
+      t_foco: "Hot! You're there.", t_scotta: "Warm.", t_tiepido: "Lukewarm.", t_acqua: "Cold.", t_gelata: "Freezing.",
+      e_mirino: "Crosshair: {0}", e_io: "Where you are: {0}", ce_sei: "You're there! Take it now.", lontano: "You're {0} away. The photo is taken in front of the wall.",
+      no_geo: "This browser doesn't share your location.", no_pos: "No location, no game at this step.", no_opere: "The artworks didn't load: try again.",
+      c_dove: "Where it is", c_muri: "Other walls nearby", c_arrivare: "How to get there",
+      apri_quartiere: "Open the neighbourhood card",
+      nessun_muro: "No other walls on the map around here. Know one? Map it on OpenStreetMap.",
+      indicazioni: "Walking directions", ind_nota: " (OpenStreetMap: enter where you start)",
+      nessuna_fermata: "No metro, tram or train stop within 1.2 km: better take the bus.",
+      metro: "Metro", tram: "Tram", treno: "Train", piedi: "{0} min walk",
+      v1: "The area's name starts with «{0}» and has {1} letters. It's in Municipio {2}.",
+      v2: "There are {0} walls around here. The closest is a {1}, to the {2}.",
+      v2_solo: "This wall stands alone: no other ones on the map nearby.",
+      v3: "You get there {0}: the stop is less than {1} minutes' walk away.",
+      con_metro: "by metro", con_tram: "by tram", con_treno: "by train",
+      v3_niente: "No metro, tram or train nearby: bus or your own two legs.",
+      dir: "north|north-east|east|south-east|south|south-west|west|north-west",
+      scopri: "Reveal it", domanda: "Want to figure it out yourself? Just think a little.", si: "Yes, I'll try", no: "No, let me scratch",
+      arrendo: "I give up: scratch", gratta_tasto: "Can't scratch? Reveal it here", dopo: "Unlocks after the previous one", gratta_qui: "SCRATCH HERE",
+      percorso_tit: "The route", muro_n: "Wall {0}", preso: "found ✓", cercando: "You're looking for it", sbloccati: "tips unlocked: {0}/3",
+      chiuso_dopo: "🔒 Unlocks when you find wall {0}", fine: "Finish", tua: "The hunt is yours", torna: "Back to the wall",
+      preso_tit: "Got it!", foto_alt: "Your photo", art_ignoto: "Artist unknown", chi_e: "Who is {0}", vedila: "See it on OpenStreetMap",
+      sai: "Know who made it or what it's called? ", lo_so: "I know", sai2: ": leave a note on OpenStreetMap, mappers check it and the map gets completed.",
+      fonte: "Source: {0}. The photo stays on your phone. Sharing it with the community for the full story: coming soon.",
+      fonte_tr: "Turismo Roma card (City of Rome)", prossimo: "Next wall", fine_caccia: "Finish the hunt",
+      fine_tit: "The hunt<br>is <span>yours</span>", timbro_fine: "5 of 5 walls", festa: "{0} on foot, {1} photos. Daje! (Roman for «Go!»)",
+      salva: "Save the memory", altra: "Another hunt", collage_aria: "The collage of your photos",
+      fine_nota: "The collage stays on your phone. Send a hunt to anyone with «Share the link» in the list of hunts.",
+      a_piedi_c: "ON FOOT", chiudi: "Close", gioca: "play", badge_aria: "Wall hunt, the street art treasure hunt"
+    },
+    de: {
+      sotto_home: "Urbane Schatzsuche", carico: "Die Werke werden geladen…", come_giochi: "So spielst du",
+      foco: "Heiß und kalt", foco_t: "Verschieb die Karte oder nutz deinen Standort: ich sage dir, ob es heiß wird.",
+      zona: "Hinweise zur Gegend", zona_t: "Bis zu 3 Hinweise, und der Kreis wird kleiner.",
+      dritto: "Direkt hin", dritto_t: "Ich zeige dir, wo es ist. Keine Hinweise.",
+      scegli: "Wähl eine Jagd · 5 Wände",
+      blu_s: "Blu Art, von Testaccio Richtung Süden", torpigna_s: "Quadraro, Pigneto, Torpignattara", ostiense_s: "Zwischen Gasometer und Wohnblöcken",
+      durata: "{0} · {1} Min. zu Fuß · {2}", facile: "Leicht", media: "Mittel", lunga: "Lang: besser mit Rad oder Öffis",
+      manda: "Link teilen", copiato: "Link kopiert!", copia: "Link der Jagd kopieren",
+      intanto: "Geh hin, mach das Foto, und wir erzählen dir vom Werk. ", foto_visita: "Fotos bei diesem Besuch: {0}. ",
+      arrivo: "Mit der Community teilen: kommt bald.",
+      riduci: "Karte zeigen ▾", percorso: "Route", percorso_aria: "Die Route der Jagd",
+      muro_di: "Wand {0} von {1}", altro_indizio: "Noch ein Hinweis ({0}/3)", indizi_finiti: "Keine Hinweise mehr: jetzt bist du dran.",
+      foco_nota: "Setz das Fadenkreuz dorthin, wo du es vermutest, oder geh wirklich hin, dann frag.",
+      scotta_qui: "Heiß hier?", scotta_io: "Heiß, wo ich bin?", dove_sto: "Mein Standort?",
+      dritto_nota: "«{0}», {1}. Der Punkt ist auf der Karte.", consigli: "Tipps",
+      arrivato: "Ich bin da: Foto machen", arrivato_c: "Ich bin da", scatta: "Foto aufnehmen", scatta_c: "Foto", lascia: "Aufhören",
+      striscia_foco: "Schieb die Karte unter das Fadenkreuz und frag.", indizio_n: "Hinweis {0}/3", apri_card: "Karte öffnen",
+      i1: "Es liegt im Municipio {0}.", i1_art: " Signiert von {0}.", i2: "Gegend: {0}.", i3_tit: "Es heißt «{0}».",
+      i3_art: "Such die Signatur von {0} an der Wand.", i3_nulla: "Schau dir die Wände im Kreis genau an: dort ist es.",
+      t_foco: "Heiß! Du bist da.", t_scotta: "Warm.", t_tiepido: "Lauwarm.", t_acqua: "Kalt.", t_gelata: "Eiskalt.",
+      e_mirino: "Fadenkreuz: {0}", e_io: "Wo du bist: {0}", ce_sei: "Du bist da! Jetzt fotografieren.", lontano: "Du bist {0} entfernt. Das Foto macht man vor der Wand.",
+      no_geo: "Dieser Browser gibt keinen Standort weiter.", no_pos: "Ohne Standort geht dieser Schritt nicht.", no_opere: "Die Werke laden nicht: versuch es nochmal.",
+      c_dove: "Wo es ist", c_muri: "Weitere Wände in der Nähe", c_arrivare: "So kommst du hin",
+      apri_quartiere: "Das Viertel öffnen",
+      nessun_muro: "Hier gibt es keine weiteren Wände auf der Karte. Kennst du eine? Trag sie in OpenStreetMap ein.",
+      indicazioni: "Fußweg", ind_nota: " (OpenStreetMap: Startpunkt eingeben)",
+      nessuna_fermata: "Keine U-Bahn-, Tram- oder Bahnhaltestelle im Umkreis von 1,2 km: lieber den Bus.",
+      metro: "U-Bahn", tram: "Tram", treno: "Zug", piedi: "{0} Min. zu Fuß",
+      v1: "Der Name der Gegend beginnt mit «{0}» und hat {1} Buchstaben. Es liegt im Municipio {2}.",
+      v2: "Hier gibt es {0} Wände. Die nächste ist {1} entfernt, Richtung {2}.",
+      v2_solo: "Diese Wand steht allein: keine andere in der Nähe auf der Karte.",
+      v3: "Du kommst {0} hin: die Haltestelle ist weniger als {1} Minuten zu Fuß entfernt.",
+      con_metro: "mit der U-Bahn", con_tram: "mit der Tram", con_treno: "mit dem Zug",
+      v3_niente: "Keine U-Bahn, Tram oder Zug in der Nähe: Bus oder zu Fuß.",
+      dir: "Norden|Nordosten|Osten|Südosten|Süden|Südwesten|Westen|Nordwesten",
+      scopri: "Aufdecken", domanda: "Willst du es selbst herausfinden? Denk kurz nach.", si: "Ja, ich versuch's", no: "Nein, freirubbeln",
+      arrendo: "Ich gebe auf: rubbeln", gratta_tasto: "Rubbeln klappt nicht? Hier aufdecken", dopo: "Nach dem vorherigen freigeschaltet", gratta_qui: "HIER RUBBELN",
+      percorso_tit: "Die Route", muro_n: "Wand {0}", preso: "gefunden ✓", cercando: "Die suchst du gerade", sbloccati: "Tipps freigeschaltet: {0}/3",
+      chiuso_dopo: "🔒 Wird mit Wand {0} freigeschaltet", fine: "Ziel", tua: "Die Jagd gehört dir", torna: "Zurück zur Wand",
+      preso_tit: "Gefunden!", foto_alt: "Dein Foto", art_ignoto: "Künstler unbekannt", chi_e: "Wer ist {0}", vedila: "Auf OpenStreetMap ansehen",
+      sai: "Weißt du, wer es gemacht hat oder wie es heißt? ", lo_so: "Ich weiß es", sai2: ": hinterlass eine Notiz auf OpenStreetMap, Mapper prüfen sie und die Karte wird ergänzt.",
+      fonte: "Quelle: {0}. Das Foto bleibt auf deinem Handy. Mit der Community teilen für die ganze Geschichte: kommt bald.",
+      fonte_tr: "Seite von Turismo Roma (Stadt Rom)", prossimo: "Nächste Wand", fine_caccia: "Jagd beenden",
+      fine_tit: "Die Jagd<br>gehört <span>dir</span>", timbro_fine: "5 von 5 Wänden", festa: "{0} zu Fuß, {1} Fotos. Daje! (römisch für «Los!»)",
+      salva: "Erinnerung speichern", altra: "Noch eine Jagd", collage_aria: "Die Collage deiner Fotos",
+      fine_nota: "Die Collage bleibt auf deinem Handy. Teil eine Jagd mit wem du willst: «Link teilen» in der Liste der Jagden.",
+      a_piedi_c: "ZU FUSS", chiudi: "Schließen", gioca: "spielen", badge_aria: "Mauerjagd, die Street-Art-Schatzsuche"
+    }
+  };
+  var cmLingua = (function () {
+    var q = new URL(location.href).searchParams.get("cml");
+    if (CM_TESTI[q]) return q;
+    var l = String(navigator.language || "it").slice(0, 2).toLowerCase();
+    return CM_TESTI[l] ? l : "en";
+  })();
+  function cmT(k) {
+    var s = CM_TESTI[cmLingua][k] != null ? CM_TESTI[cmLingua][k] : CM_TESTI.it[k], a = arguments;
+    return String(s).replace(/\{(\d)\}/g, function (m, i) { return a[+i + 1]; });
+  }
+  function cmNumero(x) { var s = x.toFixed(1); return cmLingua === "en" ? s : s.replace(".", ","); }
+
+  var CM_MODI = ["foco", "zona", "dritto"];
   var cm = { modo: "zona", cacce: null, attiva: null, tappa: 0, indizi: 1, sblocchi: 0, fase: "chiuso", foto: 0, fotoCaccia: [], vicino: null, fatte: {}, compatta: false, finita: null };
   var cmStrato = L.layerGroup().addTo(map);
   var cmScheda = document.createElement("div");
@@ -4972,6 +5137,7 @@
   function cmArtista(o) { var p = o.props.dettaglio.split(" · ")[0]; return p && p !== "artista da scoprire" ? p : null; }
   function cmAnno(o) { var m = o.props.dettaglio.match(/\b(19|20)\d\d\b/); return m ? m[0] : null; }
   function cmTitolato(o) { return o.props.nome && o.props.nome !== "Opera senza titolo"; }
+  function cmNome(o) { return cmTitolato(o) ? o.props.nome : ({ it: "Opera senza titolo", en: "Untitled work", de: "Werk ohne Titel" })[cmLingua]; }
   function cmArea(o) {
     for (var i = 0; i < entries.length; i++) if (entries[i].feature.properties.codice === o.props.codice_area) return entries[i].feature.properties.denominazione;
     return "";
@@ -4989,11 +5155,11 @@
     if (cm.cacce) return;
     var opere = serviziDati.filter(function (o) { return o.props.categoria === "street_art"; });
     cm.cacce = [
-      { id: "blu", nome: "La Caccia Blu", sotto: "Blu Art, da Testaccio in giù",
+      { id: "blu", nome: "La Caccia Blu",
         tappe: cmCatena(opere.filter(function (o) { return /2025 · Turismo Roma/.test(o.props.dettaglio); }), L.latLng(41.877, 12.476), 5) },
-      { id: "torpigna", nome: "Er Giro de Torpigna", sotto: "Quadraro, Pigneto, Torpignattara",
+      { id: "torpigna", nome: "Er Giro de Torpigna",
         tappe: cmCatena(opere.filter(function (o) { return o.props.municipio === "V" && cmTitolato(o); }), L.latLng(41.8655, 12.5575), 5) },
-      { id: "ostiense", nome: "Ostiense e Garbatella", sotto: "Fra er gazometro e i lotti",
+      { id: "ostiense", nome: "Ostiense e Garbatella",
         tappe: cmCatena(opere.filter(function (o) { return o.props.municipio === "VIII" && (cmTitolato(o) || cmArtista(o)); }), L.latLng(41.872, 12.481), 5) }
     ];
   }
@@ -5005,10 +5171,10 @@
     for (var i = 1; i < c.tappe.length; i++) m += cmDist(c.tappe[i - 1].latlng, c.tappe[i].latlng);
     m *= 1.3;
     c.km = m / 1000; c.minuti = Math.max(10, Math.round(m / 80 / 5) * 5);
-    c.livello = c.km < 1.5 ? "Facile" : c.km < 4 ? "Media" : "Lunga, meglio in bici o coi mezzi";
+    c.livello = c.km < 1.5 ? "facile" : c.km < 4 ? "media" : "lunga";
     return c;
   }
-  function cmKm(km) { return km.toFixed(1).replace(".", ",") + " km"; }
+  function cmKm(km) { return cmNumero(km) + " km"; }
   function cmBersaglio() { return cm.attiva ? cm.attiva.tappe[cm.tappa] : null; }
 
   // La partita sta nell'indirizzo (?cm=caccia.muro.modo): si riprende dopo un ricaricamento e si
@@ -5024,7 +5190,7 @@
     var c = cm.cacce && cm.cacce.filter(function (x) { return x.id === p[0]; })[0];
     if (!c) return false;
     cm.attiva = c; cm.tappa = Math.min(Math.max(parseInt(p[1], 10) || 0, 0), c.tappe.length - 1);
-    if (CM_MODI.some(function (m) { return m.id === p[2]; })) cm.modo = p[2];
+    if (CM_MODI.indexOf(p[2]) >= 0) cm.modo = p[2];
     cm.compatta = true;
     return true;
   }
@@ -5033,25 +5199,31 @@
     u.searchParams.set("cm", c.id + ".0." + cm.modo);
     return u.href;
   }
+  function cmCambiaLingua(l) {
+    cmLingua = l;
+    var u = new URL(location.href); u.searchParams.set("cml", l);
+    history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+    var et = document.querySelector(".caccia-muri .caccia-etichetta"); if (et) et.textContent = cmT("gioca");
+  }
 
   // Le card si aprono a sezioni: come arrivarci (indicazioni a piedi e fermate vicine, dai
   // servizi della mappa), dove si trova (zona, con la scheda del quartiere), altri muri vicini.
-  var CM_FERMATE = { metro: "Metro", tram: "Tram", treno: "Treno" };
-  function cmPiedi(d) { return Math.max(1, Math.round(d / 80)) + " min a piedi"; }
+  var CM_FERMATE = { metro: "metro", tram: "tram", treno: "treno" };
+  function cmPiedi(d) { return cmT("piedi", Math.max(1, Math.round(d / 80))); }
   function cmVicini(o, filtro, max, raggio) {
     return serviziDati.filter(function (x) { return x !== o && filtro(x); })
       .map(function (x) { return { o: x, d: cmDist(o.latlng, x.latlng) }; })
       .filter(function (x) { return x.d <= raggio; })
       .sort(function (a, b) { return a.d - b.d; }).slice(0, max);
   }
-  // I consigli si sbloccano uno alla volta, dal meno al piu' rivelatore: dove si trova,
-  // altri muri vicini (senza i muri ancora da trovare in questa caccia), come arrivarci.
-  // "aperti" = quanti sono sbloccati: 3 in "Da dritto" e dopo la foto.
   function cmVerso(a, b) {
     var dy = b.lat - a.lat, dx = (b.lng - a.lng) * Math.cos(a.lat * Math.PI / 180);
     var ang = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
-    return ["nord", "nord-est", "est", "sud-est", "sud", "sud-ovest", "ovest", "nord-ovest"][Math.round(ang / 45) % 8];
+    return cmT("dir").split("|")[Math.round(ang / 45) % 8];
   }
+  // I consigli si sbloccano uno alla volta, dal meno al piu' rivelatore: dove si trova,
+  // altri muri vicini (senza i muri ancora da trovare in questa caccia), come arrivarci.
+  // "aperti" = quanti sono sbloccati: 3 in "Da dritto" e dopo la foto.
   function cmSezioni(o, aperti) {
     var prossimi = cm.attiva ? cm.attiva.tappe.slice(cm.tappa) : [];
     var fermate = cmVicini(o, function (x) { return CM_FERMATE[x.props.categoria]; }, 3, 1200);
@@ -5059,58 +5231,53 @@
     var dest = o.latlng.lat.toFixed(5) + "," + o.latlng.lng.toFixed(5);
     var zona = cmTitolo(cmArea(o)), vic = muri[0], fer = fermate[0];
     var vaghi = [
-      "Er nome della zona comincia co' «" + (zona.charAt(0) || "?") + "» e ha " + zona.replace(/[^A-Za-zÀ-ú]/g, "").length + " lettere. Sta ner Municipio " + o.props.municipio + ".",
-      vic ? "Qui intorno ce ne stanno " + muri.length + " de muri. Er più vicino sta a " + cmPiedi(vic.d) + ", verso " + cmVerso(o.latlng, vic.o.latlng) + "."
-          : "Questo muro sta da solo: intorno nun ce n'è un altro sulla mappa.",
-      fer ? "Ce arrivi " + ({ metro: "co' la metro", tram: "cor tram", treno: "cor treno" })[fer.o.props.categoria] + ": la fermata sta a meno de " + (Math.ceil(fer.d / 80 / 5) * 5) + " minuti a piedi."
-          : "Niente metro, tram o treno qui vicino: autobus o gambe."
+      cmT("v1", zona.charAt(0) || "?", zona.replace(/[^A-Za-zÀ-ú]/g, "").length, o.props.municipio),
+      vic ? cmT("v2", muri.length, cmPiedi(vic.d), cmVerso(o.latlng, vic.o.latlng)) : cmT("v2_solo"),
+      fer ? cmT("v3", cmT("con_" + fer.o.props.categoria), Math.ceil(fer.d / 80 / 5) * 5) : cmT("v3_niente")
     ];
     var consigli = [
-      { titolo: "Dove si trova", corpo: "<p>" + cmEsc(cmTitolo(cmArea(o))) + ", Municipio " + cmEsc(o.props.municipio) +
-        '</p><button type="button" class="cm-link" data-cm="quartiere">Apri la scheda del quartiere</button>' },
-      { titolo: "Altri muri vicini", corpo: muri.length ? "<ul>" + muri.map(function (m) {
-          return '<li><button type="button" class="cm-link" data-cm="vai" data-v="' + serviziDati.indexOf(m.o) + '">' + cmEsc(m.o.props.nome) + "</button> · " + cmPiedi(m.d) + "</li>";
-        }).join("") + "</ul>" : "<p>Qui intorno nessun altro muro sulla mappa. Ne conosci uno? Mappalo su OpenStreetMap.</p>" },
-      { titolo: "Come arrivarci", corpo: '<p><a href="https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&amp;route=%3B' + encodeURIComponent(dest) +
-        '" target="_blank" rel="noopener">Indicazioni a piedi</a> (OpenStreetMap: metti da dove parti)</p>' +
+      { titolo: cmT("c_dove"), corpo: "<p>" + cmEsc(zona) + ", Municipio " + cmEsc(o.props.municipio) +
+        '</p><button type="button" class="cm-link" data-cm="quartiere">' + cmT("apri_quartiere") + "</button>" },
+      { titolo: cmT("c_muri"), corpo: muri.length ? "<ul>" + muri.map(function (m) {
+          return '<li><button type="button" class="cm-link" data-cm="vai" data-v="' + serviziDati.indexOf(m.o) + '">' + cmEsc(cmNome(m.o)) + "</button> · " + cmPiedi(m.d) + "</li>";
+        }).join("") + "</ul>" : "<p>" + cmT("nessun_muro") + "</p>" },
+      { titolo: cmT("c_arrivare"), corpo: '<p><a href="https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&amp;route=%3B' + encodeURIComponent(dest) +
+        '" target="_blank" rel="noopener">' + cmT("indicazioni") + "</a>" + cmT("ind_nota") + "</p>" +
         (fermate.length ? "<ul>" + fermate.map(function (f) {
-          return "<li><b>" + CM_FERMATE[f.o.props.categoria] + "</b> " + cmEsc(f.o.props.nome) +
+          return "<li><b>" + cmT(f.o.props.categoria) + "</b> " + cmEsc(f.o.props.nome) +
             (f.o.props.dettaglio ? " · " + cmEsc(f.o.props.dettaglio) : "") + " · " + cmPiedi(f.d) + "</li>";
-        }).join("") + "</ul>" : "<p>Nessuna fermata di metro, tram o treno entro 1,2 km: meglio l'autobus.</p>") }
+        }).join("") + "</ul>" : "<p>" + cmT("nessuna_fermata") + "</p>") }
     ];
     return consigli.map(function (c, i) {
       if (i < aperti) return '<details class="cm-sez"><summary>' + c.titolo + "</summary>" + c.corpo + "</details>";
       if (i === aperti && cm.fase !== "gratta") {
-        var tit = '<div class="cm-sez cm-turno"><div class="cm-sez-tit"><svg class="cm-lucchetto" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>' + c.titolo + "</div>";
-        if (cm.fase === "domanda") return tit + '<p class="cm-domanda">Vuoi provà a scoprillo da solo? Basta pensacce un po\'.</p>' +
-          '<div class="cm-scelta"><button type="button" data-cm="prova">Sì, ce provo</button><button type="button" data-cm="gratta">No, fammi grattà</button></div></div>';
+        var tit = '<div class="cm-sez cm-turno"><div class="cm-sez-tit">' + CM_LUCCHETTO + c.titolo + "</div>";
+        if (cm.fase === "domanda") return tit + '<p class="cm-domanda">' + cmEsc(cmT("domanda")) + "</p>" +
+          '<div class="cm-scelta"><button type="button" data-cm="prova">' + cmT("si") + '</button><button type="button" data-cm="gratta">' + cmT("no") + "</button></div></div>";
         if (cm.fase === "vago") return tit + '<p class="cm-vago">' + cmEsc(vaghi[i]) + "</p>" +
-          '<button type="button" class="cm-link" data-cm="gratta">Niente, me arrendo: gratta</button></div>';
-        return tit + '<button type="button" class="cm-link cm-scopri" data-cm="scopri">Scoprilo</button></div>';
+          '<button type="button" class="cm-link" data-cm="gratta">' + cmT("arrendo") + "</button></div>";
+        return tit + '<button type="button" class="cm-link cm-scopri" data-cm="scopri">' + cmT("scopri") + "</button></div>";
       }
-      if (i === aperti) return '<div class="cm-sez cm-gratta"><div class="cm-sez-tit"><svg class="cm-lucchetto" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>' + c.titolo +
+      if (i === aperti) return '<div class="cm-sez cm-gratta"><div class="cm-sez-tit">' + CM_LUCCHETTO + c.titolo +
         '</div><div class="cm-gratta-area"><div class="cm-gratta-sotto">' + c.corpo + '</div><canvas aria-hidden="true"></canvas></div>' +
-        '<button type="button" class="cm-link cm-gratta-tasto" data-cm="sblocca">Nun riesci a grattà? Scoprilo qui</button></div>';
-      return '<div class="cm-sez cm-chiuso"><div class="cm-sez-tit"><svg class="cm-lucchetto" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>' + c.titolo + '</div><small>Se scopre dopo quello prima</small></div>';
+        '<button type="button" class="cm-link cm-gratta-tasto" data-cm="sblocca">' + cmT("gratta_tasto") + "</button></div>";
+      return '<div class="cm-sez cm-chiuso"><div class="cm-sez-tit">' + CM_LUCCHETTO + c.titolo + "</div><small>" + cmT("dopo") + "</small></div>";
     }).join("");
   }
 
   // al massimo tre indizi, e basta
   function cmIndizi(o) {
-    var art = cmArtista(o), out = [];
-    out.push("Sta ner Municipio " + o.props.municipio + "." + (art ? " L'ha firmata " + art + "." : ""));
-    out.push("Zona: " + cmTitolo(cmArea(o)) + ".");
-    out.push(cmTitolato(o) ? "Se chiama «" + o.props.nome + "»." : (art ? "Cerca la firma de " + art + " sur muro." : "Guarda bene i muri dentro ar cerchio: è lì."));
-    return out;
+    var art = cmArtista(o);
+    return [
+      cmT("i1", o.props.municipio) + (art ? cmT("i1_art", art) : ""),
+      cmT("i2", cmTitolo(cmArea(o))),
+      cmTitolato(o) ? cmT("i3_tit", o.props.nome) : (art ? cmT("i3_art", art) : cmT("i3_nulla"))
+    ];
   }
   function cmTemperatura(d) {
-    if (d < 150) return "Foco! Ce sei.";
-    if (d < 500) return "Scotta.";
-    if (d < 1500) return "Tiepido.";
-    if (d < 4000) return "Acqua.";
-    return "Acqua gelata.";
+    return cmT(d < 150 ? "t_foco" : d < 500 ? "t_scotta" : d < 1500 ? "t_tiepido" : d < 4000 ? "t_acqua" : "t_gelata");
   }
-  function cmDistanza(d) { return d < 1000 ? Math.round(d / 10) * 10 + " m" : (d / 1000).toFixed(1).replace(".", ",") + " km"; }
+  function cmDistanza(d) { return d < 1000 ? Math.round(d / 10) * 10 + " m" : cmNumero(d / 1000) + " km"; }
 
   function cmDisegnaMappa() {
     cmStrato.clearLayers();
@@ -5126,7 +5293,7 @@
       for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 360;
       var sp = r * .55, ang = h * Math.PI / 180;
       var c = L.latLng(o.latlng.lat + (sp * Math.sin(ang)) / 111320, o.latlng.lng + (sp * Math.cos(ang)) / (111320 * Math.cos(o.latlng.lat * Math.PI / 180)));
-      L.circle(c, { radius: r, color: "#c8102e", weight: 3, dashArray: "8 6", fillColor: "#FFD23F", fillOpacity: .18, interactive: false }).addTo(cmStrato);
+      L.circle(c, { radius: r, color: "#c8102e", weight: 3, dashArray: "8 6", fillColor: "#FFD23F", fillOpacity: .22, interactive: false }).addTo(cmStrato);
     } else if (cm.modo === "dritto") {
       L.circleMarker(o.latlng, { radius: 11, color: "#c8102e", weight: 4, fillColor: "#FFD23F", fillOpacity: .9, interactive: false }).addTo(cmStrato);
     }
@@ -5145,48 +5312,52 @@
     else map.flyToBounds(L.latLngBounds(cm.attiva.tappe.map(function (x) { return x.latlng; })).pad(1.2), { duration: .8 });
   }
 
+  function cmTesta() {
+    return '<div class="cm-foglio"><span class="cm-nastro sx"></span><span class="cm-nastro dx"></span>' +
+      '<button class="cm-chiudi" type="button" data-cm="chiudi" aria-label="' + cmT("chiudi") + '">&times;</button>';
+  }
   function cmRender(msg) {
-    var h = '<div class="cm-foglio"><span class="cm-nastro sx"></span><span class="cm-nastro dx"></span>' +
-      '<button class="cm-chiudi" type="button" data-cm="chiudi" aria-label="Chiudi">&times;</button>';
+    var h = cmTesta();
     if (!cm.cacce) {
-      h += '<h2 class="cm-titolo">Caccia<br>ai <span>muri</span></h2><p class="cm-sotto">Carico le opere…</p>';
+      h += '<h2 class="cm-titolo">Caccia<br>ai <span>muri</span></h2><p class="cm-sotto">' + cmT("carico") + "</p>";
     } else if (!cm.attiva) {
-      h += '<h2 class="cm-titolo">Caccia<br>ai <span>muri</span></h2><p class="cm-sotto">Caccia al tesoro urbana</p>';
-      h += '<p class="cm-etichetta">Come giochi</p><div class="cm-modi">' + CM_MODI.map(function (m) {
-        return '<button type="button" data-cm="modo" data-v="' + m.id + '" aria-pressed="' + (cm.modo === m.id) + '"><b>' + m.nome + "</b><span>" + m.testo + "</span></button>";
+      h += '<div class="cm-lingue" role="group" aria-label="Lingua / Language / Sprache">' + ["it", "en", "de"].map(function (l) {
+        return '<button type="button" data-cm="lingua" data-v="' + l + '" aria-pressed="' + (cmLingua === l) + '">' + l.toUpperCase() + "</button>";
       }).join("") + "</div>";
-      h += '<p class="cm-etichetta">Scegli la caccia · 5 muri</p>' + cm.cacce.map(function (c) {
+      h += '<h2 class="cm-titolo">Caccia<br>ai <span>muri</span></h2><p class="cm-sotto">' + cmT("sotto_home") + "</p>";
+      h += '<p class="cm-etichetta">' + cmT("come_giochi") + '</p><div class="cm-modi">' + CM_MODI.map(function (m) {
+        return '<button type="button" data-cm="modo" data-v="' + m + '" aria-pressed="' + (cm.modo === m) + '"><b>' + cmT(m) + "</b><span>" + cmT(m + "_t") + "</span></button>";
+      }).join("") + "</div>";
+      h += '<p class="cm-etichetta">' + cmT("scegli") + "</p>" + cm.cacce.map(function (c) {
         cmLunghezza(c);
         return '<div class="cm-caccia-riga"><button type="button" class="cm-caccia" data-cm="inizia" data-v="' + c.id + '"><b>' + cmEsc(c.nome) + (cm.fatte[c.id] ? " ✓" : "") +
-          "</b><span>" + cmEsc(c.sotto) + '</span><em class="cm-durata">' + cmKm(c.km) + " · " + c.minuti + " min a piedi · " + c.livello + "</em></button>" +
-          '<button type="button" class="cm-link cm-condividi" data-cm="condividi" data-v="' + c.id + '">Manda er link</button></div>';
+          "</b><span>" + cmEsc(cmT(c.id + "_s")) + '</span><em class="cm-durata">' + cmT("durata", cmKm(c.km), c.minuti, cmT(c.livello)) + "</em></button>" +
+          '<button type="button" class="cm-link cm-condividi" data-cm="condividi" data-v="' + c.id + '">' + cmT("manda") + "</button></div>";
       }).join("");
-      h += '<p class="cm-intanto">Arrivi sul posto, fai la foto e te raccontiamo l\'opera. ' +
-        (cm.foto ? "Foto di questa visita: " + cm.foto + ". " : "") + "Mandarle alla community: in arrivo.</p>";
+      h += '<p class="cm-intanto">' + cmEsc(cmT("intanto")) + (cm.foto ? cmT("foto_visita", cm.foto) : "") + cmT("arrivo") + "</p>";
     } else {
       var o = cmBersaglio(), c = cm.attiva;
       cm.mostrata = o;
       if (cm.compatta) { cmScheda.innerHTML = cmStriscia(o, c, msg); cmScheda.classList.add("cm-ridotta"); return; }
-      cmScheda.classList.remove("cm-ridotta");
-      h += '<button type="button" class="cm-link cm-riduci" data-cm="riduci">Fammi vedé la mappa ▾</button>';
-      h += '<p class="cm-sotto">' + cmEsc(c.nome) + " · " + CM_MODI.filter(function (m) { return m.id === cm.modo; })[0].nome + "</p>";
-      h += '<button type="button" class="cm-passi" data-cm="roadmap" aria-label="Il percorso della caccia">' + c.tappe.map(function (_, i) { return "<i" + (i < cm.tappa ? ' class="ok"' : i === cm.tappa ? ' class="ora"' : "") + "></i>"; }).join("") + "<span>percorso</span></button>";
-      h += '<h2 class="cm-titolo cm-piccolo">Muro ' + (cm.tappa + 1) + " de " + c.tappe.length + "</h2>";
+      h += '<button type="button" class="cm-link cm-riduci" data-cm="riduci">' + cmT("riduci") + "</button>";
+      h += '<p class="cm-sotto">' + cmEsc(c.nome) + " · " + cmT(cm.modo) + "</p>";
+      h += '<button type="button" class="cm-passi" data-cm="roadmap" aria-label="' + cmT("percorso_aria") + '">' + c.tappe.map(function (_, i) { return "<i" + (i < cm.tappa ? ' class="ok"' : i === cm.tappa ? ' class="ora"' : "") + "></i>"; }).join("") + "<span>" + cmT("percorso") + "</span></button>";
+      h += '<h2 class="cm-titolo cm-piccolo">' + cmT("muro_di", cm.tappa + 1, c.tappe.length) + "</h2>";
       if (cm.modo === "zona") {
         h += '<ol class="cm-note">' + cmIndizi(o).slice(0, cm.indizi).map(function (x, i) { return "<li><b>" + (i + 1) + "</b><span>" + cmEsc(x) + "</span></li>"; }).join("") + "</ol>";
-        h += '<div class="cm-bottoni">' + (cm.indizi < 3 ? '<button type="button" data-cm="indizio">Un altro indizio (' + (cm.indizi + 1) + "/3)</button>" : '<span class="cm-basta">Indizi finiti: mo\' tocca a te.</span>') + "</div>";
+        h += '<div class="cm-bottoni">' + (cm.indizi < 3 ? '<button type="button" data-cm="indizio">' + cmT("altro_indizio", cm.indizi + 1) + "</button>" : '<span class="cm-basta">' + cmEsc(cmT("indizi_finiti")) + "</span>") + "</div>";
       } else if (cm.modo === "foco") {
-        h += '<ol class="cm-note"><li><b>→</b><span>Metti er mirino dove pensi che sia, o vacce davvero, poi chiedi.</span></li></ol>';
-        h += '<div class="cm-bottoni"><button type="button" data-cm="scotta-mappa">Scotta qui?</button><button type="button" data-cm="scotta-io">Scotta dove sto?</button></div>';
+        h += '<ol class="cm-note"><li><b>→</b><span>' + cmEsc(cmT("foco_nota")) + "</span></li></ol>";
+        h += '<div class="cm-bottoni"><button type="button" data-cm="scotta-mappa">' + cmT("scotta_qui") + '</button><button type="button" data-cm="scotta-io">' + cmT("scotta_io") + "</button></div>";
       } else {
-        h += '<ol class="cm-note"><li><b>!</b><span>«' + cmEsc(o.props.nome) + "», " + cmEsc(cmTitolo(cmArea(o))) + ". Er punto è sulla mappa.</span></li></ol>";
+        h += '<ol class="cm-note"><li><b>!</b><span>' + cmEsc(cmT("dritto_nota", cmNome(o), cmTitolo(cmArea(o)))) + "</span></li></ol>";
       }
-      h += '<p class="cm-etichetta">Consigli</p>' + cmSezioni(o, cm.modo === "dritto" ? 3 : cm.sblocchi);
+      h += '<p class="cm-etichetta">' + cmT("consigli") + "</p>" + cmSezioni(o, cm.modo === "dritto" ? 3 : cm.sblocchi);
       if (msg) h += '<p class="cm-esito">' + cmEsc(msg) + "</p>";
       h += '<div class="cm-bottoni">' + (cm.vicino === o
-             ? '<label class="cm-pieno cm-scatta" for="caccia-muri-foto">Scatta la foto</label>'
-             : '<button type="button" class="cm-pieno" data-cm="foto">So\' arrivato: faccio la foto</button>') +
-           '<button type="button" data-cm="lascia">Lascia</button></div>';
+             ? '<label class="cm-pieno cm-scatta" for="caccia-muri-foto">' + cmT("scatta") + "</label>"
+             : '<button type="button" class="cm-pieno" data-cm="foto">' + cmEsc(cmT("arrivato")) + "</button>") +
+           '<button type="button" data-cm="lascia">' + cmT("lascia") + "</button></div>";
     }
     cmScheda.classList.remove("cm-ridotta");
     cmScheda.innerHTML = h + "</div>";
@@ -5195,15 +5366,15 @@
   // La card ridotta: una striscia con l'essenziale, cosi' mappa e mirino restano liberi.
   function cmStriscia(o, c, msg) {
     var riga = cm.modo === "zona" ? cmIndizi(o)[cm.indizi - 1]
-      : cm.modo === "foco" ? "Sposta la mappa sotto er mirino e chiedi."
-      : "«" + o.props.nome + "», " + cmTitolo(cmArea(o)) + ".";
-    var h = '<div class="cm-foglio cm-striscia"><button type="button" class="cm-striscia-testa" data-cm="espandi" aria-label="Apri la card">' +
-      "<b>Muro " + (cm.tappa + 1) + "/" + c.tappe.length + "</b><span>" + cmEsc(c.nome) + "</span><i>▴</i></button>" +
+      : cm.modo === "foco" ? cmT("striscia_foco")
+      : "«" + cmNome(o) + "», " + cmTitolo(cmArea(o)) + ".";
+    var h = '<div class="cm-foglio cm-striscia"><button type="button" class="cm-striscia-testa" data-cm="espandi" aria-label="' + cmT("apri_card") + '">' +
+      "<b>" + cmT("muro_n", (cm.tappa + 1) + "/" + c.tappe.length) + "</b><span>" + cmEsc(c.nome) + "</span><i>▴</i></button>" +
       '<p class="cm-striscia-riga">' + cmEsc(msg || riga) + '</p><div class="cm-bottoni">';
-    if (cm.modo === "foco") h += '<button type="button" data-cm="scotta-mappa">Scotta qui?</button><button type="button" data-cm="scotta-io">Dove sto?</button>';
-    if (cm.modo === "zona" && cm.indizi < 3) h += '<button type="button" data-cm="indizio">Indizio ' + (cm.indizi + 1) + "/3</button>";
-    h += cm.vicino === o ? '<label class="cm-pieno cm-scatta" for="caccia-muri-foto">Scatta</label>'
-                         : '<button type="button" class="cm-pieno" data-cm="foto">So\' arrivato</button>';
+    if (cm.modo === "foco") h += '<button type="button" data-cm="scotta-mappa">' + cmT("scotta_qui") + '</button><button type="button" data-cm="scotta-io">' + cmT("dove_sto") + "</button>";
+    if (cm.modo === "zona" && cm.indizi < 3) h += '<button type="button" data-cm="indizio">' + cmT("indizio_n", cm.indizi + 1) + "</button>";
+    h += cm.vicino === o ? '<label class="cm-pieno cm-scatta" for="caccia-muri-foto">' + cmT("scatta_c") + "</label>"
+                         : '<button type="button" class="cm-pieno" data-cm="foto">' + cmEsc(cmT("arrivato_c")) + "</button>";
     return h + "</div></div>";
   }
   // Il consiglio di turno sta sotto uno strato di vernice: si gratta col dito o col mouse.
@@ -5225,7 +5396,7 @@
     var col = ["#E0457B", "#FFD23F", "#2F6FB5", "#5a5a5a"];
     for (var k = 0; k < 140; k++) { g.fillStyle = col[k % 4]; g.globalAlpha = .55; g.beginPath(); g.arc((k * 37) % w, (k * 53) % hh, 1 + (k % 3), 0, 7); g.fill(); }
     g.globalAlpha = 1; g.fillStyle = "#FFD23F"; g.font = "18px Impact, 'Arial Narrow Bold', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-    g.fillText("GRATTA QUI", w / 2, hh / 2);
+    g.fillText(cmT("gratta_qui"), w / 2, hh / 2);
     g.globalCompositeOperation = "destination-out"; g.lineWidth = 30; g.lineCap = g.lineJoin = "round";
     var giu = false, ultimo = null, passi = 0, fatto = false;
     function punto(ev) { var r = cv.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; }
@@ -5249,37 +5420,34 @@
   function cmRoadmap() {
     var c = cm.attiva;
     cmScheda.classList.remove("cm-ridotta");
-    var h = '<div class="cm-foglio"><span class="cm-nastro sx"></span><span class="cm-nastro dx"></span>' +
-      '<button class="cm-chiudi" type="button" data-cm="chiudi" aria-label="Chiudi">&times;</button>' +
-      '<p class="cm-sotto">' + cmEsc(c.nome) + '</p><h2 class="cm-titolo cm-piccolo">Er percorso</h2><ol class="cm-strada">' +
+    var h = cmTesta() + '<p class="cm-sotto">' + cmEsc(c.nome) + '</p><h2 class="cm-titolo cm-piccolo">' + cmT("percorso_tit") + '</h2><ol class="cm-strada">' +
       c.tappe.map(function (o, i) {
-        if (i < cm.tappa) return '<li class="ok"><i></i><div><b>Muro ' + (i + 1) + '</b><button type="button" class="cm-link" data-cm="vai" data-v="' + serviziDati.indexOf(o) + '">' + cmEsc(o.props.nome) + "</button><small>preso ✓</small></div></li>";
-        if (i === cm.tappa) return '<li class="ora"><i></i><div><b>Muro ' + (i + 1) + "</b><span>Lo stai cercando</span><small>" + (cm.modo === "dritto" ? cmEsc(o.props.nome) : "consigli sbloccati: " + cm.sblocchi + "/3") + "</small></div></li>";
-        return '<li class="chiuso"><i></i><div><b>Muro ' + (i + 1) + "</b><span>🔒 Se sblocca prendendo er muro " + i + "</span></div></li>";
-      }).join("") + '<li class="fine"><i></i><div><b>Fine</b><span>La caccia è tua</span></div></li></ol>' +
-      '<div class="cm-bottoni"><button type="button" class="cm-pieno" data-cm="torna">Torna ar muro</button></div></div>';
+        if (i < cm.tappa) return '<li class="ok"><i></i><div><b>' + cmT("muro_n", i + 1) + '</b><button type="button" class="cm-link" data-cm="vai" data-v="' + serviziDati.indexOf(o) + '">' + cmEsc(cmNome(o)) + "</button><small>" + cmT("preso") + "</small></div></li>";
+        if (i === cm.tappa) return '<li class="ora"><i></i><div><b>' + cmT("muro_n", i + 1) + "</b><span>" + cmT("cercando") + "</span><small>" + (cm.modo === "dritto" ? cmEsc(cmNome(o)) : cmT("sbloccati", cm.sblocchi)) + "</small></div></li>";
+        return '<li class="chiuso"><i></i><div><b>' + cmT("muro_n", i + 1) + "</b><span>" + cmT("chiuso_dopo", i) + "</span></div></li>";
+      }).join("") + '<li class="fine"><i></i><div><b>' + cmT("fine") + "</b><span>" + cmT("tua") + "</span></div></li></ol>" +
+      '<div class="cm-bottoni"><button type="button" class="cm-pieno" data-cm="torna">' + cmT("torna") + "</button></div></div>";
     cmScheda.innerHTML = h;
   }
   function cmRacconto(o, url) {
     cm.mostrata = o;
     cmScheda.classList.remove("cm-ridotta");
-    var art = cmArtista(o), anno = cmAnno(o), fonte = /Turismo Roma/.test(o.props.dettaglio) ? "scheda di Turismo Roma (Roma Capitale)" : "OpenStreetMap";
-    var h = '<div class="cm-foglio"><span class="cm-nastro sx"></span><span class="cm-nastro dx"></span>' +
-      '<button class="cm-chiudi" type="button" data-cm="chiudi" aria-label="Chiudi">&times;</button>' +
-      '<h2 class="cm-titolo cm-piccolo">Preso!</h2>' +
-      (url ? '<img class="cm-foto" alt="La tua foto" src="' + url + '">' : "") +
-      '<ol class="cm-note"><li><b>«</b><span>' + cmEsc(o.props.nome) + "</span></li>" +
-      "<li><b>✎</b><span>" + (art ? cmEsc(art) : "Artista da scoprire") + (anno ? ", " + anno : "") + "</span></li>" +
+    var art = cmArtista(o), anno = cmAnno(o), fonte = /Turismo Roma/.test(o.props.dettaglio) ? cmT("fonte_tr") : "OpenStreetMap";
+    var lat = o.latlng.lat.toFixed(5), lon = o.latlng.lng.toFixed(5);
+    var wiki = cmLingua === "it" ? "it" : cmLingua === "de" ? "de" : "en";
+    var h = cmTesta() + '<h2 class="cm-titolo cm-piccolo">' + cmT("preso_tit") + "</h2>" +
+      (url ? '<img class="cm-foto" alt="' + cmT("foto_alt") + '" src="' + url + '">' : "") +
+      '<ol class="cm-note"><li><b>«</b><span>' + cmEsc(cmNome(o)) + "</span></li>" +
+      "<li><b>✎</b><span>" + (art ? cmEsc(art) : cmT("art_ignoto")) + (anno ? ", " + anno : "") + "</span></li>" +
       "<li><b>⌖</b><span>" + cmEsc(cmTitolo(cmArea(o))) + ", Municipio " + cmEsc(o.props.municipio) + "</span></li></ol>" +
       '<p class="cm-fonti">' +
-      (art ? '<a href="https://it.wikipedia.org/w/index.php?search=' + encodeURIComponent(art) + '" target="_blank" rel="noopener">Chi è ' + cmEsc(art) + "</a> · " : "") +
-      '<a href="https://www.openstreetmap.org/?mlat=' + o.latlng.lat.toFixed(5) + "&amp;mlon=" + o.latlng.lng.toFixed(5) + "#map=19/" + o.latlng.lat.toFixed(5) + "/" + o.latlng.lng.toFixed(5) +
-      '" target="_blank" rel="noopener">Vedila su OpenStreetMap</a></p>' +
-      (!art || !cmTitolato(o) ? '<p class="cm-sai">Sai chi l\'ha fatta o come se chiama? <a href="https://www.openstreetmap.org/note/new#map=19/' + o.latlng.lat.toFixed(5) + "/" + o.latlng.lng.toFixed(5) +
-        '" target="_blank" rel="noopener">Lo so io</a>: lascia una nota su OpenStreetMap, chi mappa la controlla e la mappa se completa.</p>' : "") +
+      (art ? '<a href="https://' + wiki + ".wikipedia.org/w/index.php?search=" + encodeURIComponent(art) + '" target="_blank" rel="noopener">' + cmEsc(cmT("chi_e", art)) + "</a> · " : "") +
+      '<a href="https://www.openstreetmap.org/?mlat=' + lat + "&amp;mlon=" + lon + "#map=19/" + lat + "/" + lon + '" target="_blank" rel="noopener">' + cmT("vedila") + "</a></p>" +
+      (!art || !cmTitolato(o) ? '<p class="cm-sai">' + cmEsc(cmT("sai")) + '<a href="https://www.openstreetmap.org/note/new#map=19/' + lat + "/" + lon +
+        '" target="_blank" rel="noopener">' + cmT("lo_so") + "</a>" + cmEsc(cmT("sai2")) + "</p>" : "") +
       cmSezioni(o, 3) +
-      '<p class="cm-intanto">Fonte: ' + fonte + ". La foto resta sul tuo telefono. Mandarla alla community per avere la storia completa: in arrivo.</p>" +
-      '<div class="cm-bottoni"><button type="button" class="cm-pieno" data-cm="avanti">' + (cm.tappa + 1 < cm.attiva.tappe.length ? "Prossimo muro" : "Fine della caccia") + "</button></div></div>";
+      '<p class="cm-intanto">' + cmEsc(cmT("fonte", fonte)) + "</p>" +
+      '<div class="cm-bottoni"><button type="button" class="cm-pieno" data-cm="avanti">' + (cm.tappa + 1 < cm.attiva.tappe.length ? cmT("prossimo") : cmT("fine_caccia")) + "</button></div></div>";
     cmScheda.innerHTML = h;
   }
 
@@ -5288,15 +5456,13 @@
   // Il collage si fa nel browser e si scarica sul telefono: non parte niente.
   function cmFine() {
     var c = cm.finita;
-    var h = '<div class="cm-foglio"><span class="cm-nastro sx"></span><span class="cm-nastro dx"></span>' +
-      '<button class="cm-chiudi" type="button" data-cm="chiudi" aria-label="Chiudi">&times;</button>' +
-      '<p class="cm-sotto">' + cmEsc(c.nome) + '</p><h2 class="cm-titolo">La caccia<br>è <span>tua</span></h2>' +
-      '<p class="cm-timbro cm-timbro-fine">5 muri su 5</p>' +
-      '<p class="cm-festa">' + cmKm(c.km) + " a piedi, " + cm.fotoCaccia.filter(Boolean).length + " foto. Daje!</p>" +
-      '<canvas class="cm-collage" width="900" height="1100" aria-label="Il collage delle tue foto"></canvas>' +
-      '<div class="cm-bottoni"><a class="cm-pieno cm-scatta" data-cm="salva" download="caccia-ai-muri.png" href="#">Salva er ricordo</a>' +
-      '<button type="button" data-cm="altra">Un\'antra caccia</button></div>' +
-      '<p class="cm-intanto">Er collage resta sur tuo telefono. Manda er link della caccia a chi vuoi: «Manda er link» nella scelta delle cacce.</p></div>';
+    var h = cmTesta() + '<p class="cm-sotto">' + cmEsc(c.nome) + '</p><h2 class="cm-titolo">' + cmT("fine_tit") + "</h2>" +
+      '<p class="cm-timbro cm-timbro-fine">' + cmT("timbro_fine") + "</p>" +
+      '<p class="cm-festa">' + cmEsc(cmT("festa", cmKm(c.km), cm.fotoCaccia.filter(Boolean).length)) + "</p>" +
+      '<canvas class="cm-collage" width="900" height="1100" aria-label="' + cmT("collage_aria") + '"></canvas>' +
+      '<div class="cm-bottoni"><a class="cm-pieno cm-scatta" data-cm="salva" download="caccia-ai-muri.png" href="#">' + cmT("salva") + "</a>" +
+      '<button type="button" data-cm="altra">' + cmEsc(cmT("altra")) + "</button></div>" +
+      '<p class="cm-intanto">' + cmEsc(cmT("fine_nota")) + "</p></div>";
     cmScheda.classList.remove("cm-ridotta");
     cmScheda.innerHTML = h;
     cmCollage(c);
@@ -5313,13 +5479,13 @@
     var celle = [[70, 230], [470, 230], [70, 530], [470, 530], [270, 820]], fatte = 0, foto = cm.fotoCaccia;
     function scrivi() {
       g.fillStyle = "#111"; g.font = "28px Impact, 'Arial Narrow Bold', sans-serif";
-      g.fillText(cmKm(c.km) + " A PIEDI · " + new Date().toLocaleDateString("it-IT"), 70, H - 85);
+      g.fillText(cmKm(c.km) + " " + cmT("a_piedi_c") + " · " + new Date().toLocaleDateString(cmLingua === "en" ? "en-GB" : cmLingua + "-" + cmLingua.toUpperCase()), 70, H - 85);
       cv.toBlob(function (b) { var a = cmScheda.querySelector('[data-cm="salva"]'); if (a && b) { if (cm.collageUrl) URL.revokeObjectURL(cm.collageUrl); cm.collageUrl = URL.createObjectURL(b); a.href = cm.collageUrl; } });
     }
     celle.forEach(function (p, i) {
       g.fillStyle = "#fff"; g.fillRect(p[0], p[1], 360, 270);
       g.fillStyle = "#1b1b1b"; g.font = "22px Impact, 'Arial Narrow Bold', sans-serif";
-      var nome = (c.tappe[i] && c.tappe[i].props.nome || "").slice(0, 28);
+      var nome = (c.tappe[i] ? cmNome(c.tappe[i]) : "").slice(0, 28);
       if (!foto[i]) { g.fillStyle = "#ddd"; g.fillRect(p[0] + 10, p[1] + 10, 340, 210); g.fillStyle = "#1b1b1b"; g.fillText(nome, p[0] + 14, p[1] + 232); if (++fatte === celle.length) scrivi(); return; }
       var img = new Image();
       img.onload = function () {
@@ -5335,17 +5501,18 @@
   }
 
   function cmPosizione(fatto) {
-    if (!navigator.geolocation) return cmRender("Er browser nun dà la posizione.");
+    if (!navigator.geolocation) return cmRender(cmT("no_geo"));
     var o = cmBersaglio();
     // la risposta puo' arrivare dopo che la caccia e' cambiata o finita: in quel caso niente
     navigator.geolocation.getCurrentPosition(function (p) { if (o && cmBersaglio() === o) fatto(L.latLng(p.coords.latitude, p.coords.longitude), o); },
-      function () { cmRender("Senza posizione nun se gioca, su questo punto."); }, { enableHighAccuracy: true, timeout: 10000 });
+      function () { cmRender(cmT("no_pos")); }, { enableHighAccuracy: true, timeout: 10000 });
   }
 
   cmScheda.addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-cm]"); if (!b) return;
     var az = b.getAttribute("data-cm"), v = b.getAttribute("data-v");
     if (az === "chiudi") return cmChiudi();
+    if (az === "lingua") { cmCambiaLingua(v); return cmRender(); }
     if (az === "sblocca") return cmSblocca();
     if (az === "scopri") { cm.fase = "domanda"; return cmRender(); }
     if (az === "prova") { cm.fase = "vago"; return cmRender(); }
@@ -5359,8 +5526,8 @@
     if (az === "condividi") {
       var cc = cm.cacce.filter(function (x) { return x.id === v; })[0], link = cmLink(cc);
       if (navigator.share) navigator.share({ title: "Caccia ai muri: " + cc.nome, url: link }).catch(function () {});
-      else if (navigator.clipboard) navigator.clipboard.writeText(link).then(function () { b.textContent = "Link copiato!"; });
-      else window.prompt("Copia il link della caccia", link);
+      else if (navigator.clipboard) navigator.clipboard.writeText(link).then(function () { b.textContent = cmT("copiato"); });
+      else window.prompt(cmT("copia"), link);
       return;
     }
     if (az === "vai") { var m = serviziDati[+v]; if (m) cm2D(function () { map.flyTo(m.latlng, 18, { duration: .8 }); }); return; }
@@ -5372,14 +5539,14 @@
     if (az === "modo") { cm.modo = v; cmRender(); }
     if (az === "inizia") { cmLiberaFoto(); cm.attiva = cm.cacce.filter(function (c) { return c.id === v; })[0]; cm.tappa = 0; cm.indizi = 1; cm.sblocchi = 0; cm.fase = "chiuso"; cm.vicino = null; cm.compatta = cm.modo === "foco"; cmScriviIndirizzo(); cmRender(); cmDisegnaMappa(); cmInquadra(); }
     if (az === "indizio" && cm.indizi < 3) { cm.indizi++; cmRender(); cmDisegnaMappa(); cmInquadra(); }
-    if (az === "scotta-mappa") cmRender("Er mirino: " + cmTemperatura(cmDist(map.getCenter(), cmBersaglio().latlng)));
-    if (az === "scotta-io") cmPosizione(function (ll, o) { cmRender("Da dove stai: " + cmTemperatura(cmDist(ll, o.latlng))); });
+    if (az === "scotta-mappa") cmRender(cmT("e_mirino", cmTemperatura(cmDist(map.getCenter(), cmBersaglio().latlng))));
+    if (az === "scotta-io") cmPosizione(function (ll, o) { cmRender(cmT("e_io", cmTemperatura(cmDist(ll, o.latlng)))); });
     // prima la posizione, poi un tasto vero per la fotocamera: aprirla dalla risposta del GPS
     // non funziona sui telefoni (il gesto e' scaduto e il browser la blocca)
     if (az === "foto") cmPosizione(function (ll, o) {
       var d = cmDist(ll, o.latlng);
-      if (d <= 100) { cm.vicino = o; cmRender("Ce sei! Mo' scatta."); }
-      else cmRender("Sei a " + cmDistanza(d) + ". La foto se fa davanti ar muro.");
+      if (d <= 100) { cm.vicino = o; cmRender(cmT("ce_sei")); }
+      else cmRender(cmT("lontano", cmDistanza(d)));
     });
     if (az === "lascia") { cm.attiva = null; cm.vicino = null; cm.compatta = false; cmLiberaFoto(); cmScriviIndirizzo(); cmStrato.clearLayers(); cmRender(); cmDisegnaMappa(); }
     if (az === "avanti") {
@@ -5405,7 +5572,7 @@
     cmScheda.hidden = false; cmScheda.classList.add("cm-appena"); cmRender();
     setTimeout(function () { cmScheda.classList.remove("cm-appena"); }, 320);
     caricaServizi().then(function (ok) {
-      if (!ok) return cmRender("Le opere nun se caricano: riprova.");
+      if (!ok) return cmRender(cmT("no_opere"));
       cmPrepara();
       var ripresa = !cm.attiva && cmLeggiIndirizzo();
       cmRender(); cmDisegnaMappa();
@@ -5422,9 +5589,9 @@
       var div = L.DomUtil.create("div", "leaflet-bar leaflet-control caccia-muri");
       var a = L.DomUtil.create("a", "", div);
       a.href = "#"; a.title = "Caccia ai muri";
-      a.setAttribute("role", "button"); a.setAttribute("aria-label", "Caccia ai muri, caccia al tesoro della street art");
+      a.setAttribute("role", "button"); a.setAttribute("aria-label", cmT("badge_aria"));
       a.setAttribute("aria-controls", "caccia-muri-scheda");
-      a.innerHTML = CACCIA_ICONA + '<span class="caccia-etichetta">gioca</span>';
+      a.innerHTML = CACCIA_ICONA + '<span class="caccia-etichetta">' + cmT("gioca") + "</span>";
       L.DomEvent.disableClickPropagation(div);
       L.DomEvent.on(a, "click", function (ev) { L.DomEvent.preventDefault(ev); cmScheda.hidden ? cmApri() : cmChiudi(); });
       return div;
