@@ -1543,9 +1543,81 @@ def test_copia_vivo_sorgente_mancante(vivo_in_tmp):
         build.copia_vivo()
 
 
-def test_ponte_vivo_vero_pulito():
-    # La funzione vera non ha dipendenze e non registra i visitatori.
-    testo = (Path(build.__file__).parent / "api" / "vivo.js").read_text(encoding="utf-8")
+@pytest.mark.parametrize("funzione", ["vivo.js", "pronto-soccorso.js"])
+def test_ponte_vivo_vero_pulito(funzione):
+    # Le funzioni vere non hanno dipendenze e non registrano i visitatori.
+    testo = (Path(build.__file__).parent / "api" / funzione).read_text(encoding="utf-8")
     assert "require(" not in testo and "import " not in testo
     for vietato in ("x-forwarded-for", "user-agent", "remoteAddress", "console.log(req"):
         assert vietato.lower() not in testo.lower()
+
+
+# --- Pronto soccorso: il ponte api/pronto-soccorso.js esce in dist/api/ accanto a vivo.js ----------
+
+@pytest.fixture
+def ps_in_tmp(vivo_in_tmp, monkeypatch):
+    src, out = vivo_in_tmp
+    (src / "pronto-soccorso.js").write_text("module.exports = (req, res) => res.end('ps');\n", encoding="utf-8")
+    (src / "pronto-soccorso.test.mjs").write_text("// test\n", encoding="utf-8")
+    monkeypatch.setattr(build, "PS_SRC", src / "pronto-soccorso.js")
+    monkeypatch.setattr(build, "PS_DIR_OUT", out)
+    monkeypatch.setattr(build, "PS_NEL_SITO", True)
+    monkeypatch.delenv("MAPPA_PRONTO_SOCCORSO", raising=False)
+    return src, out
+
+
+def test_copia_pronto_soccorso_accanto_a_vivo(ps_in_tmp):
+    _, out = ps_in_tmp
+    out.mkdir(parents=True)
+    (out / "vecchio.js").write_text("x", encoding="utf-8")
+    assert build.copia_vivo() is True
+    assert build.copia_pronto_soccorso() is True
+    assert sorted(p.name for p in out.iterdir()) == ["pronto-soccorso.js", "vivo.js"]
+
+
+def test_copia_pronto_soccorso_spento_dalla_variabile(ps_in_tmp, monkeypatch):
+    _, out = ps_in_tmp
+    monkeypatch.setenv("MAPPA_PRONTO_SOCCORSO", "0")
+    assert build.copia_vivo() is True
+    out.joinpath("pronto-soccorso.js").write_text("rimasto da un build prima", encoding="utf-8")
+    assert build.copia_pronto_soccorso() is False
+    assert sorted(p.name for p in out.iterdir()) == ["vivo.js"]
+
+
+def test_copia_pronto_soccorso_spento_e_vivo_spento(ps_in_tmp, monkeypatch):
+    _, out = ps_in_tmp
+    out.mkdir(parents=True)
+    monkeypatch.setenv("MAPPA_VIVO", "0")
+    monkeypatch.setattr(build, "PS_NEL_SITO", False)
+    assert build.copia_vivo() is False
+    assert build.copia_pronto_soccorso() is False
+    assert not out.exists()
+
+
+def test_copia_pronto_soccorso_acceso_e_vivo_spento(ps_in_tmp, monkeypatch):
+    _, out = ps_in_tmp
+    monkeypatch.setenv("MAPPA_VIVO", "0")
+    assert build.copia_vivo() is False
+    assert build.copia_pronto_soccorso() is True
+    assert sorted(p.name for p in out.iterdir()) == ["pronto-soccorso.js"]
+
+
+def test_copia_pronto_soccorso_sorgente_mancante(ps_in_tmp):
+    src, _ = ps_in_tmp
+    (src / "pronto-soccorso.js").unlink()
+    with pytest.raises(SystemExit):
+        build.copia_pronto_soccorso()
+
+
+def test_template_fonte_pronto_soccorso_frequenza_onesta():
+    # Il limite e' per istanza del ponte (e dopo un errore si riprova ogni 10 s): "circa", non "al massimo".
+    t = (BASE / "mappa-quartieri.template.html").read_text(encoding="utf-8")
+    i = t.index('<p id="fonte-pronto-soccorso">')
+    paragrafo = t[i:t.index("</p>", i)]
+    assert "letto dal vivo circa una volta al minuto" in paragrafo
+    assert "al massimo" not in paragrafo
+
+
+def test_template_fonte_pronto_soccorso_nascosta_se_spento():
+    t = (BASE / "mappa-quartieri.template.html").read_text(encoding="utf-8")
+    assert 'if (!VERSIONI.ps) document.getElementById("fonte-pronto-soccorso").hidden = true;' in t

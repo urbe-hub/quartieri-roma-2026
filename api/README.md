@@ -136,3 +136,88 @@ rt/v/bin/python -I api/fixture/riferimento.py api/fixture api/fixture/riferiment
 
 Con fixture nuove i test sugli arrivi e sugli avvisi si adattano da soli (l'orologio parte
 dall'ora dell'header delle fixture).
+
+# Ponte dei pronto soccorso (`/api/pronto-soccorso`)
+
+Funzione Vercel (Node 20+, zero dipendenze) che legge le persone in attesa nei pronto soccorso di Roma
+e le restituisce in JSON alla scheda del servizio, dallo stesso dominio del sito (`connect-src 'self'`:
+i visitatori non parlano con Microsoft). Sorgente: `api/pronto-soccorso.js`; `build.py` la copia in
+`dist/api/pronto-soccorso.js` accanto a `vivo.js`.
+
+Fonte: il report Power BI pubblico della Regione Lazio «Pronto Soccorso - Accessi in tempo reale»,
+linkato da [salutelazio.it](https://salutelazio.it/it/servizi/emergenza) come «Pronto Soccorso in tempo
+reale», aggiornato circa ogni minuto. È la versione viva del dataset CC BY 4.0
+[«Pronto Soccorso - Accessi in tempo reale»](https://dati.lazio.it/dataset/pronto-soccorso-accessi-in-tempo-reale)
+di dati.lazio.it, fermo al 31/07/2021: stesse colonne, codici di triage di oggi.
+
+Il report non ha un'API documentata: il ponte fa le stesse due chiamate del browser che lo apre, sul
+server `wabi-west-europe-f-primary-api.analysis.windows.net`, con la chiave del link pubblico
+nell'header `X-PowerBI-ResourceKey`. Se la Regione cambia il report, la lettura si rompe: il ponte
+risponde 503 e la scheda mostra solo il link alla Regione.
+
+1. `GET /public/reports/<chiave>/modelsAndExploration`: id del modello, del dataset, del report e del
+   grafico tabella (`tableEx`). Si tiene 6 ore, e si butta quando il passo 2 fallisce.
+2. `POST /public/reports/querydata?synchronous=true`: la query del grafico tabella
+   (tabella `prontoSoccorsoAffollamento`, una riga per pronto soccorso del Lazio). La risposta è nel
+   formato compresso DSR, spesso in gzip anche senza chiederlo.
+
+Del report si tengono solo le righe di Roma dei 22 pronto soccorso della mappa: una tabella nel ponte
+abbina i nomi del report a quelli di `data/servizi/servizi.json` («Pol. Univ. Tor Vergata» → Policlinico
+Tor Vergata). Il report non ha tempi di attesa: solo quante persone ci sono.
+
+## Contratto
+
+Sempre `GET /api/pronto-soccorso`. La scheda aggiunge `?g=<minuti da epoch>`, uguale per tutti nello
+stesso minuto, così la copia della CDN resta comune; il ponte ignora i parametri.
+
+```json
+{"agg":1796227110,"ps":{
+  "Ospedale Sant'Eugenio":{"t":1796227080,"att":12,"cod":[0,2,8,2,0,0],"tratt":25}
+}}
+```
+
+- `agg`: ora del ponte quando ha fatto la risposta (epoch s). La scheda misura l'età del dato su
+  questo orologio, non su quello del telefono.
+- `ps`: chiave = nome del pronto soccorso nella mappa.
+  - `t`: ora del dato di quel pronto soccorso (epoch s; nel report è «gg/mm/aaaa hh:mm» in ora di Roma).
+  - `att`: persone in attesa (`TOT_ATT`).
+  - `cod`: in attesa per codice: rosso, arancione, azzurro, verde, bianco, triage non ancora fatto
+    (`NONESEG_ATT`). La somma è `att`.
+  - `tratt`: persone in trattamento (`TOT_TRATT`).
+- Un pronto soccorso manca se il report non ce l'ha, se la sua riga non si legge (ora o numeri) o se i
+  codici non fanno il totale in attesa. Se compare due volte vince la riga più recente.
+- Con l'ultima copia buona servita a fonte giù (meno di 5 min) c'è anche `"vecchio": true`.
+
+## Cache ed errori
+
+- Una copia in memoria di 60 s, una sola richiesta in volo. Risposte buone:
+  `Cache-Control: public, max-age=30, s-maxage=60, stale-while-revalidate=60`.
+- Verso la fonte: timeout 8 s, risposte fino a 4 MB (anche decompresse). Dopo un errore non si richiama
+  la fonte per 10 s.
+- Fonte giù: ultima copia buona se ha meno di 5 min (`"vecchio": true`), altrimenti **503**
+  `{"errore":"..."}`: `la fonte non risponde`, `la fonte risponde 500`, `risposta non valida`,
+  `il report e' cambiato`.
+- Metodi diversi da GET e HEAD: **405** con `Allow: GET, HEAD`. Errori sempre con `Cache-Control: no-store`.
+- Stessi header di `/api/vivo`; nessun log delle richieste.
+
+La scheda: con 503, con un pronto soccorso che manca o con un dato di più di 20 minuti, niente numero,
+solo il link alla pagina della Regione.
+
+## Provare
+
+```sh
+cd api && node --test                                 # anche i test di questo ponte, senza rete
+VIVO_FIXTURE=1 node api/serve_locale.mjs dist 8787    # anche le fixture di questo ponte
+curl -s 'http://127.0.0.1:8787/api/pronto-soccorso' | head -c 300
+```
+
+Le fixture (`api/fixture/ps_*`) sono le risposte vere del 2/12/2026 alle 16:58: il passo 1 ridotto ai
+campi che servono più il grafico tabella, il passo 2 intero, e le righe lette da un lettore DSR scritto
+a parte in Python (`fixture_pronto_soccorso.py`), con cui il test confronta quello del ponte. Per
+rifarle, da una macchina che raggiunge Power BI:
+
+```sh
+python3 -I api/fixture/fixture_pronto_soccorso.py api/fixture
+```
+
+Con fixture nuove il test sui numeri del Sant'Eugenio va aggiornato.

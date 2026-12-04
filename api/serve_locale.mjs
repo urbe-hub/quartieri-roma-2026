@@ -1,21 +1,24 @@
-// Server per le prove in locale: serve una cartella statica e instrada /api/vivo alla
-// funzione, cosi' il browser vede le stesse URL di Vercel.
+// Server per le prove in locale: serve una cartella statica e instrada /api/vivo e
+// /api/pronto-soccorso alle due funzioni, cosi' il browser vede le stesse URL di Vercel.
 //
-//   node api/serve_locale.mjs dist 8787              # feed veri di romamobilita.it
+//   node api/serve_locale.mjs dist 8787              # fonti vere (romamobilita.it, Power BI della Regione)
 //   VIVO_FIXTURE=1 node api/serve_locale.mjs dist 8787  # fixture di api/fixture/, niente rete
 //
-// Con VIVO_FIXTURE=1 l'orologio della funzione parte dall'ora delle fixture (piu' 30 s) e
-// poi scorre: gli arrivi e gli avvisi tornano sempre uguali, per prove ripetibili.
+// Con VIVO_FIXTURE=1 l'orologio di ogni funzione parte dall'ora delle sue fixture (piu' 30 s) e
+// poi scorre: arrivi, avvisi e attese tornano sempre uguali, per prove ripetibili.
 // Ascolta solo su 127.0.0.1. Non scrive log delle richieste.
 import { createServer } from "node:http";
 import { readFileSync, createReadStream, statSync } from "node:fs";
 import { join, resolve, extname, sep, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
+import { gunzipSync } from "node:zlib";
 
 const require = createRequire(import.meta.url);
 const vivo = require("./vivo.js");
 const I = vivo._interni;
+const prontoSoccorso = require("./pronto-soccorso.js");
+const P = prontoSoccorso._interni;
 
 const [, , cartellaArg, portaArg] = process.argv;
 if (!cartellaArg) {
@@ -32,13 +35,18 @@ if (process.env.VIVO_FIXTURE === "1") {
     [I.FONTE + I.FEED.corse]: "trip_updates.pb",
     [I.FONTE + I.FEED.avvisi]: "service_alerts.pb",
   };
+  file[P.URL_MODELLO] = "ps_modelli.json";
+  file[P.URL_QUERY] = "ps_querydata.json.gz";
   globalThis.fetch = async (url) => {
     if (!file[url]) return new Response("", { status: 404 });
     return new Response(readFileSync(join(fix, file[url])));
   };
   const t0 = I.decodificaPosizioni(readFileSync(join(fix, "vehicle_positions.pb"))).t;
+  const d = P.decodificaDsr(JSON.parse(gunzipSync(readFileSync(join(fix, "ps_querydata.json.gz"))).toString("utf-8")));
+  const tPs = Math.max(...Object.values(P.attese(d.colonne, d.righe)).map((x) => x.t));
   const partenza = Date.now();
   I.orologio(() => (t0 + 30) * 1000 + (Date.now() - partenza));
+  P.orologio(() => (tPs + 30) * 1000 + (Date.now() - partenza));
 }
 
 const TIPI = {
@@ -79,8 +87,9 @@ function statico(req, res, percorso) {
 
 createServer((req, res) => {
   const u = new URL(req.url || "/", "http://locale");
-  if (u.pathname === "/api/vivo") {
-    Promise.resolve(vivo(req, res)).catch(() => {
+  const funzione = u.pathname === "/api/vivo" ? vivo : u.pathname === "/api/pronto-soccorso" ? prontoSoccorso : null;
+  if (funzione) {
+    Promise.resolve(funzione(req, res)).catch(() => {
       if (!res.headersSent) res.statusCode = 500;
       res.end();
     });
@@ -92,6 +101,6 @@ createServer((req, res) => {
   }
   statico(req, res, u.pathname);
 }).listen(PORTA, "127.0.0.1", () => {
-  const modo = process.env.VIVO_FIXTURE === "1" ? "fixture" : "feed veri";
-  console.log(`http://127.0.0.1:${PORTA}/  (statico: ${RADICE}; /api/vivo: ${modo})`);
+  const modo = process.env.VIVO_FIXTURE === "1" ? "fixture" : "fonti vere";
+  console.log(`http://127.0.0.1:${PORTA}/  (statico: ${RADICE}; /api/vivo e /api/pronto-soccorso: ${modo})`);
 });

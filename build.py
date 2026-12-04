@@ -143,6 +143,12 @@ COPERTURA_NEL_RILASCIO = True
 VIVO_NEL_SITO = True
 VIVO_SRC = SCRIPT_DIR / "api" / "vivo.js"
 VIVO_DIR_OUT = DIST_DIR / "api"
+# Persone in attesa nei pronto soccorso, nella loro scheda: il ponte api/pronto-soccorso.js (funzione Vercel
+# nella stessa cartella di vivo.js) legge il report Power BI pubblico della Regione Lazio. Spento, il build non
+# copia la funzione e la scheda resta senza numeri. MAPPA_PRONTO_SOCCORSO=0 lo spegne per un build solo.
+PS_NEL_SITO = True
+PS_SRC = SCRIPT_DIR / "api" / "pronto-soccorso.js"
+PS_DIR_OUT = DIST_DIR / "api"
 # I 15 minuti leggono lo stesso data/servizi/servizi.json del focus:
 # dist/servizi-15-minuti.json non esiste piu' (si toglie se e' rimasto li').
 QUINDICI_VECCHIO_OUT = DIST_DIR / "servizi-15-minuti.json"
@@ -711,6 +717,27 @@ def copia_vivo():
     VIVO_DIR_OUT.mkdir(parents=True)
     shutil.copyfile(VIVO_SRC, VIVO_DIR_OUT / "vivo.js")
     print("Mezzi dal vivo: ponte copiato in " + str(VIVO_DIR_OUT / "vivo.js") + ".")
+    return True
+
+
+def ps_acceso():
+    return PS_NEL_SITO and os.environ.get("MAPPA_PRONTO_SOCCORSO", "1").strip() != "0"
+
+
+def copia_pronto_soccorso():
+    # Va chiamata dopo copia_vivo(), che svuota dist/api/: qui si aggiunge (o si toglie) solo questo file.
+    # Torna True se la funzione e' uscita.
+    out = PS_DIR_OUT / PS_SRC.name
+    if not ps_acceso():
+        if out.exists():
+            out.unlink()
+        print("Pronto soccorso: spento.")
+        return False
+    if not PS_SRC.exists():
+        raise SystemExit("Errore: manca " + str(PS_SRC) + " (ponte dei pronto soccorso).")
+    PS_DIR_OUT.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(PS_SRC, out)
+    print("Pronto soccorso: ponte copiato in " + str(out) + ".")
     return True
 
 
@@ -3413,6 +3440,7 @@ def main(argv=None):
         "tpl": None,
         "tplOrari": False,
         "vivo": copia_vivo(),
+        "ps": copia_pronto_soccorso(),   # dopo copia_vivo(), che svuota dist/api/
         "indice": None,
         "copertura": None,
         **copia_vista_3d(),   # "3d" (modulo) e "maplibre"

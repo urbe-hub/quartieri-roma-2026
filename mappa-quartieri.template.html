@@ -547,6 +547,7 @@
     display: inline-flex; align-items: center; min-height: 36px; font-size: 13px; font-weight: 700; color: var(--amaranto); text-decoration: none;
   }
   .ss-link a:hover { text-decoration: underline; }
+  .ss-ps a { font-weight: 700; color: var(--amaranto); }
   @media (prefers-reduced-motion: reduce) {
     #scheda-servizio, #scheda-servizio.aperta { transition: none; }
   }
@@ -2936,6 +2937,7 @@
       <p>&copy; OpenStreetMap contributors (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>): mappa di base, confini dei municipi, posizione di alcuni pronto soccorso, stazioni della metro, fermate del tram, stazioni dei treni, piste ciclabili e reti dei 15 minuti a piedi e in bici. Le reti sono database derivati da OpenStreetMap, sotto la stessa licenza: il metodo per rifarle &egrave; nel repository del progetto.</p>
       <p>Mappa di base in 3D: tessere vettoriali di <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> (dati OpenStreetMap, schema <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>), con lo stile OSM Liberty adattato da noi (disegno <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>).</p>
       <p>Farmacie: anagrafe del Ministero della Salute (<a href="https://www.dati.gov.it/iodl/2.0/" target="_blank" rel="noopener">IODL 2.0</a>) al 30/10/2026, solo quelle attive, con le posizioni dai numeri civici di Roma Capitale. Ministero dell'Istruzione e del Merito (<a href="https://www.dati.gov.it/iodl/2.0/" target="_blank" rel="noopener">IODL 2.0</a>): anagrafe delle scuole statali e paritarie, a.s. 2026/27. Case della comunit&agrave;: monitoraggio AGENAS al 31/12/2025. Pronto soccorso: elenco della Regione Lazio.</p>
+      <p id="fonte-pronto-soccorso">Persone in attesa nei pronto soccorso: report &laquo;Pronto Soccorso - Accessi in tempo reale&raquo; della Regione Lazio, letto dal vivo circa una volta al minuto e mai salvato. Il report non dichiara una licenza: lo usiamo citando la fonte. &Egrave; la versione aggiornata del dataset &laquo;Pronto Soccorso - Accessi in tempo reale&raquo; di dati.lazio.it (<a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>).</p>
       <p id="fonte-copertura">15 minuti: abitanti da GHS-POP 2025, Commissione europea, Joint Research Centre (<a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>), sommati per esagoni di 250 metri.</p>
       <p id="fonte-ciclabili">Ciclabili: il Biciplan di Roma Servizi per la Mobilit&agrave;, stato a febbraio 2025. La licenza non &egrave; dichiarata e lo usiamo con l'attribuzione. Il piano non risulta ancora approvato con una delibera. Le piste datate fino al 2022 vengono dallo strato di gennaio 2023, sempre di Roma Servizi per la Mobilit&agrave; (<a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>). I chilometri di rete dal 2008 al 2024 sono di ISTAT, Dati ambientali nelle citt&agrave; (<a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>), riportati senza modifiche. Lo stato aggiornato e le piste dal 2023 al 2025 vengono da OpenStreetMap (ODbL).</p>
       <p id="fonte-trasporti">Trasporti: linee, fermate e orari di bus, tram e metro dal GTFS di Roma Servizi per la Mobilit&agrave; e Roma Capitale (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-SA 4.0</a>); autobus Cotral, Metromare e Roma-Viterbo dal GTFS di Cotral, che non dichiara una licenza: li usiamo con l'attribuzione e solo il tratto dentro Roma. Ferrovie regionali da OpenStreetMap (ODbL). La copertura per area usa anche gli abitanti di GHS-POP (JRC, Commissione europea, <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>). Gli orari sono quelli programmati dei feed, al minuto, per oggi e i prossimi giorni; alle fermate intermedie li stima il feed stesso. Non sono passaggi in tempo reale: ritardi e corse saltate non ci sono. La data dei dati è scritta nella lente; quando gli orari non sono aggiornati la lente li nasconde e restano linee e fermate. Per i treni regionali senza orari aperti vale l'orario del gestore.</p>
@@ -10658,6 +10660,7 @@
   // copertura.json si scarica alla prima accensione della lente 15 minuti (tasto, #copertura,
   // #15=, la lente in 3D), non all'avvio; un errore di rete lascia riprovare alla volta dopo.
   if (!VERSIONI.copertura) document.getElementById("fonte-copertura").hidden = true;
+  if (!VERSIONI.ps) document.getElementById("fonte-pronto-soccorso").hidden = true;
   registraLente("15", function () { if (!cop.chiesta) { cop.chiesta = true; copCarica(); } });
   map.whenReady(function () { setTimeout(applicaRetinoTutti, 60); });
 
@@ -11839,6 +11842,58 @@
     var primo = host.split(".")[0];
     return !(/^w{4,}$/.test(primo) || /^www./.test(primo));
   }
+  // --- Pronto soccorso: persone in attesa adesso, dal ponte /api/pronto-soccorso (contratto in api/README.md) ---
+  // Solo nella scheda e solo quando si apre: niente colori sulla mappa ne' classifiche. Il numero si mostra se
+  // il dato ha al massimo 20 minuti sull'orologio del ponte (agg); altrimenti, o se il ponte non risponde, il
+  // link alla pagina della Regione. VERSIONI.ps: il build ha messo il ponte (PS_NEL_SITO in build.py).
+  var PS_URL = "/api/pronto-soccorso?g=";
+  var PS_ATTESA = 10000;     // ms per una risposta del ponte
+  var PS_COPIA = 60000;      // ms: una risposta buona vale per tutte le schede aperte in questo tempo
+  var PS_VECCHIO = 1200;     // s: un dato piu' vecchio non si mostra
+  var PS_REGIONE = "https://salutelazio.it/it/servizi/emergenza";
+  var PS_CODICI = [["rosso", "rossi"], ["arancione", "arancioni"], ["azzurro", "azzurri"], ["verde", "verdi"],
+    ["bianco", "bianchi"], ["in attesa di triage", "in attesa di triage"]];
+  var psCopia = null;        // { p: Promise, quando }: la richiesta in volo o l'ultima buona
+  function psScheda(p) { return !!VERSIONI.ps && /^pronto_soccorso/.test(p.categoria); }
+  function psVoceOk(v) {
+    return tpOgg(v) && tpInt(v.t) && tpInt(v.att) && v.att >= 0 && tpInt(v.tratt) && v.tratt >= 0 &&
+      Array.isArray(v.cod) && v.cod.length === 6 && v.cod.every(function (n) { return tpInt(n) && n >= 0; });
+  }
+  function psChiedi() {
+    var adesso = Date.now();
+    if (psCopia && adesso - psCopia.quando < PS_COPIA) return psCopia.p;
+    var p = tpJson(PS_URL + Math.floor(adesso / 60000), { credentials: "same-origin" }, PS_ATTESA).then(function (d) {
+      if (!tpOgg(d) || !tpInt(d.agg) || !tpOgg(d.ps)) throw new Error("risposta del ponte non valida");
+      return d;
+    });
+    psCopia = { p: p, quando: adesso };
+    p.catch(function () { if (psCopia && psCopia.p === p) psCopia = null; });   // una risposta fallita non si tiene
+    return p;
+  }
+  function psSenza() {
+    return '<p class="ss-riga">Le attese di adesso non le abbiamo: <a href="' + PS_REGIONE + '" target="_blank" rel="noopener noreferrer">guardale sulla pagina della Regione <span aria-hidden="true">↗</span></a></p>';
+  }
+  function psHtml(d, nome) {
+    var v = Object.prototype.hasOwnProperty.call(d.ps, nome) ? d.ps[nome] : null;
+    if (!psVoceOk(v) || Math.abs(d.agg - v.t) > PS_VECCHIO) return psSenza();
+    var cod = [];
+    v.cod.forEach(function (n, i) { if (n > 0) cod.push(formattaNumero(n) + " " + PS_CODICI[i][n === 1 ? 0 : 1]); });
+    var prima = v.att === 0 ? "Nessuno in attesa adesso" : "In attesa adesso: " + formattaNumero(v.att) + (cod.length ? " (" + cod.join(", ") + ")" : "");
+    var ora = new Date(v.t * 1000).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" });
+    return '<p class="ss-riga">' + escapeHtml(prima) + '</p><p class="ss-riga">' +
+      escapeHtml("In trattamento: " + formattaNumero(v.tratt) + " · dato delle " + ora + ", Regione Lazio") + "</p>";
+  }
+  // Chiede le attese e le scrive nella scheda, se e' ancora aperta sullo stesso pronto soccorso.
+  function psRiempi(props) {
+    function scrivi(html) {
+      if (!schedaSrv.aperta || schedaSrv.props !== props) return;
+      var el = schedaSrvCorpo.querySelector(".ss-ps");
+      if (!el) return;
+      el.innerHTML = html;
+      posizionaSchedaServizio();
+    }
+    psChiedi().then(function (d) { scrivi(psHtml(d, props.nome)); }, function () { scrivi(psSenza()); });
+  }
   function htmlSchedaServizio(p) {
     var info = p.info || {}, h = "";
     var cat = SERVIZI_SINGOLARI[p.categoria] || p.categoria;
@@ -11861,8 +11916,12 @@
       if (cap.length) h += '<p class="ss-riga">' + cap.join(" · ") + "</p>";
     }
     if (p.minuti) h += '<p class="ss-riga ss-min">' + (p.come === "in bici" ? "circa " : "") + p.minuti + " min " + (p.come || "a piedi") + " dal punto</p>";
-    // Farmacie e pronto soccorso: la mappa non sa orari, turni e attese.
-    if (p.categoria === "farmacie" || /^pronto_soccorso/.test(p.categoria))
+    // Pronto soccorso col ponte: le persone in attesa (le scrive psRiempi) e sempre 112 e 116117.
+    // Farmacie, e pronto soccorso senza ponte: la mappa non sa orari, turni e attese.
+    if (psScheda(p)) {
+      h += '<div class="ss-ps" aria-live="polite"><p class="ss-riga">Persone in attesa: in arrivo…</p></div>';
+      h += '<p class="ss-riga ss-det">In emergenza chiama il 112. Per problemi non urgenti c\'è il 116117. In pronto soccorso si entra in ordine di gravità, non di arrivo.</p>';
+    } else if (p.categoria === "farmacie" || /^pronto_soccorso/.test(p.categoria))
       h += '<p class="ss-riga ss-det">Orari e turni non sono sulla mappa: verificali prima di andare</p>';
     h += '<div class="ss-azioni">';
     if (VERSIONI.rete) h += '<button type="button" class="ss-q15">' + ICONA_PIEDI + "15 minuti da qui</button>";
@@ -11872,6 +11931,7 @@
     var cod = (info.m || [])[0];
     if (cod) link += '<a href="https://cercalatuascuola.istruzione.it/cercalatuascuola/istituti/' + encodeURIComponent(cod) +
       '/scuola/" target="_blank" rel="noopener noreferrer">Scuola in Chiaro <span aria-hidden="true">↗</span></a>';
+    if (psScheda(p)) link += '<a href="' + PS_REGIONE + '" target="_blank" rel="noopener noreferrer">Attese in tempo reale <span aria-hidden="true">↗</span></a>';
     if (link) h += '<div class="ss-link">' + link + "</div>";
     return h + "</div>";
   }
@@ -11934,6 +11994,7 @@
     s.props = props; s.ll = latlng; s.ancora = ancora || null; s.opz = opz || null; s.aperta = true;
     // opz.html: una scheda che non e' di un servizio (la zona della lente 15 minuti), col suo titolo
     schedaSrvCorpo.innerHTML = s.opz && s.opz.html ? s.opz.html : htmlSchedaServizio(props);
+    if (!(s.opz && s.opz.html) && psScheda(props)) psRiempi(props);
     el.setAttribute("aria-label", s.opz && s.opz.etichetta ? s.opz.etichetta : (SERVIZI_SINGOLARI[props.categoria] || props.categoria) + ": " + nomeServizio(props));
     el.setAttribute("aria-hidden", "false");
     if (ancora) accendiAncoraScheda(ancora);
