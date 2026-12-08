@@ -404,6 +404,10 @@ test("parametri cattivi: 400; metodi diversi da GET/HEAD: 405", async () => {
     "/api/vivo?v=fermata&p=70101,<script>",
     "/api/vivo?v=fermata&p=" + "1".repeat(21),
     "/api/vivo?v=fermata&p=" + Array.from({ length: 41 }, (_, i) => 70000 + i).join(","),
+    "/api/vivo?v=mezzi&x=123",                 // parametro inventato: bucherebbe la cache del CDN
+    "/api/vivo?v=mezzi&g=1&g=2",               // parametro doppio
+    "/api/vivo?v=mezzi&g=abc",                 // g solo cifre
+    "/api/vivo?v=mezzi&v=avvisi",
   ];
   for (const u of cattivi) {
     const r = await chiedi(u);
@@ -425,4 +429,21 @@ test("parametri cattivi: 400; metodi diversi da GET/HEAD: 405", async () => {
   assert.equal(h.stato, 200);
   assert.equal(h.testo, null);
   assert.ok(Number(h.h["content-length"]) > 0);
+});
+
+test("parametri del sito (v, p, l, g) passano", async () => {
+  assert.equal((await chiedi("/api/vivo?v=mezzi&g=176400000")).stato, 200);
+  assert.equal((await chiedi("/api/vivo?v=fermata&p=70101&l=64&g=176400000")).stato, 200);
+});
+
+test("fonte: un corpo senza Content-Length oltre il tetto si interrompe prima di finire", async () => {
+  let letti = 0;
+  const pezzo = new Uint8Array(1024 * 1024);
+  fonte.posizioni = () => new Response(new ReadableStream({
+    pull(c) { letti++; if (letti > 40) c.close(); else c.enqueue(pezzo); },
+  }));
+  const r = await chiedi("/api/vivo?v=mezzi");
+  assert.equal(r.stato, 503);
+  assert.match(r.json.errore, /troppo grande/);
+  assert.ok(letti < 30, "letti " + letti + " MB");
 });

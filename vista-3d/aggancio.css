@@ -51,7 +51,21 @@
   /* Lente Ciclabili in 3D: la legenda della lente (strati, scheda, ricerca, timeline) sopra la 3D;
      su telefono il foglio ha gia' il suo z-index, piu' alto */
   body.vista-3d-on #lente-ciclabili { z-index: 1060; }
+  /* Lente Trasporti in 3D: il pannello della lente (filtri, schede, ricerca, mezzi dal vivo) sopra la
+     3D, come Ciclabili; il riquadro del mezzo sta dentro la 3D (aggancio.js, boxIn3D) col suo z-index */
+  body.vista-3d-on #lente-trasporti { z-index: 1060; }
+  /* telefono: il foglio della lente resta al suo z-index della 2D (1105: sopra la 3D, sotto la cornice) */
+  @media (max-width: 720px), (max-height: 500px) and (pointer: coarse) {
+    body.vista-3d-on #lente-trasporti { z-index: 1105; }
+  }
   body.vista-3d-on #inset, body.vista-3d-on #northarrow, body.vista-3d-on #q15-toggle { display: none; }
+  /* Caccia ai muri in 3D: il mirino sopra la mappa 3D (1050), sotto schede e fogli (1060). La
+     card (1200) sta gia' sopra. Desktop: i tasti della 2D in alto a sinistra (Caccia ai muri,
+     Dove sono) sopra la 3D come sul telefono; lo zoom della 2D tiene il suo posto ma non si
+     vede, cosi' i tasti restano sotto lo zoom della 3D, che sta li'. */
+  body.vista-3d-on #caccia-muri-mirino { z-index: 1055; }
+  body.vista-3d-on .leaflet-top.leaflet-left { z-index: 1106; }
+  body.vista-3d-on .leaflet-container .leaflet-control-zoom { visibility: hidden; }
   /* Desktop: la legenda della 2D resta sopra la 3D con le sole piste ciclabili (casella,
      chiave e avviso): municipi e tipi la 3D li mostra da se'. Su telefono la legenda sta nel
      foglio Livelli, che c'e' anche in 3D. Senza piste nel build resta coperta, come prima. */
@@ -59,3 +73,8 @@
   body.vista-3d-on #map-wrap > #legend #legend-head, body.vista-3d-on #map-wrap > #legend #legend-body,
   body.vista-3d-on #map-wrap > #legend .leg-types > div.lt { display: none; }
   body.vista-3d-on #map-wrap > #legend .leg-types, body.vista-3d-on #map-wrap > #legend.collapsed .leg-types { display: flex; border-top: 0; }
+/* desktop: in 3D la card della Caccia ai muri scende sotto la barra delle lenti (#lenti, in alto
+   a destra dello zoom), che resta da toccare */
+@media (min-width: 721px) {
+  body.vista-3d-on #caccia-muri-scheda { top: 60px; max-height: calc(100% - 70px); }
+}

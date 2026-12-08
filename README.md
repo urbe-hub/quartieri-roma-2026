@@ -8,12 +8,26 @@ La mappa è online su [romaquartieri.it](https://romaquartieri.it/).
 
 ## Novità
 
-Con la Caccia ai muri (proposta, non ancora online):
+Con la versione dell'8 dicembre 2026:
+
+- la lente Trasporti anche in 3D: rete, fermate, Copertura e mezzi dal vivo sulla base vettoriale, con la sigla della linea sopra ogni mezzo
+- gli orari della lente arrivano dall'aggiornamento notturno su GitHub Pages, senza bisogno di un nuovo build del sito
+- le sigle dei mezzi non si sovrappongono più, in 2D e in 3D: a zoom medio il mezzo che non trova posto resta un puntino
+- un tocco durante il volo verso un'area ferma la mappa sull'area, non più a metà strada
+- un link a un'area aperto con la 3D accesa apre l'area; se la 3D non parte, la 2D resta sull'area chiesta
+- su telefono la scheda bassa è più compatta e lascia più spazio alla mappa
+- nella scheda dei 22 pronto soccorso di Roma, le persone in attesa adesso divise per codice colore, quelle in trattamento e l'ora del dato, dal report pubblico della Regione Lazio; accanto, sempre, 112, 116117 e che si entra in ordine di gravità (vedi "La scheda del servizio")
+- la street art e la Caccia ai muri sono online, e la caccia si gioca anche in 3D
+- le opere di street art non passano più dall'accorpamento dei doppioni: due muri vicini con lo stesso nome restano due opere
+
+Grazie a lzmrd ([@lzmrd](https://github.com/lzmrd)) per il pronto soccorso ([PR #10](https://github.com/urbe-hub/quartieri-roma-2026/pull/10)) e a smazzolo ([@smazzolo](https://github.com/smazzolo)) per la street art e la Caccia ai muri ([PR #8](https://github.com/urbe-hub/quartieri-roma-2026/pull/8)).
+
+Con la Caccia ai muri:
 
 - la street art sulla mappa: 91 opere fra i servizi, sotto Cultura > Street art, da OpenStreetMap e dalle schede di Turismo Roma
 - la Caccia ai muri: una caccia al tesoro urbana sulle opere, dal badge «gioca» sopra «Dove sono» (vedi "Caccia ai muri")
 
-Con la lente Trasporti (in anteprima, non ancora online):
+Con la lente Trasporti:
 
 - la lente Trasporti: bus, tram, metro, Cotral e treni dentro Roma, con gli orari programmati; per ogni linea il percorso nelle due direzioni, le fermate in ordine e le partenze del giorno, per ogni fermata le linee che passano, dove vanno e le prossime partenze, e la vista Copertura con la quota di residenti che ha un mezzo frequente vicino, area per area (vedi "Trasporti: rete e copertura")
 - la pagina `/trasporti`, con la classifica delle aree e il metodo, e nella scheda di ogni area la riga "Trasporti"
@@ -283,7 +297,7 @@ Il build controlla che manifest, `rete.json` e ogni file di linea abbiano lo ste
 
 La lente legge la copia nel sito (`dist/tpl/`), aggiornata a ogni build. Gli orari reggono 8 date, da ieri a oggi+6: senza un aggiornamento la copia nel sito vale 6 giorni, poi la lente nasconde gli orari e dice da quando non sono aggiornati.
 
-Per non dipendere da un build al giorno c'è l'origine remota: la cartella `tpl/` che il workflow notturno pubblica su GitHub Pages (vedi "Aggiornamento notturno"). In `build.py`, `TPL_REMOTO` (o la variabile d'ambiente `MAPPA_TPL_REMOTO`, che vale di più) è il suo indirizzo, per esempio `https://urbe-hub.github.io/quartieri-roma-2026/tpl/`. Vuota, come oggi, la lente legge solo la copia nel sito. Accesa:
+Per non dipendere da un build al giorno c'è l'origine remota: la cartella `tpl/` che il workflow notturno pubblica su GitHub Pages (vedi "Aggiornamento notturno"). In `build.py`, `TPL_REMOTO` (o la variabile d'ambiente `MAPPA_TPL_REMOTO`, che vale di più) è il suo indirizzo, per esempio `https://urbe-hub.github.io/quartieri-roma-2026/tpl/`. È accesa dal 26 novembre 2026 con quell'indirizzo; vuota (`MAPPA_TPL_REMOTO=` per un build), la lente legge solo la copia nel sito. Accesa:
 
 - il build mette l'indirizzo nella pagina e aggiunge la sua origine a `connect-src` della CSP (spenta, la CSP resta quella di sempre). Solo `https`; `http://localhost` e `http://127.0.0.1` per le prove, mai in produzione;
 - la lente chiede prima il `manifest.json` remoto. Lo usa se risponde entro 4 secondi, è del formato atteso e non è più vecchio della copia nel sito: allora prende da lì anche `rete.json` e i file di linea. Altrimenti, il ripiego: la copia nel sito. Mai file delle due origini insieme.

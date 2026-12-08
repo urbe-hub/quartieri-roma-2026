@@ -34,6 +34,8 @@ const PALINA_OK = /^[A-Za-z0-9-]{1,20}$/;
 const LINEE_MAX = 60;
 const LINEA_OK = /^[A-Za-z0-9-]{1,20}$/;
 
+const PARAMETRI = new Set(["v", "p", "l", "g"]);
+
 const CACHE_OK = "public, max-age=10, s-maxage=20, stale-while-revalidate=20";
 
 // Nomi degli enum di GTFS-RT usati negli avvisi (gtfs-realtime.proto).
@@ -348,9 +350,30 @@ async function scaricaDa(url) {
   if (!ris.ok) { const e = new Error("la fonte risponde " + ris.status); e.stato = ris.status; throw e; }
   const dich = Number(ris.headers.get("content-length"));
   if (dich > PESO_MAX) throw new Error("feed troppo grande");
-  const buf = new Uint8Array(await ris.arrayBuffer());
-  if (buf.length > PESO_MAX) throw new Error("feed troppo grande");
-  if (buf.length === 0) throw new Error("feed vuoto");
+  // Lettura a pezzi: senza Content-Length (risposta chunked) il tetto vale lo stesso, prima di
+  // aver messo in memoria tutto il corpo.
+  const pezzi = [];
+  let n = 0;
+  if (ris.body && ris.body.getReader) {
+    const lettore = ris.body.getReader();
+    for (;;) {
+      const { done, value } = await lettore.read();
+      if (done) break;
+      n += value.length;
+      if (n > PESO_MAX) { try { await lettore.cancel(); } catch (e) { /* niente */ } throw new Error("feed troppo grande"); }
+      pezzi.push(value);
+    }
+  } else {
+    const tutto = new Uint8Array(await ris.arrayBuffer());
+    n = tutto.length;
+    if (n > PESO_MAX) throw new Error("feed troppo grande");
+    pezzi.push(tutto);
+  }
+  if (n === 0) throw new Error("feed vuoto");
+  if (pezzi.length === 1) return pezzi[0];
+  const buf = new Uint8Array(n);
+  let o = 0;
+  for (const x of pezzi) { buf.set(x, o); o += x.length; }
   return buf;
 }
 
@@ -513,7 +536,7 @@ async function risAvvisi() {
       da: attivo.da || null, a: attivo.a || null,
       causa: (x.causa !== null && CAUSE[x.causa]) || null,
       effetto: (x.effetto !== null && EFFETTI[x.effetto]) || null,
-      titolo: x.titolo, testo: x.testo });
+      titolo: x.titolo || "", testo: x.testo || "" });
   }
   const o = { t: c.dati.t, agg: adesso, a };
   if (c.vecchio) o.vecchio = true;
@@ -546,6 +569,14 @@ async function handler(req, res) {
   let q;
   try { q = parametri(req); } catch (e) {
     return manda(req, res, 400, { errore: "indirizzo non valido" }, "no-store");
+  }
+  // Solo i parametri che il sito manda, una volta ciascuno: un parametro inventato
+  // (?x=<casuale>) cambierebbe la chiave della cache del CDN e invocherebbe la funzione a ogni
+  // richiesta. g e' il quarto di minuto del client, solo cifre.
+  const chiavi = Array.from(q.keys());
+  if (chiavi.length !== new Set(chiavi).size || !chiavi.every((k) => PARAMETRI.has(k)) ||
+      (q.has("g") && !/^[0-9]{1,12}$/.test(q.get("g")))) {
+    return manda(req, res, 400, { errore: "parametri non validi" }, "no-store");
   }
   const v = q.get("v");
   try {

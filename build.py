@@ -1228,9 +1228,9 @@ TPL_LINEE_OUT = TPL_OUT / "linee"
 # indirizzo la lente chiede prima il manifest remoto e lo usa se e' piu' fresco della copia nel sito
 # (altrimenti, o se non risponde, ripiega sulla copia nel sito, senza mai mischiare le due); la CSP ammette
 # quell'origine in connect-src. La variabile d'ambiente MAPPA_TPL_REMOTO vale piu' della costante. Solo
-# https (http solo per localhost e 127.0.0.1, per le prove). Si accende alla pubblicazione, dopo aver
-# attivato GitHub Pages sul repo pubblico (README, "Aggiornamento notturno").
-TPL_REMOTO = ""
+# https (http solo per localhost e 127.0.0.1, per le prove). Accesa dal 26 novembre 2026, dopo la prima
+# pubblicazione su GitHub Pages (README, "Aggiornamento notturno"). MAPPA_TPL_REMOTO= (vuota) la spegne.
+TPL_REMOTO = "https://urbe-hub.github.io/quartieri-roma-2026/tpl/"
 MARKER_TPL_REMOTO = "/*<<TPL_REMOTO>>*/"
 _RE_TPL_REMOTO = re.compile(r"^(https://[A-Za-z0-9.-]+(:\d{1,5})?|http://(localhost|127\.0\.0\.1)(:\d{1,5})?)(/[A-Za-z0-9._~/-]*)?$")
 

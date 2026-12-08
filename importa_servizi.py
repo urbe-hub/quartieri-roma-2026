@@ -391,6 +391,11 @@ def unisci_dettagli(schede):
     return out
 
 
+# Categorie che non si accorpano: due opere di street art vicine con lo stesso nome
+# ("Opera senza titolo") sono due muri diversi (prepara_street_art.py).
+CATEGORIE_SENZA_ACCORPAMENTO = {"street_art"}
+
+
 def accorpa_doppioni(punti):
     """punti: tuple (categoria, nome, codice area, municipio, lat, lon, extra) con
     extra = (indirizzo, dettaglio, "prevista", dettagli-scuola) facoltativi. Ritorna la
@@ -408,6 +413,8 @@ def accorpa_doppioni(punti):
 
     per_categoria = {}
     for i, p in enumerate(punti):
+        if p[0] in CATEGORIE_SENZA_ACCORPAMENTO:
+            continue
         per_categoria.setdefault(p[0], []).append(i)
     for categoria, indici in per_categoria.items():
         # Farmacie: il nome e' uguale per tutte, a distinguerle e' l'indirizzo.

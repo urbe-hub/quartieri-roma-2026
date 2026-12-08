@@ -91,8 +91,12 @@
  *                                                        camera della lente evita
  *                                 Nella lente "ciclabili" il tocco porta anche pista: { tratta: OBJECTID } (una
  *                                 tratta del Biciplan toccabile), { osm: { c, i } } (la linea i delle piste, c
- *                                 true: delle corsie, di Vista3D.biciplan) o null. Passare da una lente piatta
- *                                 all'altra toglie il disegno della prima (15 minuti, Biciplan).
+ *                                 true: delle corsie, di Vista3D.biciplan) o null. Nella lente "trasporti" porta
+ *                                 trasporti: { mezzo: id } (entro 18 px dal mezzo nell'ultimo fotogramma), poi
+ *                                 { fermata: i } (14 px, solo fermate visibili), poi { linee: [i, ...] } (8 px, solo
+ *                                 tipi accesi, la piu' vicina prima), o null (anche in Copertura). Sul desktop la
+ *                                 mano sopra cio' che si tocca. Passare da una lente piatta all'altra toglie il
+ *                                 disegno della prima (15 minuti, Biciplan, Trasporti).
  *                                 Prima che la mappa sia pronta resta in attesa e si applica all'avvio. Nella
  *                                 lente Vista3D.seleziona cambia solo la selezione del ritorno.
  *   Vista3D.quindici(d)           i 15 minuti nella lente: null toglie tutto; se no ogni chiave presente
@@ -117,11 +121,71 @@
  *                                   via       [[[lon, lat], ...], ...] (o null): la via cercata, sotto le accese
  *                                   inquadra  { box: [ovest, sud, est, nord], zoomMax, seFuori }: la camera della
  *                                             lente sul riquadro; seFuori: solo se esce dallo spazio libero
+ *   Vista3D.trasporti(d)          la lente Trasporti (Vista3D.lente("trasporti"): in piu' edifici al 55%): null
+ *                                 toglie selezioni e disegni momentanei (accesa, fermata, arrivo, vicino), non la
+ *                                 rete; se no ogni chiave presente aggiorna la sua parte, le altre restano. Prima
+ *                                 dell'avvio si tiene l'ultimo stato intero. Tutto a terra sotto edifici e nomi,
+ *                                 coi colori e i pesi della 2D (tpCostruisciRete, TP_PESO, tpAccendiLinea).
+ *                                   rete      { linee: [{ i, k, colore, st, linee: [[[lon, lat], ...], ...] }],
+ *                                             fermate: [{ i, lon, lat, lv }] }: k metro, treno, tram, bus, nott,
+ *                                             cotral; st spenta (tratteggio); lv 0 stazione (da zoom 11), 1 fermata
+ *                                             (da 14; gli zoom della 2D meno uno). Facoltativi per fermata: c (colore del bordo, se no il grigio
+ *                                             della rete) e m (bit dei tipi come TP_BIT, per i filtri: se no sempre
+ *                                             visibile). Lo stesso oggetto non si ricarica.
+ *                                   attivi    { metro, tram, bus, cotral, treno } (nott segue bus)
+ *                                   vista     "rete" | "copertura"
+ *                                   copertura { aree: { <codice>: { c, op } }, scelta }: le aree della 3D a terra
+ *                                             (lo stesso oggetto aree non si ricarica), la metro sopra
+ *                                   accesa    { linee, colore, tratteggio, coloreSigla, fermate: [{ lon, lat, capo }] }
+ *                                             (o null): alone bianco e colore, fermate bianche bordate di
+ *                                             coloreSigla, capolinea piu' grandi; il resto attenuato, delle fermate
+ *                                             solo quelle della linea
+ *                                   fermata   { lon, lat } (o null): l'anello sulla fermata scelta
+ *                                   arrivo    [id mezzo] (o null): i mezzi in arrivo pieni, gli altri attenuati
+ *                                             (vince sullo stato della fonte)
+ *                                   vicino    { punto, raggio, fermate: [[lon, lat], ...] } (o null): punto blu,
+ *                                             cerchio di raggio metri a terra, fermate numerate 1..n
+ *                                   inquadra  la camera della lente, sempre inclinata (45 gradi), nello spazio libero:
+ *                                             { box, zoomMax } tutto il riquadro; { box, zoomMax, seFuori } solo
+ *                                             se il riquadro esce dallo spazio libero, spostando il centro e non
+ *                                             lo zoom; { centro, zoom } il punto al centro dello spazio libero a
+ *                                             max(zoom attuale, zoom). Arrivata prima della lente, vale all'ingresso
+ *                                   fotogramma fn (o null): chiamata dopo ogni disegno, nella lente
+ *   Vista3D.mezzi(fonte)          i mezzi dal vivo (null li toglie): fonte() a ogni fotogramma finche' la lente e'
+ *                                 in Rete -> { n, lon, lat, ang, alpha, stato, k, sigla, id, muove, prossimo },
+ *                                 array paralleli: ang gradi da nord in senso orario (NaN: lungo la linea piu'
+ *                                 vicina, se no nord), alpha 0..1, stato 0 normale, 1 acceso (il mezzo scelto: resta
+ *                                 pieno anche con arrivo), 2 attenuato, k 0 bus, 1 tram, 2 altro. Sotto zoom 13
+ *                                 puntini, da 13 a 16 puntini col bollino della sigla sopra (come la 2D da 14), da 16
+ *                                 blocchetti 3D (bus 12 m, tram 30 m, almeno 8 x 3 px a schermo) con la sigla; uno
+ *                                 strato WebGL, nessun elemento DOM per mezzo (creaMezzi). muove false: fermo fino a
+ *                                 Vista3D.mezziSporchi(), qualunque sia prossimo; muove true: prossimo = ms al
+ *                                 prossimo fotogramma utile (0 o assente subito, Infinity fermo)
+ *   Vista3D.mezziSporchi()        i mezzi sono cambiati: un fotogramma subito (toglie quello gia' messo in calendario)
+ *   Vista3D.caccia(d)             "Caccia ai muri" della 2D (template, cmDisegnaMappa): null toglie tutto e dalla
+ *                                 lente della caccia torna a Quartieri. Se no lo stato intero, a terra sotto edifici
+ *                                 e nomi coi colori della 2D, visibile solo nella 3D piatta: un disegno nuovo (o una
+ *                                 camera chiesta) da Quartieri porta nella lente "caccia" (piatta, senza tocco);
+ *                                 una selezione (Vista3D.seleziona) o Vista3D.lente("quartieri") ne escono.
+ *                                   zona      { centro: [lon, lat], raggio } (o null): il cerchio degli indizi
+ *                                   punto     [lon, lat] (o null): il muro di "Da dritto"
+ *                                   presi     [[lon, lat], ...]: i muri presi, uniti dal tratteggio
+ *                                   margini() -> { top, right, bottom, left }: px coperti dalla card del gioco
+ *                                             (e dalla 2D), che ogni camera della lente evita
+ *                                   inquadra  { centro: [lon, lat], zoom } il punto al centro dello spazio libero;
+ *                                             { box: [ovest, sud, est, nord] } tutto il riquadro. In un'altra
+ *                                             lente piatta la camera della lente (riquadro, punto) resta sua.
+ *                                   fuori     true: la card e' chiusa. I disegni restano (si rivedono nelle
+ *                                             altre lenti piatte e alla card riaperta), dalla lente "caccia"
+ *                                             si torna a Quartieri, la camera chiesta non si fa.
+ *                                 Prima dell'avvio si tiene l'ultimo stato.
+ *   Vista3D.proietta([lon, lat])  -> { x, y } px del contenitore, o null
  *   Vista3D.selezione()           selezione corrente
  *   Vista3D.chiudi()              distrugge la Map (una sola istanza alla volta)
  *   Vista3D.stato()               { aperta, pronta, livello, munK, lente } (per i test)
  *   Vista3D.quindiciStato()       { punto, linee, alone, servizi } (per i test: cosa e' disegnato)
  *   Vista3D.biciplanStato()       { strati: [id visibili], sel, via, tratte } (per i test)
+ *   Vista3D.trasportiStato()      { strati: [id visibili], linee, fermate, accesa, mezzi, disegnati } (per i test)
  */
 (function () {
   "use strict";
@@ -182,6 +246,20 @@
   // Lente Ciclabili (Vista3D.biciplan): colori e pesi della 2D (BP_COLORE, bpCostruisci, bpAccendi);
   // i pesi sono px a zoom 13, poi crescono un poco con lo zoom (bpLargo). `toll`: px del tocco.
   var BP = { fatte: "#1E7A45", corso: "#E07B00", previste: "#4F6A8F", grab: "#6A3FA0", via: "#241B1A", attenua: 0.35, toll: 9 };
+  // Lente Trasporti (Vista3D.trasporti, Vista3D.mezzi): colori e pesi della 2D (TP_COLORE, TP_PESO,
+  // tpCostruisciRete, tpDisegnaFermate, tpAccendiLinea); `bit` come TP_BIT (nott segue bus);
+  // `attenua` il resto della rete con una linea accesa (body.tp-con-linea della 2D); `edifici`
+  // l'opacita' degli edifici nella lente; `toll` px del tocco; `pitch` l'inclinazione della camera
+  // della lente (telefono compreso). Gli zoom sono di MapLibre: quelli della 2D (Leaflet, tessere da
+  // 256 px) meno uno. Mezzi: colore per k (0 bus, 1 tram, 2 altro), misure in metri [lunghezza,
+  // larghezza, altezza]; puntini, da `zoomSigle` col bollino della sigla sopra (VV_ZOOM_BOLLINI della
+  // 2D), da `zoomBlocchi` blocchetti, mai piu' stretti di `minPx[1]` px ne' piu' corti di `minPx[0]`.
+  var TP = { colore: { metro: "#0570B5", treno: "#5A5560", tram: "#E07A10", bus: "#8A847E", nott: "#4A5874", cotral: "#9A7426" },
+             peso: { nott: [0.9, 0.55], cotral: [1.3, 0.8], bus: [1.1, 0.75], tram: [2.4, 0.95] },
+             bit: { metro: 1, treno: 2, tram: 4, bus: 8, cotral: 16 },
+             zoomStazioni: 11, zoomFermate: 14, zoomSigle: 13, zoomBlocchi: 16, attenua: 0.18, edifici: 0.55, pitch: 45,
+             toll: { mezzo: 18, fermata: 14, linea: 8 }, vicino: "#2A6FDB", scelta: "#1C1412",
+             mezzo: { colore: ["#5F5A55", "#E07A10", "#4A5874"], dim: [[12, 2.55, 3.2], [30, 2.4, 3.5], [12, 2.55, 3.2]], attenuato: 0.35, minPx: [8, 3] } };
   var MASCHERA = { colore: "#ffffff", opacita: 0.58 };
   // Roma intera: ingresso dall'alto verso una vista inclinata.
   // Le aree si alzano per tipo (H_TIPO, in metri) staccate da una fuga di ~38 m, e la
@@ -818,7 +896,8 @@
     // la soglia del telefono della 2D (suMobile): ruotato, il telefono puo' passarla
     S.opt.mobile = window.matchMedia(window.MAPPA_MQ_TELEFONO || "(max-width: 720px)").matches;
     // nella lente la camera resta dov'e', se non c'e' un disegno da inquadrare
-    if (S.lente) { if (S.lenteBox) inquadraLente(600); return; }
+    // (in Trasporti "tieni" e "centro" tengono il punto e lo zoom d'arrivo, S.tpCam: si rifa' quella)
+    if (S.lente) { if (S.tpCam && (lenteTrasp() || lenteCaccia())) tpVolaSu(S.tpCam.ll, S.tpCam.z, 600, true); else if (S.lenteBox) inquadraLente(600); return; }
     if (sel.tipo === "roma") cameraRoma(600);
     else if (sel.tipo === "municipio") inquadra(c.munGeo[sel.arabo], c.munBox[sel.arabo], pitchMunicipio(), 14, MUN_PARETE, null, 600);
     else { var e = c.byCode[sel.codice]; inquadra(e.g, e.box, pitchFocus(), 16.2, 12, function (zz) { return altezzaArea(e, zz); }, 600); }
@@ -925,7 +1004,9 @@
       S.copri = false;
       tween("copri", COPRI_SFUMA, function (k) {
         S.map.setPaintProperty("copri-base", "fill-opacity", 1 - k);
-        if (S.map.getLayer(EDIFICI) && typeof S.edificiOp === "number") S.map.setPaintProperty(EDIFICI, "fill-extrusion-opacity", S.edificiOp * k);
+        // l'opacita' di arrivo e' quella della lente (piu' chiari in Trasporti, opEdifici)
+        var eo = opEdifici();
+        if (S.map.getLayer(EDIFICI) && typeof eo === "number") { S.map.setPaintProperty(EDIFICI, "fill-extrusion-opacity", eo * k); S.tpEdifici = k >= 1 ? eo : null; }
       });
     };
     requestAnimationFrame(guarda);
@@ -1102,6 +1183,11 @@
       map.addSource(id, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
     });
     BP_STRATI.forEach(function (x) { add(x.l); });
+    // Lente Trasporti: Copertura, rete, fermate e selezioni a terra, poi i mezzi (strato WebGL,
+    // sotto gli edifici); numeri di Vicino a te e sigle dei mezzi sopra tutto (tpAggiungiSopra)
+    tpAggiungiStrati(add);
+    // Caccia ai muri: zona, percorso e muri a terra, sotto edifici e nomi (cmAggiungiStrati)
+    cmAggiungiStrati(add);
     // i nomi delle aree, discreti, sopra tutto (dalla base vengono i nomi delle vie): solo i tipi
     // accesi, scritti da nomiLente (un punto per area, pochi KB)
     map.addSource("lente-nomi", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
@@ -1111,6 +1197,7 @@
                 "text-max-width": 7, "text-letter-spacing": 0.03, "text-padding": 6, "symbol-sort-key": ["get", "ordine"] },
       paint: { "text-color": LENTE.nome, "text-halo-color": LENTE.nomeAlone, "text-halo-width": 1.4,
                "text-opacity": 0.85 } });
+    tpAggiungiSopra();
     S.baseSu = null; baseArea(false); aTerra();
     espressioni();
     // Municipio alzato: ogni area del colore pieno del municipio (come la selezione della
@@ -1840,6 +1927,7 @@
   // rif (facoltativo): la quota d'arrivo del movimento che parte, per la rampa (sfuma)
   function altezzaFocus(h, rif) {
     var map = S.map;
+    h = Math.max(0, h);   // MapLibre rifiuta altezze negative (errore in console)
     S.focusH = h;
     if (rif != null) S.focusRif = rif;
     map.setPaintProperty("focus-wall", "fill-extrusion-height", h);
@@ -2766,7 +2854,10 @@
     var cresci = function (h0) {
       if (S.gen !== gen) return;
       S.focusRif = H;
-      tween("focus", 1400, function (k) { altezzaFocus(h0 + (H - h0) * k); }, function () { focusSu(function () { segnaPronta("focus"); }); }, easeBack);
+      // dalla tessera del municipio (h0 fino a 900 m) all'area da vicino (H anche 30 m) la tessera
+      // scende: il rimbalzo di easeBack (5% oltre l'arrivo) la portava sotto zero, e MapLibre
+      // rifiutava l'altezza negativa con un errore in console. Scendendo, niente rimbalzo.
+      tween("focus", 1400, function (k) { altezzaFocus(h0 + (H - h0) * k); }, function () { focusSu(function () { segnaPronta("focus"); }); }, h0 > H ? ease : easeBack);
       dopo(1200, servizi);
     };
     var t0 = performance.now();
@@ -2909,7 +3000,8 @@
     if (S.lente) {
       var aperto = !!S.ventaglio || S.el.classList.contains("servizi-scelta");
       chiudiPopup();
-      if (!aperto && S.lente.tocco) S.lente.tocco({ lng: ev.lngLat.lng, lat: ev.lngLat.lat, pista: lenteCicl() ? bpColpo(ev.point) : null });
+      if (!aperto && S.lente.tocco) S.lente.tocco({ lng: ev.lngLat.lng, lat: ev.lngLat.lat, pista: lenteCicl() ? bpColpo(ev.point) : null,
+                                                    trasporti: lenteTrasp() ? tpColpo(ev.point) : null });
       return;
     }
     chiudiPopup();
@@ -2950,7 +3042,7 @@
   }
 
   // ---------- lenti: la 3D piatta ----------
-  // "Quartieri" e' la 3D di sempre. Ogni altra lente (15 minuti, Ciclabili) usa
+  // "Quartieri" e' la 3D di sempre. Ogni altra lente (15 minuti, Ciclabili, Trasporti) usa
   // la stessa modalita' piatta, che non dipende dalla lente: la citta' vera in rilievo con i
   // quartieri solo disegnati. Le tessere scendono (Roma, municipio, area), velo e confine del
   // municipio scelto si spengono, riempimenti e retini delle aree vanno a 0 e i loro contorni
@@ -2998,19 +3090,26 @@
       S.baseSu = null;
     }
     bpStile();
+    tpStile();
+    cmStile();
     S.el.classList.toggle("v3d-lente", su);
   }
   function entraLente(nome, opz) {
     opz = opz || {};
     var prima = S.lente ? S.lente.nome : null;
     S.lente = { nome: nome, tocco: opz.tocco || null, margini: opz.margini || null };
+    // il prossimo fotogramma dei mezzi gia' chiesto non serve piu'
+    if (S.mz) S.mz.ferma();
     if (prima) {
       // da una lente piatta all'altra: via il disegno della prima, gli strati della nuova
       if (prima !== nome) {
         if (prima === "15") togliQuindici();
         if (prima === "ciclabili") bpPulisci();
-        S.lenteBox = null; S.lenteZoomMax = null;
+        if (prima === "trasporti") tpPulisci();
+        S.lenteBox = null; S.lenteZoomMax = null; S.tpCam = null;
         bpStile();
+        tpStile();
+        if (nome === "trasporti") tpEntra();
       }
       return;
     }
@@ -3022,7 +3121,7 @@
     if (S.focus) S.focus.su = false;
     segnaInVolo();
     chiudiPopup(); togliServizi(); togliEtichette(); evidenzia(null);
-    S.livello = "lente"; S.modoServizi = "lente"; S.zoomArrivo = null; S.lenteBox = null;
+    S.livello = "lente"; S.modoServizi = "lente"; S.zoomArrivo = null; S.lenteBox = null; S.tpCam = null;
     // la scheda dell'area, il cartiglio e "Vista d'insieme" sono della 3D di sempre
     fuoriArea(); nascondiCartiglio(); S.ui.reset.hidden = true;
     // pronta a tessere scese e confini accesi
@@ -3034,11 +3133,14 @@
     abbassaFocus(function () { if (S.lente && S.focus) svuotaFocus(); parte("focus")(); });
     stileLente(true);
     visibilita(visLente(), 500, parte("lente"));
+    if (nome === "trasporti") tpEntra();
   }
   function esciLente() {
     if (!S.lente) return;
     togliQuindici();
     bpPulisci();
+    tpPulisci();
+    if (S.mz) S.mz.ferma();
     S.lente = null;
     stileLente(false);
     applica(valida(S.sel));
@@ -3120,7 +3222,9 @@
   // dalla 2D (S.lente.margini), inclinata, nord in alto.
   function paddingLente() {
     var m = S.lente && S.lente.margini ? S.lente.margini() || {} : {}, W = S.el.clientWidth, H = S.el.clientHeight;
-    var p = { top: (m.top || 0) + 24, bottom: (m.bottom || 0) + 24, left: (m.left || 0) + 24, right: (m.right || 0) + 24 };
+    // con la Caccia ai muri accesa anche la sua card (S.cm.margini), in qualunque lente piatta
+    var c = S.cm && S.cm.margini ? S.cm.margini() || {} : {}, lato = function (k) { return Math.max(m[k] || 0, c[k] || 0) + 24; };
+    var p = { top: lato("top"), bottom: lato("bottom"), left: lato("left"), right: lato("right") };
     // mai un padding piu' grande della mappa: almeno 160 px liberi per lato
     var stringi = function (a, b, tot) { var max = Math.max(0, tot - 160); if (a + b <= max) return [a, b]; var k = max / (a + b || 1); return [Math.floor(a * k), Math.floor(b * k)]; };
     var o = stringi(p.left, p.right, W), v = stringi(p.top, p.bottom, H);
@@ -3129,11 +3233,12 @@
   function inquadraLente(durata) {
     var b = S.lenteBox;
     if (!b) return;
+    S.tpCam = null;
     var geo = { type: "Polygon", coordinates: [[[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]], [b[0], b[1]]]] };
     var mio = S, gen = S.gen;
     S.manca.camera = 1; segnaInVolo();
     S.map.once("moveend", function () { if (S === mio && S.gen === gen) segnaPronta("camera"); });
-    var z = inquadra(geo, b, S.opt.mobile ? LENTE.pitchTel : LENTE.pitch, S.lenteZoomMax || LENTE.zoomMax, 0, null, durata || LENTE.volo);
+    var z = inquadra(geo, b, lenteTrasp() ? TP.pitch : (S.opt.mobile ? LENTE.pitchTel : LENTE.pitch), S.lenteZoomMax || LENTE.zoomMax, 0, null, durata || LENTE.volo);
     S.zoomArrivo = S.opt.riduciMovimento ? null : z;
     // una camera che non si muove non manda moveend
     dopo((durata || LENTE.volo) + 400, function () { segnaPronta("camera"); });
@@ -3309,6 +3414,1002 @@
     return Math.sqrt(x * x + y * y);
   }
 
+  // ---------- Trasporti nella lente ----------
+  // La lente Trasporti della 2D (blocchi tp* e vv* del template) e' l'unica fonte: qui arrivano
+  // rete, filtri, vista, Copertura, linea accesa, fermata, arrivi e Vicino a te gia' pronti
+  // (Vista3D.trasporti, vedi in testa) e i mezzi dal vivo come una funzione da chiamare a ogni
+  // fotogramma (Vista3D.mezzi). Come Ciclabili: sorgenti e strati nascono in aggiungiLayer, i dati
+  // arrivano una volta, filtri e selezioni cambiano visibilita', filtri e opacita' (mai i dati della
+  // rete). Tutto a terra sotto edifici e nomi, coi colori e i pesi della 2D; gli edifici nella lente
+  // si schiariscono (TP.edifici) perche' bus e tram non spariscano dietro i palazzi. I mezzi sono uno
+  // strato WebGL (creaMezzi, sotto). Gli zoom delle soglie sono quelli della 2D, presi alla lettera.
+  var TP_STRATI = ["tp-cop-fill", "tp-cop-linea", "tp-cop-scelta", "tp-nott", "tp-cotral", "tp-bus", "tp-tram", "tp-treno",
+    "tp-treno-st", "tp-metro-alone", "tp-metro", "tp-vicino-cerchio", "tp-vicino-bordo", "tp-fermate-st", "tp-fermate-f",
+    "tp-accesa-alone", "tp-accesa", "tp-accesa-tratt", "tp-accesa-fermate", "tp-fermata", "tp-vicino-punto", "tp-vicino-num"];
+  // le linee toccabili (i tipi accesi: le altre sono a visibility none)
+  var TP_LINEE = ["tp-nott", "tp-cotral", "tp-bus", "tp-tram", "tp-treno", "tp-treno-st", "tp-metro"];
+  var TP_MOMENTANEI = ["accesa", "fermata", "arrivo", "vicino", "inquadra"];
+  function lenteTrasp() { return !!(S && S.lente && S.lente.nome === "trasporti"); }
+  function opEdifici() { return lenteTrasp() ? TP.edifici : S.edificiOp; }
+  function fcVuota() { return { type: "FeatureCollection", features: [] }; }
+  function tpPunto(q) { return q && isFinite(q[0]) && isFinite(q[1]) ? [+q[0], +q[1]] : null; }
+  function tpChiave(lon, lat) { return (+lon).toFixed(6) + "," + (+lat).toFixed(6); }
+  // tpPeso della 2D: spessore per 1 / 1,4 / 1,9 / 2,3 da zoom 13, 15, 16 della 2D (12, 14, 15 qui);
+  // opacita' +0,15 da 13 (12 qui)
+  function tpLargo(w) { return ["step", ["zoom"], w, 12, w * 1.4, 14, w * 1.9, 15, w * 2.3]; }
+  function tpOpac(p, k) { return ["step", ["zoom"], p * k, 12, Math.min(1, p + 0.15) * k]; }
+  // vvRaggio della 2D (soglie 11, 12, 13: qui 10, 11, 12): i puntini dei mezzi
+  function tpRaggio(z) { return z < 10 ? 1.7 : z < 11 ? 2.2 : z < 12 ? 2.8 : 3.4; }
+  function tpNuovo() {
+    return { rete: null, attivi: { metro: true, tram: true, bus: true, cotral: true, treno: true }, vista: "rete",
+             aree: null, cop: false, accesa: null, fermata: null, arrivo: null, vicino: null, fotogramma: null,
+             perPunto: {}, nLinee: 0, nFermate: 0, filtro: "" };
+  }
+
+  // Sorgenti e strati, nell'ordine di disegno della 2D: Copertura, notturne, Cotral, bus, tram,
+  // treni, metro col bordo bianco; il cerchio di Vicino a te; le fermate (tpDisegnaFermate: cerchi
+  // bianchi bordati, i raggi della 2D meno meta' bordo, perche' qui il bordo sta fuori, alle soglie
+  // della 2D meno uno, come per tutti gli zoom della lente); la linea
+  // accesa (tpAccendiLinea); l'anello della fermata e il punto blu; i mezzi. I cerchi restano
+  // rivolti allo schermo, come i circleMarker della 2D.
+  function tpAggiungiStrati(add) {
+    var map = S.map, nasc = function (x) { return Object.assign({ visibility: "none" }, x || {}); };
+    var tondo = function () { return nasc({ "line-cap": "round", "line-join": "round" }); };
+    ["tp-rete", "tp-fermate", "tp-cop", "tp-accesa", "tp-accesa-fermate", "tp-fermata", "tp-vicino"].forEach(function (id) {
+      map.addSource(id, { type: "geojson", data: fcVuota() });
+    });
+    // Copertura: le zone funzionali sotto quartieri e rioni (fill-sort-key), come la 2D
+    add({ id: "tp-cop-fill", type: "fill", source: "tp-cop", layout: nasc({ "fill-sort-key": ["get", "ordine"] }),
+      paint: { "fill-color": ["get", "c"], "fill-opacity": ["get", "op"], "fill-antialias": false } });
+    add({ id: "tp-cop-linea", type: "line", source: "tp-cop", layout: nasc({ "line-join": "round" }),
+      paint: { "line-color": "#FFFFFF", "line-width": 0.8 } });
+    add({ id: "tp-cop-scelta", type: "line", source: "tp-cop", filter: ["==", ["get", "codice"], ""], layout: nasc({ "line-join": "round" }),
+      paint: { "line-color": TP.scelta, "line-width": 2.6 } });
+    ["nott", "cotral", "bus", "tram"].forEach(function (k) {
+      add({ id: "tp-" + k, type: "line", source: "tp-rete", filter: ["==", ["get", "k"], k], layout: tondo(),
+        paint: { "line-color": TP.colore[k], "line-width": tpLargo(TP.peso[k][0]), "line-opacity": tpOpac(TP.peso[k][1], 1) } });
+    });
+    // treni: il colore della linea, le spente tratteggiate ("4 5" della 2D, in larghezze di linea)
+    add({ id: "tp-treno", type: "line", source: "tp-rete", filter: ["all", ["==", ["get", "k"], "treno"], ["!", ["get", "st"]]], layout: tondo(),
+      paint: { "line-color": ["get", "colore"], "line-width": 2.6, "line-opacity": 0.95 } });
+    add({ id: "tp-treno-st", type: "line", source: "tp-rete", filter: ["all", ["==", ["get", "k"], "treno"], ["get", "st"]], layout: nasc({ "line-join": "round" }),
+      paint: { "line-color": ["get", "colore"], "line-width": 2.6, "line-opacity": 0.6, "line-dasharray": [4 / 2.6, 5 / 2.6] } });
+    add({ id: "tp-metro-alone", type: "line", source: "tp-rete", filter: ["==", ["get", "k"], "metro"], layout: tondo(),
+      paint: { "line-color": "#FFFFFF", "line-width": 6.5, "line-opacity": 0.9 } });
+    add({ id: "tp-metro", type: "line", source: "tp-rete", filter: ["==", ["get", "k"], "metro"], layout: tondo(),
+      paint: { "line-color": ["get", "colore"], "line-width": 4, "line-opacity": 1 } });
+    add({ id: "tp-vicino-cerchio", type: "fill", source: "tp-vicino", filter: ["==", ["get", "t"], "c"], layout: nasc(),
+      paint: { "fill-color": TP.vicino, "fill-opacity": 0.07 } });
+    add({ id: "tp-vicino-bordo", type: "line", source: "tp-vicino", filter: ["==", ["get", "t"], "c"], layout: nasc(),
+      paint: { "line-color": TP.vicino, "line-width": 1.5, "line-opacity": 0.55 } });
+    // fermate senza colore (c) del grigio della rete; i tipi accesi col filtro di tpFiltroFermate
+    var bordoF = ["coalesce", ["get", "c"], ["match", ["get", "lv"], 0, TP.colore.treno, TP.colore.bus]];
+    add({ id: "tp-fermate-st", type: "circle", source: "tp-fermate", minzoom: TP.zoomStazioni, filter: ["==", ["get", "lv"], 0], layout: nasc(),
+      paint: { "circle-radius": ["step", ["zoom"], 2.6, 12, 3.3, 14, 4.3], "circle-color": "#FFFFFF",
+               "circle-stroke-width": ["step", ["zoom"], 2, 12, 2.6], "circle-stroke-color": bordoF } });
+    add({ id: "tp-fermate-f", type: "circle", source: "tp-fermate", minzoom: TP.zoomFermate, filter: ["==", ["get", "lv"], 1], layout: nasc(),
+      paint: { "circle-radius": ["step", ["zoom"], 2.25, 15, 3.05], "circle-color": "#FFFFFF", "circle-stroke-width": 1.5, "circle-stroke-color": bordoF } });
+    add({ id: "tp-accesa-alone", type: "line", source: "tp-accesa", layout: tondo(),
+      paint: { "line-color": "#FFFFFF", "line-width": 9, "line-opacity": 1 } });
+    add({ id: "tp-accesa", type: "line", source: "tp-accesa", filter: ["!", ["get", "t"]], layout: tondo(),
+      paint: { "line-color": ["get", "colore"], "line-width": 5, "line-opacity": 1 } });
+    add({ id: "tp-accesa-tratt", type: "line", source: "tp-accesa", filter: ["get", "t"], layout: nasc({ "line-join": "round" }),
+      paint: { "line-color": ["get", "colore"], "line-width": 5, "line-opacity": 1, "line-dasharray": [1.2, 1.2] } });
+    // capolinea sopra le altre fermate (circle-sort-key)
+    add({ id: "tp-accesa-fermate", type: "circle", source: "tp-accesa-fermate", layout: nasc({ "circle-sort-key": ["get", "capo"] }),
+      paint: { "circle-radius": ["case", ["==", ["get", "capo"], 1], 4.9, 2.8], "circle-color": "#FFFFFF",
+               "circle-stroke-width": ["case", ["==", ["get", "capo"], 1], 3.2, 2], "circle-stroke-color": TP.mezzo.colore[0] } });
+    add({ id: "tp-fermata", type: "circle", source: "tp-fermata", layout: nasc(),
+      paint: { "circle-radius": 9.5, "circle-color": "#FFFFFF", "circle-opacity": 0.6, "circle-stroke-width": 3, "circle-stroke-color": S.opt.amaranto } });
+    add({ id: "tp-vicino-punto", type: "circle", source: "tp-vicino", filter: ["==", ["get", "t"], "p"], layout: nasc(),
+      paint: { "circle-radius": 5.5, "circle-color": TP.vicino, "circle-stroke-width": 3, "circle-stroke-color": "#FFFFFF" } });
+    // i mezzi: strato 3d sotto gli edifici (vedi creaMezzi)
+    S.mz = creaMezzi();
+    add(S.mz.strato);
+    // fotogramma della 2D (il riquadro del mezzo) dopo ogni disegno; a pagina che torna visibile
+    // un fotogramma per riprendere i mezzi (a pagina nascosta non se ne chiedono)
+    var mio = S;
+    map.on("render", function () {
+      if (S !== mio || !S.tp || !S.tp.fotogramma || !lenteTrasp()) return;
+      try { S.tp.fotogramma(); } catch (e) { if (window.console) console.error(e); }
+    });
+    S.tpVis = function () { if (S === mio && !document.hidden && S.map) S.map.triggerRepaint(); };
+    document.addEventListener("visibilitychange", S.tpVis);
+  }
+  // Sopra tutto: i numeri di Vicino a te (immagini disegnate al volo, tpNumero) e le sigle dei mezzi.
+  function tpAggiungiSopra() {
+    var map = S.map;
+    map.addLayer({ id: "tp-vicino-num", type: "symbol", source: "tp-vicino", filter: ["==", ["get", "t"], "n"],
+      layout: { visibility: "none", "icon-image": ["concat", "tp-num-", ["to-string", ["get", "n"]]], "icon-allow-overlap": true,
+                "icon-ignore-placement": true, "symbol-sort-key": ["-", 0, ["get", "n"]] } });
+    map.addLayer(S.mz.sigle);
+  }
+  // Il bollino numerato di Vicino a te: bianco, bordo e cifra amaranto (le fermate di tpApriVicino).
+  function tpNumero(n) {
+    var id = "tp-num-" + n;
+    if (S.map.hasImage(id)) return;
+    var pr = Math.min(window.devicePixelRatio || 1, 2), lato = 22, px = Math.round(lato * pr);
+    var cv = document.createElement("canvas");
+    cv.width = px; cv.height = px;
+    var x = cv.getContext("2d");
+    x.scale(px / lato, px / lato);
+    x.beginPath(); x.arc(11, 11, 9.4, 0, 6.2832);
+    x.fillStyle = "#FFFFFF"; x.fill();
+    x.lineWidth = 2.5; x.strokeStyle = S.opt.amaranto; x.stroke();
+    x.font = "800 12px Montserrat, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+    x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = S.opt.amaranto;
+    x.fillText(String(n), 11, 11.5);
+    S.map.addImage(id, x.getImageData(0, 0, px, px), { pixelRatio: px / lato });
+  }
+  // Il filtro delle fermate coi tipi accesi: il bit b di m (TP.bit) e' floor(m / b) % 2. Senza m
+  // (contratto: { i, lon, lat, lv }) la fermata vale per tutti i tipi.
+  function tpFiltroFermate(att) {
+    var bits = [], m = ["coalesce", ["get", "m"], 31];
+    Object.keys(TP.bit).forEach(function (k) { if (att[k]) bits.push(TP.bit[k]); });
+    var tipo = bits.length ? ["any"].concat(bits.map(function (b) { return ["==", ["%", ["floor", ["/", m, b]], 2], 1]; })) : false;
+    return { chiave: bits.join(","), st: ["all", ["==", ["get", "lv"], 0], tipo], f: ["all", ["==", ["get", "lv"], 1], tipo] };
+  }
+  // Visibilita', opacita' e filtri secondo lente, vista, filtri e linea accesa: una volta per
+  // cambio, mai a ogni fotogramma (come bpStile).
+  function tpStile() {
+    var map = S.map;
+    if (!map || !map.getLayer("tp-metro")) return;
+    var T = S.tp || (S.tp = tpNuovo()), su = lenteTrasp(), cop = su && T.vista === "copertura", rete = su && !cop;
+    var att = T.attivi, k = T.accesa ? TP.attenua : 1;
+    var vis = function (id, v) { map.setLayoutProperty(id, "visibility", v ? "visible" : "none"); };
+    ["nott", "cotral", "bus", "tram"].forEach(function (t) {
+      vis("tp-" + t, rete && !!att[t === "nott" ? "bus" : t]);
+      map.setPaintProperty("tp-" + t, "line-opacity", tpOpac(TP.peso[t][1], k));
+    });
+    vis("tp-treno", rete && !!att.treno); vis("tp-treno-st", rete && !!att.treno);
+    map.setPaintProperty("tp-treno", "line-opacity", 0.95 * k);
+    map.setPaintProperty("tp-treno-st", "line-opacity", 0.6 * k);
+    // in Copertura la metro resta, piu' sottile, sopra le aree (metroCop della 2D)
+    var metro = cop || (rete && !!att.metro), km = cop ? 1 : k;
+    vis("tp-metro-alone", metro); vis("tp-metro", metro);
+    map.setPaintProperty("tp-metro-alone", "line-width", cop ? 5 : 6.5);
+    map.setPaintProperty("tp-metro", "line-width", cop ? 3 : 4);
+    map.setPaintProperty("tp-metro-alone", "line-opacity", 0.9 * km);
+    map.setPaintProperty("tp-metro", "line-opacity", km);
+    ["tp-cop-fill", "tp-cop-linea", "tp-cop-scelta"].forEach(function (id) { vis(id, cop && T.cop); });
+    // le fermate dei tipi accesi; con una linea accesa restano solo le sue (tp-accesa-fermate)
+    var f = tpFiltroFermate(att);
+    if (f.chiave !== T.filtro) { T.filtro = f.chiave; map.setFilter("tp-fermate-st", f.st); map.setFilter("tp-fermate-f", f.f); }
+    vis("tp-fermate-st", rete && !T.accesa); vis("tp-fermate-f", rete && !T.accesa);
+    ["tp-accesa-alone", "tp-accesa", "tp-accesa-tratt", "tp-accesa-fermate"].forEach(function (id) { vis(id, su && !!T.accesa); });
+    vis("tp-fermata", su && !!T.fermata);
+    ["tp-vicino-cerchio", "tp-vicino-bordo", "tp-vicino-punto", "tp-vicino-num"].forEach(function (id) { vis(id, su && !!T.vicino); });
+    // edifici piu' chiari solo qui (con la base ancora coperta ci pensa scopriBase)
+    var eo = opEdifici();
+    if (!S.copri && eo != null && S.tpEdifici !== eo && map.getLayer(EDIFICI)) { map.setPaintProperty(EDIFICI, "fill-extrusion-opacity", eo); S.tpEdifici = eo; }
+    map.triggerRepaint();
+  }
+  // uscendo dalla lente (o con trasporti(null)): via selezioni e disegni momentanei, la rete resta
+  function tpPulisci() {
+    if (!S.map || !S.map.getSource("tp-accesa")) return;
+    var T = S.tp;
+    if (T) { T.accesa = null; T.fermata = null; T.arrivo = null; T.vicino = null; T.inquadraAttesa = null; }
+    ["tp-accesa", "tp-accesa-fermate", "tp-fermata", "tp-vicino"].forEach(bpVuota);
+    S.lenteBox = null; S.lenteZoomMax = null; S.tpCam = null;
+    tpStile();
+  }
+  // La rete, una volta: una feature per linea, un punto per fermata. Le fermate si ritrovano anche
+  // dalla posizione (perPunto), per il tocco sulle fermate della linea accesa che arrivano senza i.
+  function tpCaricaRete(r) {
+    var T = S.tp, fs = [], fe = [], pp = {};
+    T.rete = r;
+    (r.linee || []).forEach(function (l) {
+      var ll = l && l.linee ? l.linee.filter(function (x) { return x && x.length > 1; }) : [];
+      if (!ll.length) return;
+      fs.push({ type: "Feature", properties: { i: l.i, k: l.k, colore: l.colore || TP.colore[l.k] || TP.colore.bus, st: !!l.st }, geometry: multi(ll) });
+    });
+    (r.fermate || []).forEach(function (f) {
+      var q = f ? tpPunto([f.lon, f.lat]) : null;
+      if (!q) return;
+      var p = { i: f.i, lv: f.lv === 0 ? 0 : 1 };
+      if (f.c) p.c = f.c;
+      if (isFinite(f.m)) p.m = +f.m;
+      fe.push({ type: "Feature", properties: p, geometry: { type: "Point", coordinates: q } });
+      pp[tpChiave(q[0], q[1])] = f.i;
+    });
+    S.map.getSource("tp-rete").setData({ type: "FeatureCollection", features: fs });
+    S.map.getSource("tp-fermate").setData({ type: "FeatureCollection", features: fe });
+    T.perPunto = pp; T.nLinee = fs.length; T.nFermate = fe.length;
+  }
+  // La Copertura: le forme delle aree della 3D (cache.byCode), il colore e l'opacita' della 2D
+  // (tpStileArea); le aree si ricaricano solo con un oggetto nuovo, la scelta e' un filtro.
+  function tpCopertura(c) {
+    var T = S.tp;
+    if (!c) { T.aree = null; T.cop = false; bpVuota("tp-cop"); return; }
+    if (c.aree && c.aree !== T.aree) {
+      T.aree = c.aree;
+      var fs = [];
+      Object.keys(c.aree).forEach(function (k) {
+        var e = cache.byCode[k], a = c.aree[k];
+        if (!e || !a) return;
+        fs.push({ type: "Feature", geometry: e.g,
+          properties: { codice: k, c: a.c || "#F3F1EF", op: isFinite(a.op) ? +a.op : 0.35, ordine: e.p.tipo === "ZONA FUNZIONALE" ? 0 : 1 } });
+      });
+      S.map.getSource("tp-cop").setData({ type: "FeatureCollection", features: fs });
+    }
+    if ("scelta" in c) S.map.setFilter("tp-cop-scelta", ["==", ["get", "codice"], c.scelta ? String(c.scelta) : ""]);
+    T.cop = !!T.aree;
+  }
+  // La linea accesa (tpAccendiLinea): alone bianco e colore (tratteggio se spenta), fermate bianche
+  // bordate di coloreSigla, capolinea piu' grandi; il resto si attenua in tpStile.
+  function tpAccesa(a) {
+    var T = S.tp, ll = a && a.linee ? a.linee.filter(function (l) { return l && l.length > 1; }) : [], fe = [];
+    if (a) (a.fermate || []).forEach(function (f) {
+      var q = f ? tpPunto([f.lon, f.lat]) : null;
+      if (!q) return;
+      var i = f.i != null ? f.i : T.perPunto[tpChiave(q[0], q[1])], p = { capo: f.capo ? 1 : 0 };
+      if (i != null) p.i = i;
+      fe.push({ type: "Feature", properties: p, geometry: { type: "Point", coordinates: q } });
+    });
+    if (!a || (!ll.length && !fe.length)) { T.accesa = null; bpVuota("tp-accesa"); bpVuota("tp-accesa-fermate"); return; }
+    var col = a.colore || TP.mezzo.colore[0];
+    S.map.getSource("tp-accesa").setData(ll.length ? { type: "Feature", properties: { colore: col, t: !!a.tratteggio }, geometry: multi(ll) } : fcVuota());
+    S.map.getSource("tp-accesa-fermate").setData({ type: "FeatureCollection", features: fe });
+    S.map.setPaintProperty("tp-accesa-fermate", "circle-stroke-color", a.coloreSigla || col);
+    T.accesa = { linee: ll.length, fermate: fe.length };
+  }
+  // Vicino a te: il punto blu, il cerchio di raggio metri a terra, le fermate numerate 1..n.
+  function tpVicino(v) {
+    var T = S.tp, p = v ? tpPunto(v.punto) : null;
+    if (!p) { T.vicino = null; bpVuota("tp-vicino"); return; }
+    var r = v.raggio > 0 ? +v.raggio : 800, kx = 111320 * Math.cos(p[1] * Math.PI / 180), ky = 110540, anello = [];
+    for (var a = 0; a <= 64; a++) { var t = a / 64 * 2 * Math.PI; anello.push([p[0] + Math.cos(t) * r / kx, p[1] + Math.sin(t) * r / ky]); }
+    var fs = [{ type: "Feature", properties: { t: "c" }, geometry: { type: "Polygon", coordinates: [anello] } },
+              { type: "Feature", properties: { t: "p" }, geometry: { type: "Point", coordinates: p } }];
+    (v.fermate || []).forEach(function (q, i) {
+      var f = tpPunto(q);
+      if (!f) return;
+      tpNumero(i + 1);
+      fs.push({ type: "Feature", properties: { t: "n", n: i + 1 }, geometry: { type: "Point", coordinates: f } });
+    });
+    S.map.getSource("tp-vicino").setData({ type: "FeatureCollection", features: fs });
+    T.vicino = { punto: p, n: fs.length - 2 };
+  }
+  // La camera della lente, sempre inclinata a TP.pitch (telefono compreso), nord in alto, nello
+  // spazio lasciato libero dalla 2D (paddingLente: pannello, foglio).
+  //   { box, zoomMax }          tutto il riquadro (inquadraLente, con l'inclinazione di Trasporti)
+  //   { box, zoomMax, seFuori } ("tieni") solo se il riquadro esce dallo spazio libero, e allora
+  //                             si sposta solo il centro: lo zoom resta, la camera non si allontana
+  //   { centro, zoom }          il punto al centro dello spazio libero, a max(zoom attuale, zoom):
+  //                             mai indietro
+  function tpInquadra(q) {
+    var c = q && q.centro ? tpPunto(q.centro) : null;
+    if (c) {
+      var z = Math.min(S.map.getMaxZoom(), Math.max(S.map.getZoom(), isFinite(q.zoom) ? +q.zoom : 17));
+      tpVolaSu(c, z, S.opt.riduciMovimento ? 0 : 900);
+      return;
+    }
+    var b = q && q.box;
+    if (!b || !isFinite(b[0])) return;
+    if (q.seFuori) {
+      if (!tpFuori(b)) return;
+      tpVolaSu([(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], S.map.getZoom(), S.opt.riduciMovimento ? 0 : 600, true);
+      return;
+    }
+    bpInquadra(q);
+  }
+  // true se un angolo del riquadro [ovest, sud, est, nord] esce dallo spazio libero (come bpInquadra)
+  function tpFuori(b) {
+    var pad = paddingLente(), W = S.el.clientWidth, H = S.el.clientHeight, fuori = false;
+    [[b[0], b[1]], [b[0], b[3]], [b[2], b[1]], [b[2], b[3]]].forEach(function (c) {
+      var p = S.map.project(c);
+      if (p.x < pad.left - 16 || p.x > W - pad.right + 16 || p.y < pad.top - 16 || p.y > H - pad.bottom + 16) fuori = true;
+    });
+    return fuori;
+  }
+  // Il centro della camera (inclinata, nord in alto, allo zoom z) che porta il punto ll al centro
+  // dello spazio libero: su una copia della camera, come arrivoCamera, in pochi passi (con
+  // l'inclinazione lo spostamento a schermo non e' lineare). Niente padding di MapLibre: resterebbe
+  // nella camera e sposterebbe le inquadrature di dopo.
+  function tpCentroPer(ll, z) {
+    var pad = paddingLente(), tr = S.map.transform.clone(), punto = maplibregl.LngLat.convert(ll), centro = punto;
+    var fx = (pad.left + tr.width - pad.right) / 2, fy = (pad.top + tr.height - pad.bottom) / 2;
+    tr.bearing = 0; tr.pitch = TP.pitch; tr.zoom = z;
+    for (var i = 0; i < 4; i++) {
+      tr.center = centro;
+      var p = tr.locationPoint(punto);
+      centro = tr.pointLocation(new maplibregl.Point(tr.width / 2 + (p.x - fx), tr.height / 2 + (p.y - fy)));
+    }
+    return [centro.lng, centro.lat];
+  }
+  // la camera su ll a zoom z, inclinata; scivola: solo uno spostamento (easeTo), non un volo. Punto
+  // e zoom restano in S.tpCam (al posto di S.lenteBox): a finestra cambiata riquadra li rimette
+  // al centro del nuovo spazio libero, senza arretrare.
+  function tpVolaSu(ll, z, durata, scivola) {
+    var cam = { center: tpCentroPer(ll, z), zoom: z, bearing: 0, pitch: TP.pitch }, mio = S, gen = S.gen;
+    S.tpCam = { ll: ll, z: z }; S.lenteBox = null; S.lenteZoomMax = null;
+    S.manca.camera = 1; segnaInVolo();
+    S.map.once("moveend", function () { if (S === mio && S.gen === gen) segnaPronta("camera"); });
+    S.camArrivo = cam;
+    if (S.opt.riduciMovimento || !durata) S.map.jumpTo(cam);
+    else if (scivola) S.map.easeTo(Object.assign({ duration: durata, essential: true }, cam));
+    else S.map.flyTo(Object.assign({ duration: durata, curve: 1.42, essential: true }, cam));
+    S.zoomArrivo = S.opt.riduciMovimento || scivola ? null : z;
+    // una camera che non si muove non manda moveend
+    dopo((durata || 0) + 400, function () { segnaPronta("camera"); });
+  }
+  function trasporti(d) {
+    if (!S) return;
+    if (!S.map || !S.map.getLayer("tp-metro")) {
+      // prima dell'avvio (link #3d/trasporti) si tiene l'ultimo stato, intero; null toglie solo
+      // selezioni e disegni momentanei, la rete resta
+      if (!S.avviata) {
+        if (d) S.tpAttesa = Object.assign(S.tpAttesa || {}, d);
+        else if (S.tpAttesa) TP_MOMENTANEI.forEach(function (k) { delete S.tpAttesa[k]; });
+      }
+      return;
+    }
+    var T = S.tp || (S.tp = tpNuovo());
+    if (!d) { tpPulisci(); return; }
+    if (d.rete && d.rete !== T.rete) tpCaricaRete(d.rete);
+    if (d.attivi) Object.keys(T.attivi).forEach(function (k) { if (k in d.attivi) T.attivi[k] = !!d.attivi[k]; });
+    if (d.vista) T.vista = d.vista === "copertura" ? "copertura" : "rete";
+    if ("copertura" in d) tpCopertura(d.copertura);
+    if ("accesa" in d) tpAccesa(d.accesa);
+    if ("fermata" in d) {
+      var fp = d.fermata ? tpPunto([d.fermata.lon, d.fermata.lat]) : null;
+      T.fermata = fp;
+      S.map.getSource("tp-fermata").setData(fp ? { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: fp } } : fcVuota());
+    }
+    if ("arrivo" in d) {
+      var ar = null;
+      if (Array.isArray(d.arrivo)) { ar = {}; d.arrivo.forEach(function (id) { ar[id] = true; }); }
+      T.arrivo = ar;
+    }
+    if ("vicino" in d) tpVicino(d.vicino);
+    if ("fotogramma" in d) T.fotogramma = typeof d.fotogramma === "function" ? d.fotogramma : null;
+    tpStile();
+    // un'inquadratura arrivata prima della lente (la 2D manda i dati appena aperta la 3D) si tiene
+    // per l'ingresso nella lente (tpEntra)
+    if (d.inquadra) { if (lenteTrasp()) { T.inquadraAttesa = null; tpInquadra(d.inquadra); } else T.inquadraAttesa = d.inquadra; }
+  }
+  // Entrando nella lente: l'inquadratura in attesa o, con la camera ancora piatta (3D aperta dalla
+  // vista della 2D), la stessa vista inclinata sul posto.
+  function tpEntra() {
+    if (!lenteTrasp() || !S.map) return;
+    var T = S.tp, q = T && T.inquadraAttesa;
+    if (T) T.inquadraAttesa = null;
+    if (q) { tpInquadra(q); return; }
+    if (S.map.getPitch() < 20 && !S.lenteBox) {
+      if (S.opt.riduciMovimento) S.map.jumpTo({ pitch: TP.pitch, bearing: 0 });
+      else S.map.easeTo({ pitch: TP.pitch, bearing: 0, duration: 700, essential: true });
+    }
+  }
+
+  // ---------- Caccia ai muri ----------
+  // Il gioco della 2D (Vista3D.caccia, vedi in testa): una sorgente sola, gli strati a terra
+  // sotto edifici e nomi come la 2D (cmDisegnaMappa: cerchio tratteggiato rosso e giallo,
+  // tratteggio nero fra i muri presi, pallini neri, il punto giallo bordato di rosso). Le
+  // tessere di Quartieri li coprirebbero: si vedono solo nella 3D piatta, la lente "caccia" o
+  // un'altra lente gia' accesa. I tratteggi della 2D sono in px, qui in larghezze di linea.
+  var CM = { rosso: "#c8102e", giallo: "#FFD23F", nero: "#1b1b1b" };
+  var CM_STRATI = ["cm-zona", "cm-zona-bordo", "cm-percorso", "cm-presi", "cm-punto"];
+  function lenteCaccia() { return !!(S && S.lente && S.lente.nome === "caccia"); }
+  function cmAggiungiStrati(add) {
+    var t = function (v) { return ["==", ["get", "t"], v]; }, nasc = function (x) { return Object.assign({ visibility: "none" }, x || {}); };
+    S.map.addSource("cm", { type: "geojson", data: fcVuota() });
+    add({ id: "cm-zona", type: "fill", source: "cm", filter: t("zona"), layout: nasc(),
+      paint: { "fill-color": CM.giallo, "fill-opacity": 0.22 } });
+    add({ id: "cm-zona-bordo", type: "line", source: "cm", filter: t("zona"), layout: nasc({ "line-join": "round" }),
+      paint: { "line-color": CM.rosso, "line-width": 3, "line-dasharray": [8 / 3, 6 / 3] } });
+    add({ id: "cm-percorso", type: "line", source: "cm", filter: t("percorso"), layout: nasc({ "line-cap": "round", "line-join": "round" }),
+      paint: { "line-color": CM.nero, "line-width": 3, "line-dasharray": [2 / 3, 7 / 3] } });
+    // i raggi della 2D meno meta' bordo: qui il bordo sta fuori dal cerchio
+    add({ id: "cm-presi", type: "circle", source: "cm", filter: t("preso"), layout: nasc(),
+      paint: { "circle-radius": 6, "circle-color": CM.nero, "circle-stroke-width": 2, "circle-stroke-color": CM.nero } });
+    add({ id: "cm-punto", type: "circle", source: "cm", filter: t("punto"), layout: nasc(),
+      paint: { "circle-radius": 9, "circle-color": CM.giallo, "circle-opacity": 0.9, "circle-stroke-width": 4, "circle-stroke-color": CM.rosso } });
+  }
+  function cmStile() {
+    if (!S.map || !S.map.getLayer("cm-punto")) return;
+    var vis = S.lente && S.cm ? "visible" : "none";
+    CM_STRATI.forEach(function (id) { S.map.setLayoutProperty(id, "visibility", vis); });
+  }
+  // lo stato della 2D in feature: il cerchio a 64 lati in metri (come tpVicino), il resto in punti e linee
+  function cmFeature(d) {
+    var fs = [], f = function (t, g) { fs.push({ type: "Feature", properties: { t: t }, geometry: g }); };
+    var z = d.zona, c = z ? tpPunto(z.centro) : null;
+    if (c && z.raggio > 0) {
+      var kx = 111320 * Math.cos(c[1] * Math.PI / 180), ky = 110540, anello = [];
+      for (var a = 0; a <= 64; a++) { var u = a / 64 * 2 * Math.PI; anello.push([c[0] + Math.cos(u) * z.raggio / kx, c[1] + Math.sin(u) * z.raggio / ky]); }
+      f("zona", { type: "Polygon", coordinates: [anello] });
+    }
+    var presi = (d.presi || []).map(tpPunto).filter(Boolean);
+    if (presi.length > 1) f("percorso", { type: "LineString", coordinates: presi });
+    presi.forEach(function (p) { f("preso", { type: "Point", coordinates: p }); });
+    var p = tpPunto(d.punto);
+    if (p) f("punto", { type: "Point", coordinates: p });
+    return { type: "FeatureCollection", features: fs };
+  }
+  // la camera della caccia nello spazio libero (paddingLente conta la card): un punto a uno zoom
+  // dato, o un riquadro intero, inclinata e nord in alto come le altre lenti
+  function cmCamera(q) {
+    // dentro 15 minuti, Ciclabili o Trasporti la camera registrata (che riquadra rifa') resta della lente
+    var tieni = lenteCaccia() ? null : { box: S.lenteBox, zMax: S.lenteZoomMax, tp: S.tpCam };
+    var c = q && q.centro ? tpPunto(q.centro) : null;
+    if (c) tpVolaSu(c, Math.min(S.map.getMaxZoom(), isFinite(q.zoom) ? +q.zoom : 16), S.opt.riduciMovimento ? 0 : 900);
+    else if (q && q.box && isFinite(q.box[0])) bpInquadra({ box: q.box, zoomMax: q.zoomMax || null });
+    if (tieni) { S.lenteBox = tieni.box; S.lenteZoomMax = tieni.zMax; S.tpCam = tieni.tp; }
+  }
+  function caccia(d) {
+    if (!S) return;
+    if (!S.avviata || !S.map || !S.map.getLayer("cm-punto")) {
+      // prima dell'avvio si tiene l'ultimo stato, intero (con la camera chiesta, se c'era)
+      S.cmAttesa = d ? Object.assign({}, S.cmAttesa || {}, d) : null;
+      return;
+    }
+    if (!d) {
+      S.cm = null; S.cmChiave = null;
+      S.map.getSource("cm").setData(fcVuota());
+      if (lenteCaccia()) esciLente(); else cmStile();
+      return;
+    }
+    var dati = cmFeature(d), chiave = JSON.stringify(dati);
+    // un disegno uguale a quello di prima (la card chiusa o riaperta) non cambia la lente
+    var nuovo = chiave !== S.cmChiave;
+    S.cm = { margini: typeof d.margini === "function" ? d.margini : null };
+    S.cmChiave = chiave;
+    if (nuovo) S.map.getSource("cm").setData(dati);
+    // la card chiusa: la 3D piatta della caccia non serve piu', i disegni si tengono
+    if (d.fuori) { if (lenteCaccia()) esciLente(); else cmStile(); return; }
+    var entra = !S.lente && (nuovo || !!d.inquadra);
+    if (entra) entraLente("caccia");
+    else cmStile();
+    if (d.inquadra) cmCamera(d.inquadra);
+    // senza camera chiesta: la stessa vista, inclinata sul posto (come tpEntra)
+    else if (entra && S.map.getPitch() < 20) {
+      if (S.opt.riduciMovimento) S.map.jumpTo({ pitch: LENTE.pitch, bearing: 0 });
+      else S.map.easeTo({ pitch: LENTE.pitch, bearing: 0, duration: 700, essential: true });
+    }
+  }
+
+  // Il tocco nella lente: un mezzo (entro TP.toll.mezzo px dalla sua posizione nell'ultimo
+  // fotogramma), poi una fermata visibile, poi le linee dei tipi accesi (id unici, la piu' vicina
+  // prima); in Copertura niente (il tocco sceglie l'area dalla posizione, nella 2D).
+  function tpColpo(pt) {
+    if (!lenteTrasp() || !S.tp || !S.map.getLayer("tp-metro") || S.tp.vista === "copertura") return null;
+    var id = S.mz ? S.mz.vicino(pt, TP.toll.mezzo) : null;
+    if (id != null) return { mezzo: id };
+    var f = tpFermataVicina(pt);
+    if (f != null) return { fermata: f };
+    var l = tpLineeVicine(pt);
+    return l.length ? { linee: l } : null;
+  }
+  function tpAccesi(ids) { return ids.filter(function (id) { return S.map.getLayoutProperty(id, "visibility") === "visible"; }); }
+  function tpFermataVicina(pt) {
+    var t = TP.toll.fermata, strati = tpAccesi(["tp-accesa-fermate", "tp-fermate-st", "tp-fermate-f"]), meglio = null, dMin = t;
+    if (!strati.length) return null;
+    S.map.queryRenderedFeatures([[pt.x - t, pt.y - t], [pt.x + t, pt.y + t]], { layers: strati }).forEach(function (f) {
+      if (f.properties.i == null || f.geometry.type !== "Point") return;
+      var p = S.map.project(f.geometry.coordinates), d = Math.sqrt((p.x - pt.x) * (p.x - pt.x) + (p.y - pt.y) * (p.y - pt.y));
+      if (d <= dMin) { dMin = d; meglio = f.properties.i; }
+    });
+    return meglio;
+  }
+  // Come bpColpo, ma si proiettano solo i tratti che toccano il riquadro del tocco in gradi (gli
+  // angoli del riquadro a schermo riportati a terra): le linee dei bus sono lunghe.
+  function tpLineeVicine(pt) {
+    var t = TP.toll.linea, strati = tpAccesi(TP_LINEE);
+    if (!strati.length) return [];
+    var b = [Infinity, Infinity, -Infinity, -Infinity];
+    [[-t, -t], [t, -t], [-t, t], [t, t]].forEach(function (o) {
+      var ll = S.map.unproject([pt.x + o[0] * 1.5, pt.y + o[1] * 1.5]);
+      b[0] = Math.min(b[0], ll.lng); b[1] = Math.min(b[1], ll.lat); b[2] = Math.max(b[2], ll.lng); b[3] = Math.max(b[3], ll.lat);
+    });
+    var per = {}, out = [];
+    S.map.queryRenderedFeatures([[pt.x - t, pt.y - t], [pt.x + t, pt.y + t]], { layers: strati }).forEach(function (f) {
+      var g = f.geometry, ls = g.type === "LineString" ? [g.coordinates] : (g.type === "MultiLineString" ? g.coordinates : []), dMin = Infinity, i = f.properties.i;
+      ls.forEach(function (l) {
+        for (var j = 1; j < l.length; j++) {
+          var p = l[j - 1], q = l[j];
+          if (Math.max(p[0], q[0]) < b[0] || Math.min(p[0], q[0]) > b[2] || Math.max(p[1], q[1]) < b[1] || Math.min(p[1], q[1]) > b[3]) continue;
+          var d = distSeg(pt, S.map.project(p), S.map.project(q));
+          if (d < dMin) dMin = d;
+        }
+      });
+      if (dMin > t || i == null) return;
+      if (!per[i]) { per[i] = { i: i, d: dMin }; out.push(per[i]); } else if (dMin < per[i].d) per[i].d = dMin;
+    });
+    return out.sort(function (x, y) { return x.d - y.d; }).map(function (x) { return x.i; });
+  }
+
+  // ---------- Trasporti: i mezzi dal vivo ----------
+  // Uno strato WebGL di MapLibre (custom, v4: render(gl, matrice) con la matrice mercatore ->
+  // clip), non una sorgente GeoJSON: a ogni fotogramma (prerender) si chiama la fonte della 2D
+  // (S.tpFonte) e si riscrive un solo buffer di istanze (Float32Array riusato, cresce solo se
+  // servono piu' mezzi), poi una chiamata a istanze per i blocchetti (da zoom TP.zoomBlocchi: un
+  // parallelepipedo lungo come il mezzo, girato di ang, facce con una luce semplice e tetto piu'
+  // chiaro, mai piu' piccolo di TP.mezzo.minPx a schermo) o per i puntini (dischi a schermo di
+  // raggio fisso), e una per le sigle (da TP.zoomSigle, sopra il puntino o il blocchetto: quad
+  // rivolti alla camera, da un atlante su tela, una cella per sigla e tipo). Due strati sugli stessi dati:
+  // "tp-mezzi" (3d) sotto gli edifici, che ne rispettano la profondita' e chiari ci si vedono
+  // attraverso, e "tp-sigle" sopra tutto, senza profondita'. Coordinate relative a un'origine
+  // fissa (il centro di Roma) con la traslazione nella matrice in doppia precisione, come la carta
+  // del tetto: in mercatore assoluto (float32) da vicino i mezzi tremerebbero di metri. Ordine:
+  // attenuati, poi normali, poi accesi (sopra). Il prossimo fotogramma: muove falso fermo; muove
+  // vero e prossimo 0 (o assente) subito, n fra n ms (un solo setTimeout, tolto da mezziSporchi, dal
+  // cambio di lente e da chiudi), Infinity fermo. Da fermi si
+  // riparte con Vista3D.mezziSporchi(); a pagina nascosta niente. Un errore spegne lo strato
+  // (try/catch), non la 3D; senza istanze (WebGL1 senza ANGLE_instanced_arrays) niente mezzi.
+  // MZ_ATLANTE: lato della tela delle sigle (1024: 4 MB di tela e 4 di texture; 2048 sarebbero 32 MB
+  // in tutto, troppi su un telefono); MZ_RIPROVA: fotogrammi prima di riprovare una sigla che non entrava
+  var MZ_PASSO = 10, MZ_MAX = 8192, MZ_ATLANTE = 1024, MZ_RIPROVA = 30, MZ_CELLA = [0.0006, 0.00045];
+  var MZ_FONT = "800 12px Montserrat, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+  function creaMezzi() {
+    var gl = null, va = null, ist = null, ok = false, spento = false, liberato = false;
+    var P = {}, B = {}, V = {}, tex = null, atl = null;
+    // istanze: blocchetti e puntini [x, y, ang, lunghezza, larghezza, altezza, r, g, b, alpha];
+    // sigle [x, y, quota, u0, v0, u1, v1, larghezza, altezza, alpha]
+    var cap = 0, dati = null, datiS = null, nB = 0, nS = 0, modo = 0, muove = false, prossimo = Infinity, timer = 0, fot = 0;
+    var O = null, mpm = 0, mo = new Float32Array(16), mU = new Float64Array(16), haM = false, pt0 = { x: 0, y: 0 };
+    // l'ultimo fotogramma, per il tocco e le sigle
+    // sw, sh: il bollino della sigla in px del contenitore (0 senza), su: quanto sta sopra il punto
+    // pa: la passata del mezzo (0 attenuati, 1 normali, 2 accesi), per chi vince fra due bollini
+    var ult = { n: 0, x: null, y: null, q: null, sw: null, sh: null, pa: null, su: 0, id: [], s: [], k: [] };
+    var stato = { mezzi: 0, disegnati: 0, sigle: 0 };
+    var ang = { G: null, rete: null, cache: {} };
+    var COL = TP.mezzo.colore.map(function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16) / 255; }); });
+    // u_min: lunghezza e larghezza minime in metri (TP.mezzo.minPx al centro della vista): da
+    // lontano i blocchetti non diventano fili
+    var VS_B = "uniform mat4 u_m; uniform float u_mpm; uniform vec2 u_min; attribute vec3 a_v; attribute vec3 a_n; attribute vec3 a_p; attribute vec3 a_d; attribute vec4 a_c;" +
+      " varying vec4 v_c; void main() { float s = sin(a_p.z), c = cos(a_p.z); vec2 av = vec2(s, -c), dx = vec2(c, s);" +
+      " vec3 q = a_v * vec3(max(a_d.x, u_min.x), max(a_d.y, u_min.y), a_d.z);" +
+      " gl_Position = u_m * vec4(a_p.xy + (av * q.x + dx * q.y) * u_mpm, q.z * u_mpm, 1.0);" +
+      " vec2 n = av * a_n.x + dx * a_n.y;" +
+      " vec3 col = a_n.z > 0.5 ? mix(a_c.rgb, vec3(1.0), 0.28) : a_c.rgb * (0.8 + 0.14 * dot(n, vec2(-0.6, -0.8)));" +
+      " v_c = vec4(min(col, vec3(1.0)) * a_c.a, a_c.a); }";
+    var FS_B = "precision mediump float; varying vec4 v_c; void main() { gl_FragColor = v_c; }";
+    var VS_P = "uniform mat4 u_m; uniform vec2 u_px; uniform float u_r; attribute vec2 a_q; attribute vec3 a_p; attribute vec4 a_c;" +
+      " varying vec2 v_q; varying vec4 v_c; void main() { vec2 q = a_q * 2.0 - 1.0; vec4 p = u_m * vec4(a_p.xy, 0.0, 1.0);" +
+      " p.xy += q * u_r * u_px * p.w; gl_Position = p; v_q = q; v_c = a_c; }";
+    var FS_P = "precision mediump float; uniform float u_aa; uniform float u_bordo; varying vec2 v_q; varying vec4 v_c;" +
+      " void main() { float d = length(v_q); if (d > 1.0) discard; float a = v_c.a * (1.0 - smoothstep(1.0 - u_aa, 1.0, d));" +
+      " vec3 c = mix(v_c.rgb, vec3(1.0), smoothstep(1.0 - u_bordo - u_aa, 1.0 - u_bordo, d)); gl_FragColor = vec4(c * a, a); }";
+    var VS_S = "uniform mat4 u_m; uniform vec2 u_px; uniform float u_mpm; uniform float u_su; attribute vec2 a_q; attribute vec3 a_p; attribute vec4 a_uv; attribute vec3 a_d;" +
+      " varying vec2 v_uv; varying float v_a; void main() { vec4 p = u_m * vec4(a_p.xy, a_p.z * u_mpm, 1.0);" +
+      " vec2 o = vec2(a_q.x - 0.5, a_q.y) * a_d.xy + vec2(0.0, u_su); p.xy += o * u_px * p.w; gl_Position = p;" +
+      " v_uv = mix(a_uv.xy, a_uv.zw, vec2(a_q.x, 1.0 - a_q.y)); v_a = a_d.z; }";
+    var FS_S = "precision mediump float; uniform sampler2D u_t; varying vec2 v_uv; varying float v_a; void main() { gl_FragColor = texture2D(u_t, v_uv) * v_a; }";
+
+    function spegni(e) {
+      if (spento) return;
+      spento = true;
+      if (window.console) console.warn("Vista 3D: mezzi spenti", e);
+    }
+    // uniform e attributi letti dal programma; l'attributo per vertice in posizione 0 (con le
+    // istanze almeno un attributo senza divisore, e meglio lo 0)
+    function programma(vs, fs, primo) {
+      var p = gl.createProgram();
+      [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(function (x) {
+        var o = gl.createShader(x[0]); gl.shaderSource(o, x[1]); gl.compileShader(o); gl.attachShader(p, o); gl.deleteShader(o);
+      });
+      gl.bindAttribLocation(p, 0, primo);
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+        if (window.console) console.warn("Vista 3D: shader dei mezzi non collegato", gl.getProgramInfoLog(p));
+        gl.deleteProgram(p);
+        return null;
+      }
+      var r = { p: p, u: {}, a: {} }, i;
+      for (i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { var u = gl.getActiveUniform(p, i); r.u[u.name] = gl.getUniformLocation(p, u.name); }
+      for (i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES); i++) { var a = gl.getActiveAttrib(p, i); r.a[a.name] = gl.getAttribLocation(p, a.name); }
+      return r;
+    }
+    function buffer(arr) { var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); return b; }
+    function attr(loc, b, n, passo, da, div) {
+      if (loc == null || loc < 0) return;
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, n, gl.FLOAT, false, passo, da);
+      ist.div(loc, div);
+    }
+    // il blocchetto: cinque facce (niente fondo), x lungo il mezzo, y di traverso, z in su; normale per vertice
+    function cubo() {
+      var v = [], facce = [
+        [[0, 0, 1], [[-0.5, -0.5, 1], [0.5, -0.5, 1], [0.5, 0.5, 1], [-0.5, 0.5, 1]]],
+        [[1, 0, 0], [[0.5, -0.5, 0], [0.5, 0.5, 0], [0.5, 0.5, 1], [0.5, -0.5, 1]]],
+        [[-1, 0, 0], [[-0.5, -0.5, 0], [-0.5, 0.5, 0], [-0.5, 0.5, 1], [-0.5, -0.5, 1]]],
+        [[0, 1, 0], [[-0.5, 0.5, 0], [0.5, 0.5, 0], [0.5, 0.5, 1], [-0.5, 0.5, 1]]],
+        [[0, -1, 0], [[-0.5, -0.5, 0], [0.5, -0.5, 0], [0.5, -0.5, 1], [-0.5, -0.5, 1]]]
+      ];
+      facce.forEach(function (f) { [0, 1, 2, 0, 2, 3].forEach(function (i) { v.push(f[1][i][0], f[1][i][1], f[1][i][2], f[0][0], f[0][1], f[0][2]); }); });
+      return new Float32Array(v);
+    }
+    function inizia(g) {
+      gl = g;
+      try {
+        // vertex array tutti suoi, come la carta del tetto; istanze di WebGL2 o dell'estensione
+        var ext = !gl.createVertexArray && gl.getExtension("OES_vertex_array_object");
+        va = gl.createVertexArray ? { crea: function () { return gl.createVertexArray(); }, lega: function (v) { gl.bindVertexArray(v); }, via: function (v) { gl.deleteVertexArray(v); }, ora: gl.VERTEX_ARRAY_BINDING }
+          : ext ? { crea: function () { return ext.createVertexArrayOES(); }, lega: function (v) { ext.bindVertexArrayOES(v); }, via: function (v) { ext.deleteVertexArrayOES(v); }, ora: ext.VERTEX_ARRAY_BINDING_OES } : null;
+        var ia = !gl.drawArraysInstanced && gl.getExtension("ANGLE_instanced_arrays");
+        ist = gl.drawArraysInstanced ? { div: function (l, d) { gl.vertexAttribDivisor(l, d); }, draw: function (m, n, c) { gl.drawArraysInstanced(m, 0, n, c); } }
+          : ia ? { div: function (l, d) { ia.vertexAttribDivisorANGLE(l, d); }, draw: function (m, n, c) { ia.drawArraysInstancedANGLE(m, 0, n, c); } } : null;
+        if (!va || !ist) return;
+        P.b = programma(VS_B, FS_B, "a_v"); P.p = programma(VS_P, FS_P, "a_q"); P.s = programma(VS_S, FS_S, "a_q");
+        if (!P.b || !P.p || !P.s) return;
+        B.cubo = buffer(cubo()); B.quad = buffer(new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]));
+        B.ist = gl.createBuffer(); B.sigle = gl.createBuffer();
+        cresci(256);
+        var prima = gl.getParameter(va.ora), F = 4, PP = MZ_PASSO * F;
+        V.b = va.crea(); va.lega(V.b);
+        attr(P.b.a.a_v, B.cubo, 3, 6 * F, 0, 0); attr(P.b.a.a_n, B.cubo, 3, 6 * F, 3 * F, 0);
+        attr(P.b.a.a_p, B.ist, 3, PP, 0, 1); attr(P.b.a.a_d, B.ist, 3, PP, 3 * F, 1); attr(P.b.a.a_c, B.ist, 4, PP, 6 * F, 1);
+        V.p = va.crea(); va.lega(V.p);
+        attr(P.p.a.a_q, B.quad, 2, 2 * F, 0, 0); attr(P.p.a.a_p, B.ist, 3, PP, 0, 1); attr(P.p.a.a_c, B.ist, 4, PP, 6 * F, 1);
+        V.s = va.crea(); va.lega(V.s);
+        attr(P.s.a.a_q, B.quad, 2, 2 * F, 0, 0); attr(P.s.a.a_p, B.sigle, 3, PP, 0, 1); attr(P.s.a.a_uv, B.sigle, 4, PP, 3 * F, 1); attr(P.s.a.a_d, B.sigle, 3, PP, 7 * F, 1);
+        va.lega(prima);
+        tex = gl.createTexture();
+        ok = true;
+        // con il carattere della pagina arrivato le sigle si ridisegnano
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (atl && !liberato) svuota(); });
+      } catch (e) { spegni(e); }
+    }
+    function cresci(n) {
+      if (n <= cap) return;
+      var c = Math.max(256, cap * 2);
+      while (c < n) c *= 2;
+      cap = c;
+      dati = new Float32Array(cap * MZ_PASSO); datiS = new Float32Array(cap * MZ_PASSO);
+      ult.x = new Float64Array(cap); ult.y = new Float64Array(cap); ult.q = new Float32Array(cap);
+      ult.sw = new Float32Array(cap); ult.sh = new Float32Array(cap); ult.pa = new Int8Array(cap);
+      gl.bindBuffer(gl.ARRAY_BUFFER, B.ist); gl.bufferData(gl.ARRAY_BUFFER, dati.byteLength, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, B.sigle); gl.bufferData(gl.ARRAY_BUFFER, datiS.byteLength, gl.DYNAMIC_DRAW);
+    }
+    // WebGL2 carica solo le prime n istanze senza viste nuove; WebGL1 tutto il buffer
+    function carica(b, arr, n) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      if (gl.drawArraysInstanced) gl.bufferSubData(gl.ARRAY_BUFFER, 0, arr, 0, n * MZ_PASSO);
+      else gl.bufferSubData(gl.ARRAY_BUFFER, 0, arr);
+    }
+    function merY(lat) { return (1 - Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) / Math.PI) / 2; }
+    // la matrice con l'origine dentro, in doppia (mU, per il tocco) e in float32 (mo, per lo shader)
+    function piega(m) {
+      for (var i = 0; i < 12; i++) { mU[i] = m[i]; mo[i] = m[i]; }
+      for (var r = 0; r < 4; r++) { mU[12 + r] = m[r] * O[0] + m[4 + r] * O[1] + m[12 + r]; mo[12 + r] = mU[12 + r]; }
+      haM = true;
+    }
+    // il punto (x, y relativi all'origine, quota in metri) a schermo, px del contenitore, in pt0
+    function schermo(x, y, quota) {
+      var z = quota * mpm, w = mU[3] * x + mU[7] * y + mU[11] * z + mU[15];
+      if (!(w > 0)) return false;
+      pt0.x = ((mU[0] * x + mU[4] * y + mU[8] * z + mU[12]) / w + 1) / 2 * S.map.transform.width;
+      pt0.y = (1 - (mU[1] * x + mU[5] * y + mU[9] * z + mU[13]) / w) / 2 * S.map.transform.height;
+      return true;
+    }
+    // A ogni fotogramma: la fonte, poi le istanze (tre passate: attenuati, normali, accesi).
+    function riempi(m) {
+      nB = 0; nS = 0; muove = false;
+      var T = S && S.tp, f = S && S.tpFonte;
+      prossimo = Infinity; fot++;
+      if (!f || !T || !lenteTrasp() || T.vista === "copertura" || document.hidden) { ult.n = 0; stato.mezzi = 0; stato.disegnati = 0; stato.sigle = 0; return; }
+      var d = f();
+      var n = d && d.n > 0 && d.lon && d.lat ? Math.min(d.n | 0, MZ_MAX) : 0;
+      stato.mezzi = n; muove = !!(d && d.muove);
+      prossimo = d && typeof d.prossimo === "number" && d.prossimo === d.prossimo ? d.prossimo : null;
+      if (!n) { ult.n = 0; stato.disegnati = 0; stato.sigle = 0; return; }
+      cresci(n);
+      if (!O) {
+        var c = maplibregl.MercatorCoordinate.fromLngLat([(cache.romaBox[0] + cache.romaBox[2]) / 2, (cache.romaBox[1] + cache.romaBox[3]) / 2]);
+        O = [c.x, c.y];
+      }
+      mpm = 1 / (40075016.686 * Math.cos(S.map.getCenter().lat * Math.PI / 180));
+      var z = S.map.getZoom(), blocchi = z >= TP.zoomBlocchi, conSigle = z >= TP.zoomSigle && !!d.sigla, ar = d.id ? T.arrivo : null;
+      modo = blocchi ? 1 : 2;
+      if (blocchi) griglia();
+      for (var pass = 0; pass < 3; pass++) {
+        for (var i = 0; i < n; i++) {
+          // con una fermata aperta gli arrivi decidono fra normale e attenuato; il mezzo scelto
+          // (stato 1 della fonte) resta pieno
+          var sf = d.stato ? d.stato[i] : 0, st = ar && sf !== 1 ? (ar[d.id[i]] ? 1 : 2) : sf;
+          if ((st === 2 ? 0 : st === 1 ? 2 : 1) !== pass) continue;
+          var a = d.alpha ? +d.alpha[i] : 1;
+          if (st === 2) a *= TP.mezzo.attenuato;
+          if (!(a > 0.01)) continue;
+          var lon = +d.lon[i], lat = +d.lat[i];
+          if (!isFinite(lon) || !isFinite(lat)) continue;
+          var k = d.k ? d.k[i] | 0 : 0;
+          if (k < 0 || k > 2) k = 2;
+          var x = (lon + 180) / 360 - O[0], y = merY(lat) - O[1], g = d.ang ? +d.ang[i] : NaN;
+          if (blocchi && !isFinite(g)) g = angolo(d.id[i], lon, lat, k);
+          var dim = TP.mezzo.dim[k], col = COL[k], o = nB * MZ_PASSO;
+          dati[o] = x; dati[o + 1] = y; dati[o + 2] = isFinite(g) ? g * Math.PI / 180 : 0;
+          dati[o + 3] = dim[0]; dati[o + 4] = dim[1]; dati[o + 5] = dim[2];
+          dati[o + 6] = col[0]; dati[o + 7] = col[1]; dati[o + 8] = col[2]; dati[o + 9] = Math.min(1, a);
+          ult.x[nB] = x; ult.y[nB] = y; ult.q[nB] = blocchi ? dim[2] : 0; ult.id[nB] = d.id ? d.id[i] : i;
+          ult.s[nB] = conSigle ? d.sigla[i] : null; ult.k[nB] = k; ult.sw[nB] = 0; ult.sh[nB] = 0; ult.pa[nB] = sf === 1 ? 3 : pass;   // il mezzo scelto vince su tutti
+          nB++;
+        }
+      }
+      ult.n = nB; stato.disegnati = nB;
+      piega(m);
+      if (conSigle) sigle();
+      stato.sigle = nS;
+      if (nB) carica(B.ist, dati, nB);
+      if (nS) carica(B.sigle, datiS, nS);
+    }
+    // Le sigle dei mezzi a schermo (piu' un margine), sopra il tetto del blocchetto. Se l'atlante
+    // si riempie a meta' giro si svuota e si rifa' il giro con le celle nuove.
+    function sigle() {
+      var W = S.map.transform.width, H = S.map.transform.height, pr = S.map.getPixelRatio();
+      if (!atl || atl.pr !== pr) nuovoAtlante(pr);
+      // lo stesso alzo di disegnaSigle (u_su), in px del contenitore
+      ult.su = modo === 1 ? 3 : raggioPx(S.map.getZoom(), pr) / pr + 2;
+      // I bollini non si coprono: prima gli accesi (passata 2), poi a parita' il piu' vicino alla
+      // camera (piu' in basso sullo schermo); chi urta un bollino gia' messo resta puntino o blocchetto.
+      var cand = [];
+      for (var j0 = 0; j0 < nB; j0++) {
+        ult.sw[j0] = 0; ult.sh[j0] = 0;
+        if (ult.s[j0] == null || ult.s[j0] === "") continue;
+        // sopra il tetto del blocchetto, o a terra sopra il puntino (u_su lo alza del raggio)
+        var q0 = modo === 1 ? ult.q[j0] + 1.5 : 0;
+        if (!schermo(ult.x[j0], ult.y[j0], q0) || pt0.x < -60 || pt0.x > W + 60 || pt0.y < -40 || pt0.y > H + 60) continue;
+        cand.push({ j: j0, x: pt0.x, y: pt0.y, quota: q0 });
+      }
+      cand.sort(function (a, b) { return (ult.pa[b.j] - ult.pa[a.j]) || (b.y - a.y); });
+      for (var giro = 0; giro < 2; giro++) {
+        var gen = atl.gen, presi = [];
+        nS = 0;
+        for (var ci = 0; ci < cand.length; ci++) {
+          var j = cand[ci].j, s = ult.s[j], quota = cand[ci].quota;
+          ult.sw[j] = 0; ult.sh[j] = 0;
+          var c = cella(s, ult.k[j]), o = nS * MZ_PASSO;
+          if (!c) continue;
+          var bw = c.w / pr, bh = c.h / pr, bx = cand[ci].x, by = cand[ci].y - ult.su;
+          var r = [bx - bw / 2 - 2, by - bh - 2, bx + bw / 2 + 2, by + 2], urta = false;
+          for (var pi = 0; pi < presi.length && !urta; pi++) { var p = presi[pi]; urta = r[0] < p[2] && r[2] > p[0] && r[1] < p[3] && r[3] > p[1]; }
+          if (urta) continue;
+          presi.push(r);
+          ult.sw[j] = bw; ult.sh[j] = bh;
+          datiS[o] = ult.x[j]; datiS[o + 1] = ult.y[j]; datiS[o + 2] = quota;
+          datiS[o + 3] = c.u0; datiS[o + 4] = c.v0; datiS[o + 5] = c.u1; datiS[o + 6] = c.v1;
+          datiS[o + 7] = c.w; datiS[o + 8] = c.h; datiS[o + 9] = dati[j * MZ_PASSO + 9];
+          nS++;
+        }
+        if (atl.gen === gen) break;
+      }
+    }
+    function nuovoAtlante(pr) {
+      var cv = document.createElement("canvas");
+      cv.width = MZ_ATLANTE; cv.height = MZ_ATLANTE;
+      atl = { cv: cv, x: cv.getContext("2d"), pr: pr, celle: {}, lista: [], cx: 0, cy: 0, riga: 0, gen: atl ? atl.gen + 1 : 0, sporco: true, svuotato: -1, contate: -1, vecchie: 0 };
+    }
+    function svuota() {
+      atl.x.clearRect(0, 0, MZ_ATLANTE, MZ_ATLANTE);
+      atl.celle = {}; atl.lista = []; atl.cx = 0; atl.cy = 0; atl.riga = 0; atl.gen++; atl.sporco = true; atl.contate = -1;
+      if (S && S.map) S.map.triggerRepaint();
+    }
+    function tondo(x, l, t, w, h, r) {
+      x.beginPath();
+      x.moveTo(l + r, t); x.lineTo(l + w - r, t); x.arcTo(l + w, t, l + w, t + r, r); x.lineTo(l + w, t + h - r); x.arcTo(l + w, t + h, l + w - r, t + h, r);
+      x.lineTo(l + r, t + h); x.arcTo(l, t + h, l, t + h - r, r); x.lineTo(l, t + r); x.arcTo(l, t, l + r, t, r); x.closePath();
+    }
+    // Una cella per sigla e tipo: il bollino pieno della 2D (vvSprite) col colore del tipo, testo
+    // bianco, bordo bianco; px del disegno (pr), letti 1:1 dallo shader. Atlante pieno: si svuota
+    // al piu' una volta per fotogramma e solo se la maggior parte delle celle non e' servita ne' in
+    // questo fotogramma ne' nel precedente; se no la sigla salta ({ no: fotogramma }) e si riprova
+    // dopo MZ_RIPROVA fotogrammi, rifacendo il conto delle celle vecchie (zoomando da 13 le sigle
+    // sono tutte gia' viste: senza riprova non si svuoterebbe piu'). Niente UV vecchie, niente
+    // atlante ricaricato a ogni fotogramma.
+    function vecchie() {
+      if (atl.contate === fot) return atl.vecchie;
+      var v = 0;
+      for (var i = 0; i < atl.lista.length; i++) if (atl.lista[i].f < fot - 1) v++;
+      atl.contate = fot; atl.vecchie = v;
+      return v;
+    }
+    function cella(s, k) {
+      var tab = atl.celle[k] || (atl.celle[k] = {}), c = tab[s];
+      if (c && c.no != null) {
+        if (fot - c.no < MZ_RIPROVA) return null;
+        c = tab[s] = null;
+      }
+      if (c) { c.f = fot; return c; }
+      var x = atl.x, pr = atl.pr, t = String(s).slice(0, 8);
+      x.font = MZ_FONT;
+      var h = 18, w = Math.max(h + 2, Math.ceil(x.measureText(t).width) + 11), Wc = w + 4, Hc = h + 4;
+      var pw = Math.ceil(Wc * pr), ph = Math.ceil(Hc * pr);
+      if (atl.cx + pw > MZ_ATLANTE) { atl.cx = 0; atl.cy += atl.riga + 2; atl.riga = 0; }
+      if (atl.cy + ph > MZ_ATLANTE) {
+        if (atl.svuotato === fot || vecchie() * 2 <= atl.lista.length) { tab[s] = { no: fot }; return null; }
+        svuota(); atl.svuotato = fot; tab = atl.celle[k] = {};
+      }
+      var ox = atl.cx, oy = atl.cy;
+      x.save();
+      x.translate(ox, oy); x.scale(pr, pr);
+      tondo(x, 0.5, 0.5, Wc - 1, Hc - 1, 6.5); x.fillStyle = "#FFFFFF"; x.fill();
+      tondo(x, 2, 2, w, h, 5); x.fillStyle = TP.mezzo.colore[k]; x.fill();
+      x.font = MZ_FONT; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#FFFFFF";
+      x.fillText(t, Wc / 2, Hc / 2 + 0.5);
+      x.restore();
+      atl.cx += pw + 2; atl.riga = Math.max(atl.riga, ph); atl.sporco = true;
+      c = tab[s] = { u0: ox / MZ_ATLANTE, v0: oy / MZ_ATLANTE, u1: (ox + pw) / MZ_ATLANTE, v1: (oy + ph) / MZ_ATLANTE, w: pw, h: ph, f: fot };
+      atl.lista.push(c);
+      return c;
+    }
+    // Direzione dei mezzi senza ang: il tratto di linea di superficie piu' vicino (entro 40 m, del
+    // tipo del mezzo), da una griglia dei tratti attorno alla vista, rifatta solo quando il centro
+    // ne esce dalla meta' interna (da zoom 15 la vista e' di un paio di km). Il risultato resta per
+    // mezzo finche' il mezzo non si sposta; fuori dalla griglia, nord.
+    function griglia() {
+      var T = S.tp, r = T && T.rete;
+      if (!r || !r.linee) { ang.G = null; return; }
+      if (ang.rete !== r) { ang.rete = r; ang.G = null; ang.cache = {}; }
+      var c = S.map.getCenter(), G = ang.G;
+      if (G && Math.abs(c.lng - G.c[0]) < G.hw / 2 && Math.abs(c.lat - G.c[1]) < G.hh / 2) return;
+      var bb = S.map.getBounds(), hw = Math.min(0.02, Math.max(0.006, bb.getEast() - bb.getWest())), hh = Math.min(0.015, Math.max(0.0045, bb.getNorth() - bb.getSouth()));
+      var b = [c.lng - hw, c.lat - hh, c.lng + hw, c.lat + hh];
+      G = { c: [c.lng, c.lat], hw: hw, hh: hh, celle: new Map(), x0: [], y0: [], x1: [], y1: [], t: [] };
+      r.linee.forEach(function (l) {
+        var t = l && l.k === "tram" ? 1 : (l && (l.k === "bus" || l.k === "nott" || l.k === "cotral") ? 0 : -1);
+        if (t < 0 || !l.linee) return;
+        l.linee.forEach(function (pl) {
+          for (var i = 1; pl && i < pl.length; i++) {
+            var a = pl[i - 1], q = pl[i];
+            if (Math.max(a[0], q[0]) < b[0] || Math.min(a[0], q[0]) > b[2] || Math.max(a[1], q[1]) < b[1] || Math.min(a[1], q[1]) > b[3]) continue;
+            var gx0 = Math.floor(Math.min(a[0], q[0]) / MZ_CELLA[0]), gx1 = Math.floor(Math.max(a[0], q[0]) / MZ_CELLA[0]);
+            var gy0 = Math.floor(Math.min(a[1], q[1]) / MZ_CELLA[1]), gy1 = Math.floor(Math.max(a[1], q[1]) / MZ_CELLA[1]);
+            if ((gx1 - gx0 + 1) * (gy1 - gy0 + 1) > 64) continue;   // tratti lunghissimi (fuori citta'): saltati
+            var s = G.x0.length;
+            G.x0.push(a[0]); G.y0.push(a[1]); G.x1.push(q[0]); G.y1.push(q[1]); G.t.push(t);
+            for (var gx = gx0; gx <= gx1; gx++) for (var gy = gy0; gy <= gy1; gy++) {
+              var key = gx * 100000 + gy, arr = G.celle.get(key);
+              if (!arr) G.celle.set(key, arr = []);
+              arr.push(s);
+            }
+          }
+        });
+      });
+      ang.G = G;
+    }
+    function angolo(id, lon, lat, k) {
+      var G = ang.G, c = ang.cache[id];
+      if (c && c[0] === lon && c[1] === lat) return c[2];
+      if (!G || Math.abs(lon - G.c[0]) > G.hw || Math.abs(lat - G.c[1]) > G.hh) return NaN;
+      var gx = Math.floor(lon / MZ_CELLA[0]), gy = Math.floor(lat / MZ_CELLA[1]), kx = Math.cos(lat * Math.PI / 180);
+      var dd = Math.pow(40 / 111320, 2), meglio = -1;
+      for (var i = -1; i <= 1; i++) for (var j = -1; j <= 1; j++) {
+        var arr = G.celle.get((gx + i) * 100000 + gy + j);
+        if (!arr) continue;
+        for (var q = 0; q < arr.length; q++) {
+          var s = arr[q];
+          if ((k === 1 && G.t[s] !== 1) || (k === 0 && G.t[s] !== 0)) continue;
+          // distanza punto-tratto in gradi di latitudine (longitudine accorciata)
+          var ax = (G.x0[s] - lon) * kx, ay = G.y0[s] - lat, dx = (G.x1[s] - lon) * kx - ax, dy = G.y1[s] - lat - ay;
+          var l2 = dx * dx + dy * dy, u = l2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l2)) : 0;
+          var px = ax + u * dx, py = ay + u * dy, d2 = px * px + py * py;
+          if (d2 < dd) { dd = d2; meglio = s; }
+        }
+      }
+      var g = meglio < 0 ? NaN : Math.atan2((G.x1[meglio] - G.x0[meglio]) * kx, G.y1[meglio] - G.y0[meglio]) * 180 / Math.PI;
+      if (c) { c[0] = lon; c[1] = lat; c[2] = g; } else ang.cache[id] = [lon, lat, g];
+      return g;
+    }
+    function disegna(m) {
+      if (!ok || spento || !nB || !O) return;
+      try {
+        piega(m);
+        var prima = gl.getParameter(va.ora);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE);
+        if (modo === 1) {
+          // la profondita' (3d, sola lettura e scrittura) e' quella che MapLibre ha gia' messo
+          var mpx = mppA(S.map.getCenter().lat, S.map.getZoom());
+          gl.useProgram(P.b.p);
+          gl.uniformMatrix4fv(P.b.u.u_m, false, mo); gl.uniform1f(P.b.u.u_mpm, mpm);
+          gl.uniform2f(P.b.u.u_min, TP.mezzo.minPx[0] * mpx, TP.mezzo.minPx[1] * mpx);
+          va.lega(V.b); ist.draw(gl.TRIANGLES, 30, nB);
+        } else {
+          // dischi a terra: la profondita' si legge (dietro i palazzi si vedono attraverso) ma non si scrive
+          var pr = S.map.getPixelRatio(), z = S.map.getZoom(), r = raggioPx(z, pr);
+          gl.depthMask(false);
+          gl.useProgram(P.p.p);
+          gl.uniformMatrix4fv(P.p.u.u_m, false, mo);
+          gl.uniform2f(P.p.u.u_px, 2 / gl.drawingBufferWidth, 2 / gl.drawingBufferHeight);
+          gl.uniform1f(P.p.u.u_r, r); gl.uniform1f(P.p.u.u_aa, Math.min(0.5, 1.2 / r)); gl.uniform1f(P.p.u.u_bordo, Math.min(0.45, (z < 10 ? 0.6 : 1) * pr / r));
+          va.lega(V.p); ist.draw(gl.TRIANGLE_STRIP, 4, nB);
+        }
+        va.lega(prima);
+      } catch (e) { spegni(e); }
+    }
+    // il raggio del puntino in px del disegno, bordo bianco compreso (vvPuntini: 1,2 px sotto zoom 11 della 2D)
+    function raggioPx(z, pr) { return (tpRaggio(z) + (z < 10 ? 0.6 : 1)) * pr; }
+    function disegnaSigle(m) {
+      if (!ok || spento || !nS || !O || !atl) return;
+      try {
+        piega(m);
+        var prima = gl.getParameter(va.ora);
+        gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.useProgram(P.s.p);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        if (atl.sporco) {
+          gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atl.cv);
+          gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          atl.sporco = false;
+        }
+        gl.uniform1i(P.s.u.u_t, 0);
+        gl.uniformMatrix4fv(P.s.u.u_m, false, mo);
+        gl.uniform2f(P.s.u.u_px, 2 / gl.drawingBufferWidth, 2 / gl.drawingBufferHeight);
+        gl.uniform1f(P.s.u.u_mpm, mpm);
+        var pr = S.map.getPixelRatio();
+        gl.uniform1f(P.s.u.u_su, modo === 1 ? 3 * pr : raggioPx(S.map.getZoom(), pr) + 2 * pr);
+        va.lega(V.s); ist.draw(gl.TRIANGLE_STRIP, 4, nS);
+        va.lega(prima);
+      } catch (e) { spegni(e); }
+    }
+    // Il mezzo sotto il dito, dall'ultimo fotogramma: prima il bollino della sigla (sopra tutto: dal
+    // piu' in alto, l'ultimo disegnato, con 3 px di margine), poi il piu' vicino entro toll px dal
+    // mezzo (i blocchetti a meta' altezza).
+    function vicino(pt, toll) {
+      if (!haM || !ult.n || spento) return null;
+      var meglio = null, dMin = toll * toll, j;
+      for (j = ult.n - 1; j >= 0; j--) {
+        if (!(ult.sw[j] > 0) || !schermo(ult.x[j], ult.y[j], modo === 1 ? ult.q[j] + 1.5 : 0)) continue;
+        var sx = pt.x - pt0.x, sy = pt0.y - ult.su - pt.y;
+        if (Math.abs(sx) <= ult.sw[j] / 2 + 3 && sy >= -3 && sy <= ult.sh[j] + 3) return ult.id[j];
+      }
+      for (j = ult.n - 1; j >= 0; j--) {
+        if (!schermo(ult.x[j], ult.y[j], ult.q[j] / 2)) continue;
+        var dx = pt0.x - pt.x, dy = pt0.y - pt.y, d2 = dx * dx + dy * dy;
+        if (d2 < dMin) { dMin = d2; meglio = ult.id[j]; }
+      }
+      return meglio;
+    }
+    // Il prossimo fotogramma secondo la fonte (vedi in testa alla sezione).
+    function avanti() {
+      // muove falso: fermo, qualunque sia prossimo (la 2D lo lascia a 250 anche da ferma)
+      if (!muove) return;
+      if (prossimo == null || prossimo <= 0) { S.map.triggerRepaint(); return; }
+      if (!isFinite(prossimo)) return;
+      ferma();
+      timer = setTimeout(function () { timer = 0; if (!liberato && S && S.map) S.map.triggerRepaint(); }, Math.min(prossimo, 60000));
+    }
+    function ferma() { if (timer) { clearTimeout(timer); timer = 0; } }
+    function libera() {
+      if (liberato) return;
+      ferma();
+      liberato = true; ok = false;
+      try {
+        if (gl) {
+          ["b", "p", "s"].forEach(function (k) { if (P[k]) gl.deleteProgram(P[k].p); });
+          Object.keys(B).forEach(function (k) { gl.deleteBuffer(B[k]); });
+          if (va) Object.keys(V).forEach(function (k) { va.via(V[k]); });
+          if (tex) gl.deleteTexture(tex);
+        }
+      } catch (e) {}
+      P = {}; B = {}; V = {}; tex = null; atl = null; dati = null; datiS = null; gl = null;
+      ult = { n: 0, x: null, y: null, q: null, sw: null, sh: null, su: 0, id: [], s: [], k: [] }; ang = { G: null, rete: null, cache: {} };
+    }
+    return {
+      strato: { id: "tp-mezzi", type: "custom", renderingMode: "3d",
+        onAdd: function (map, g) { inizia(g); },
+        // i dati del fotogramma prima del disegno; con mezzi in movimento si chiede il prossimo
+        prerender: function (g, m) {
+          if (!ok || spento) return;
+          try {
+            riempi(m);
+            if (!document.hidden && S && S.map) avanti();
+          } catch (e) { spegni(e); }
+        },
+        render: function (g, m) { disegna(m); },
+        onRemove: function () { libera(); } },
+      sigle: { id: "tp-sigle", type: "custom", renderingMode: "2d", render: function (g, m) { disegnaSigle(m); } },
+      vicino: vicino, libera: libera, ferma: ferma, stato: stato
+    };
+  }
+
   // ---------- API ----------
   function supportato() {
     try {
@@ -3387,8 +4488,12 @@
       S.map.on("mousemove", function (ev) {
         if (S !== mio || !S.map.getLayer("aree-fill")) return;
         // nella lente nessuna area si sceglie: niente mano ne' evidenza
-        // (nella lente Ciclabili la mano sopra una pista che apre la sua scheda)
-        if (S.lente) { S.map.getCanvas().style.cursor = lenteCicl() && bpColpo(ev.point) ? "pointer" : ""; return; }
+        // (nella lente Ciclabili la mano sopra una pista che apre la sua scheda, in Trasporti sopra
+        // un mezzo, una fermata o una linea)
+        if (S.lente) {
+          S.map.getCanvas().style.cursor = (lenteCicl() && bpColpo(ev.point)) || (lenteTrasp() && tpColpo(ev.point)) ? "pointer" : "";
+          return;
+        }
         // sopra una targhetta decide lei (mouseenter / mouseleave)
         if (ev.originalEvent && ev.originalEvent.target && ev.originalEvent.target.closest && ev.originalEvent.target.closest(".v3d-targa")) return;
         var hit = S.map.queryRenderedFeatures(ev.point, { layers: strati() })
@@ -3407,19 +4512,25 @@
       preparaEvidenza();
       S.map.once("render", function () { if (S === mio) S.disegnata = true; });
       if (S.copri) scopriBase();
+      // la Caccia ai muri arrivata prima dell'avvio (3D aperta a partita in corso): la sua lente
+      var ca = S.cmAttesa;
+      S.cmAttesa = null;
       // Si parte dall'alto, piatti: la crescita e l'inclinazione sono l'ingresso.
       if (S.ingresso) attendiIngresso();
       else if (S.lenteAttesa) {
         // aperta gia' in una lente (link #3d/15=): la selezione resta per il ritorno, la camera
         // va su Roma inclinata o, con un disegno in attesa, sul disegno
-        var la = S.lenteAttesa, qa = S.q15Attesa, ba = S.bpAttesa;
-        S.lenteAttesa = null; S.q15Attesa = null; S.bpAttesa = null;
+        var la = S.lenteAttesa, qa = S.q15Attesa, ba = S.bpAttesa, ta = S.tpAttesa;
+        S.lenteAttesa = null; S.q15Attesa = null; S.bpAttesa = null; S.tpAttesa = null;
         S.sel = valida(opt.selezione);
         entraLente(la.nome, la);
         if (qa) quindici(qa);
         if (ba) biciplan(ba);
+        if (ta) trasporti(ta);
         if (!S.lenteBox) cameraRoma();
-      } else applica(valida(opt.selezione));
+      } else if (ca) S.sel = valida(opt.selezione);
+      else applica(valida(opt.selezione));
+      if (ca) caccia(ca);
     }
     if (S.map.isStyleLoaded()) avvia(); else S.map.once("style.load", avvia);
     // Rete di sicurezza: se in 8 s non c'e' nemmeno un fotogramma con le tessere, si torna alla 2D.
@@ -3802,8 +4913,13 @@
     clearTimeout(s.tZoom);
     if (s.suVisibilita) document.removeEventListener("visibilitychange", s.suVisibilita);
     if (s.onResize) window.removeEventListener("resize", s.onResize);
+    if (s.tpVis) document.removeEventListener("visibilitychange", s.tpVis);
     (s.etichette || []).forEach(function (e) { try { e.marker.remove(); } catch (x) {} });
     chiudiFoto(s);
+    // i mezzi: buffer, programmi, texture e atlante, prima che la mappa perda il contesto; via le funzioni della 2D
+    if (s.mz) s.mz.libera();
+    s.mz = null; s.tpFonte = null; s.tpAttesa = null;
+    if (s.tp) { s.tp.fotogramma = null; s.tp.rete = null; s.tp = null; }
     try { if (s.map) s.map.remove(); } catch (e) {}
     s.el.innerHTML = "";
     s.el.classList.remove("v3d");
@@ -3815,7 +4931,11 @@
     apri: apri,
     chiudi: chiudi,
     seleziona: function (sel) {
-      if (S && S.map && S.map.getLayer("aree-fill")) { if (S.lente) S.sel = valida(sel); else applica(valida(sel)); }
+      if (S && S.map && S.map.getLayer("aree-fill")) {
+        // la lente della caccia non e' scelta dalla persona: una selezione ne esce e ci vola
+        if (S.lente && S.lente.nome === "caccia") { S.sel = valida(sel); esciLente(); }
+        else if (S.lente) S.sel = valida(sel); else applica(valida(sel));
+      }
       else if (S) S.opt.selezione = sel;
     },
     lente: function (nome, opz) {
@@ -3830,6 +4950,26 @@
     },
     quindici: quindici,
     biciplan: biciplan,
+    trasporti: trasporti,
+    caccia: caccia,
+    // la fonte dei mezzi resta anche prima dell'avvio: si legge solo a fotogramma
+    mezzi: function (fonte) {
+      if (!S) return;
+      S.tpFonte = typeof fonte === "function" ? fonte : null;
+      if (S.map) S.map.triggerRepaint();
+    },
+    mezziSporchi: function () { if (S && S.map) { if (S.mz) S.mz.ferma(); S.map.triggerRepaint(); } },
+    proietta: function (ll) {
+      if (!S || !S.map || !ll || !isFinite(ll[0]) || !isFinite(ll[1])) return null;
+      var p = S.map.project([+ll[0], +ll[1]]);
+      return p && isFinite(p.x) && isFinite(p.y) ? { x: p.x, y: p.y } : null;
+    },
+    trasportiStato: function () {
+      if (!S || !S.map || !S.map.getLayer("tp-metro")) return null;
+      var T = S.tp || {}, m = S.mz ? S.mz.stato : {};
+      return { strati: TP_STRATI.filter(function (id) { return S.map.getLayoutProperty(id, "visibility") === "visible"; }),
+               linee: T.nLinee || 0, fermate: T.nFermate || 0, accesa: !!T.accesa, mezzi: m.mezzi || 0, disegnati: m.disegnati || 0 };
+    },
     filtraTipi: filtraTipi,
     attiveCambiate: attiveCambiate,
     via: via,

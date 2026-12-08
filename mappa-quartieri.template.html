@@ -2222,6 +2222,9 @@
     #info-panel:not(.scheda-alta) h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #info-panel:not(.scheda-alta) > dl, #info-panel:not(.scheda-alta) > .share,
     #info-panel:not(.scheda-alta) > #info-servizi { display: none !important; }
+    /* la riga Trasporti (52 px) nella scheda bassa la portava a 232 px, il 40% di uno schermo
+       da 320x568: compare tirandola su, con gli altri dettagli */
+    #info-panel:not(.scheda-alta) > #info-tp { display: none !important; }
     #info-panel:not(.scheda-alta) { cursor: pointer; }
     #info-panel:not(.scheda-alta) button { cursor: pointer; }
     #info-azioni { display: flex; gap: 8px; }
@@ -3890,7 +3893,11 @@
   // portano subito allo stato finale (mai un'animazione lasciata a meta').
   function interrompiIngresso() {
     if (!ingressoInCorso) return;
-    map.stop();
+    // Non map.stop(): in Leaflet 1.9.4 arrotonda lo zoom con uno zoom ANIMATO, la cui fine
+    // (transitionend) arriva dopo la fitBounds qui sotto e riporta la mappa a meta' volo
+    // (11,25 invece di 14,25, con la scheda dell'area aperta). Si ferma solo il volo e si
+    // chiude subito uno zoom animato rimasto in corso.
+    try { map._stop(); if (map._animatingZoom) map._onZoomTransitionEnd(); } catch (x) {}
     if (ingressoBoundsCorrente) { try { map.fitBounds(ingressoBoundsCorrente, estendi(ingressoOptCorrenti || {}, { animate: false })); } catch (x) {} }
     azzeraIngresso();
     costruisciStatoFinale(ingressoFocusCorrente);
@@ -5468,6 +5475,9 @@
   function cmNumero(x) { var s = x.toFixed(1); return cmLingua === "en" || cmLingua === "zh" ? s : s.replace(".", ","); }
 
   var CM_MODI = ["foco", "zona", "dritto"];
+  // Ponte con la 3D (vista-3d/aggancio.js la riassegna): disegni, camera e centro della mappa
+  // passano di li' quando la 3D e' aperta. Restituisce false se la 3D non c'e': fa la 2D.
+  var cacciaA3D = function () { return false; };
   var cm = { modo: "zona", cacce: null, attiva: null, tappa: 0, indizi: 1, sblocchi: 0, fase: "chiuso", foto: 0, fotoCaccia: [], vicino: null, fatte: {}, compatta: false, finita: null };
   var cmStrato = L.layerGroup().addTo(map);
   var cmScheda = document.createElement("div");
@@ -5629,32 +5639,40 @@
   }
   function cmDistanza(d) { return d < 1000 ? Math.round(d / 10) * 10 + " m" : cmNumero(d / 1000) + " km"; }
 
+  // il cerchio di "Indizi de zona": spostato dal muro in modo fisso (dal nome), si stringe a ogni indizio
+  function cmZona(o) {
+    var r = [1400, 650, 280][cm.indizi - 1], h = 0, id = o.props.nome + o.props.codice_area;
+    for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 360;
+    var sp = r * .55, ang = h * Math.PI / 180;
+    return { c: L.latLng(o.latlng.lat + (sp * Math.sin(ang)) / 111320, o.latlng.lng + (sp * Math.cos(ang)) / (111320 * Math.cos(o.latlng.lat * Math.PI / 180))), r: r };
+  }
+  // lo stesso disegno per la 3D, in [lon, lat]
+  function cmPer3D(o) {
+    var z = cm.modo === "zona" ? cmZona(o) : null;
+    return { zona: z ? { centro: [z.c.lng, z.c.lat], raggio: z.r } : null,
+             punto: cm.modo === "dritto" ? [o.latlng.lng, o.latlng.lat] : null,
+             presi: cm.attiva.tappe.slice(0, cm.tappa).map(function (x) { return [x.latlng.lng, x.latlng.lat]; }) };
+  }
   function cmDisegnaMappa() {
     cmStrato.clearLayers();
-    var o = cmBersaglio();
+    // in presentazione il gioco non si vede
+    var o = presentazioneOn ? null : cmBersaglio();
     cmMirino.hidden = !(o && cm.modo === "foco");
+    cacciaA3D("disegna", o ? cmPer3D(o) : null);
     if (!o) return;
     // er percorso fatto: i muri presi, uniti da un tratteggio
     var presi = cm.attiva.tappe.slice(0, cm.tappa);
     if (presi.length > 1) L.polyline(presi.map(function (x) { return x.latlng; }), { color: "#1b1b1b", weight: 3, dashArray: "2 7", interactive: false }).addTo(cmStrato);
     presi.forEach(function (x) { L.circleMarker(x.latlng, { radius: 7, color: "#1b1b1b", weight: 2, fillColor: "#1b1b1b", fillOpacity: 1, interactive: false }).addTo(cmStrato); });
     if (cm.modo === "zona") {
-      var r = [1400, 650, 280][cm.indizi - 1], h = 0, id = o.props.nome + o.props.codice_area;
-      for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 360;
-      var sp = r * .55, ang = h * Math.PI / 180;
-      var c = L.latLng(o.latlng.lat + (sp * Math.sin(ang)) / 111320, o.latlng.lng + (sp * Math.cos(ang)) / (111320 * Math.cos(o.latlng.lat * Math.PI / 180)));
-      L.circle(c, { radius: r, color: "#c8102e", weight: 3, dashArray: "8 6", fillColor: "#FFD23F", fillOpacity: .22, interactive: false }).addTo(cmStrato);
+      var z = cmZona(o);
+      L.circle(z.c, { radius: z.r, color: "#c8102e", weight: 3, dashArray: "8 6", fillColor: "#FFD23F", fillOpacity: .22, interactive: false }).addTo(cmStrato);
     } else if (cm.modo === "dritto") {
       L.circleMarker(o.latlng, { radius: 11, color: "#c8102e", weight: 4, fillColor: "#FFD23F", fillOpacity: .9, interactive: false }).addTo(cmStrato);
     }
   }
-  // la caccia si gioca in 2D: dalla 3D si passa col tasto della mappa stessa
-  function cm2D(poi) {
-    var b2 = document.querySelector('#vista-dd [data-vista="2d"]');
-    if (b2 && b2.getAttribute("aria-pressed") !== "true") { b2.click(); setTimeout(poi, 700); } else poi();
-  }
-  function cmInquadra() { cm2D(cmInquadraOra); }
-  function cmInquadraOra() {
+  // la camera sul muro di adesso: in 2D o, con la 3D aperta, in 3D (cmVola, cmVolaB)
+  function cmInquadra() {
     var o = cmBersaglio(); if (!o) return;
     if (cm.modo === "dritto") cmVola(o.latlng, 17);
     else if (cm.modo === "zona") { var g = cmStrato.getLayers().filter(function (x) { return x instanceof L.Circle; })[0]; if (g) cmVolaB(g.getBounds(), { padding: [30, 30] }); }
@@ -5674,8 +5692,8 @@
   }
   // movimento ridotto: la mappa salta invece di volare
   var cmFermo = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function cmVola(ll, z) { if (cmFermo) map.setView(ll, z, { animate: false }); else map.flyTo(ll, z, { duration: .8 }); }
-  function cmVolaB(bb, o) { o = o || {}; if (cmFermo) { o.animate = false; map.fitBounds(bb, o); } else { o.duration = .8; map.flyToBounds(bb, o); } }
+  function cmVola(ll, z) { if (cacciaA3D("vola", ll, z)) return; if (cmFermo) map.setView(ll, z, { animate: false }); else map.flyTo(ll, z, { duration: .8 }); }
+  function cmVolaB(bb, o) { if (cacciaA3D("inquadra", bb)) return; o = o || {}; if (cmFermo) { o.animate = false; map.fitBounds(bb, o); } else { o.duration = .8; map.flyToBounds(bb, o); } }
   function cmTesta() {
     return '<div class="cm-foglio"><span class="cm-nastro sx"></span><span class="cm-nastro dx"></span>' +
       '<button class="cm-chiudi" type="button" data-cm="chiudi" aria-label="' + cmT("chiudi") + '">' + CM_SEGNI.chiudi + "</button>";
@@ -5904,16 +5922,17 @@
       else window.prompt(cmT("copia"), link);
       return;
     }
-    if (az === "vai") { var m = serviziDati[+v]; if (m) cm2D(function () { cmVola(m.latlng, 18); }); return; }
+    if (az === "vai") { var m = serviziDati[+v]; if (m) cmVola(m.latlng, 18); return; }
     if (az === "quartiere") {
       var ob = cm.mostrata;
-      for (var k = 0; ob && k < entries.length; k++) if (entries[k].feature.properties.codice === ob.props.codice_area) { cm2D(function (e) { return function () { selezionaEntry(e, false); }; }(entries[k])); break; }
+      for (var k = 0; ob && k < entries.length; k++) if (entries[k].feature.properties.codice === ob.props.codice_area) { if (!cacciaA3D("area", entries[k])) selezionaEntry(entries[k], false); break; }
       return;
     }
     if (az === "modo") { cm.modo = v; cmRender(); }
     if (az === "inizia") { cmLiberaFoto(); cm.attiva = cm.cacce.filter(function (c) { return c.id === v; })[0]; cm.tappa = 0; cm.indizi = 1; cm.sblocchi = 0; cm.fase = "chiuso"; cm.vicino = null; cm.compatta = cm.modo === "foco"; cmScriviIndirizzo(); cmRender(); cmDisegnaMappa(); cmInquadra(); }
     if (az === "indizio" && cm.indizi < 3) { cm.indizi++; cmRender(); cmDisegnaMappa(); cmInquadra(); }
-    if (az === "scotta-mappa") cmRender(cmT("e_mirino", cmTemperatura(cmDist(map.getCenter(), cmBersaglio().latlng))));
+    // il centro della mappa a vista (la 3D, se aperta): li' sta il mirino
+    if (az === "scotta-mappa") cmRender(cmT("e_mirino", cmTemperatura(cmDist(cacciaA3D("centro") || map.getCenter(), cmBersaglio().latlng))));
     if (az === "scotta-io") cmPosizione(function (ll, o) { cmRender(cmT("e_io", cmTemperatura(cmDist(ll, o.latlng)))); }, b);
     // prima la posizione, poi un tasto vero per la fotocamera: aprirla dalla risposta del GPS
     // non funziona sui telefoni (il gesto e' scaduto e il browser la blocca)
@@ -5932,6 +5951,10 @@
       cmScriviIndirizzo(); cmRender(); cmDisegnaMappa(); cmInquadra();
     }
   });
+  // Un tasto che ridisegna la card esce dal documento prima che il clic risalga: Leaflet non
+  // lo riconosce piu' come dentro la card e lo prenderebbe per un clic sulla mappa (lascia
+  // l'area scelta, in 2D e in 3D). Qui il clic si ferma.
+  cmScheda.addEventListener("click", function (ev) { if (!cmScheda.contains(ev.target)) ev.stopPropagation(); });
   cmFile.addEventListener("change", function () {
     var f = cmFile.files && cmFile.files[0], o = cmBersaglio();
     cmFile.value = "";
@@ -5951,12 +5974,17 @@
       cmPrepara();
       var ripresa = !cm.attiva && cmLeggiIndirizzo();
       cmRender(); cmDisegnaMappa();
-      if (ripresa) cmInquadra();
+      // in 3D la card chiusa ha lasciato la 3D piatta: riaperta a partita in corso ci rientra, sul muro
+      if (ripresa || (cm.attiva && cacciaA3D("in3d"))) cmInquadra();
     });
   }
   // aperta da un link con ?cm=: la caccia riparte da dove era, con la card ridotta
   if (/[?&]cm=/.test(location.search)) setTimeout(cmApri, 1200);
-  function cmChiudi() { cmScheda.hidden = true; cmDisegnaMappa(); if (cmBadge) { cmBadge.setAttribute("aria-expanded", "false"); cmBadge.focus(); } }
+  // il fuoco torna sul badge solo se si vede (in presentazione e sotto i fogli del telefono no)
+  function cmChiudi() {
+    cmScheda.hidden = true; cmDisegnaMappa();
+    if (cmBadge) { cmBadge.setAttribute("aria-expanded", "false"); if (cmBadge.getClientRects().length && getComputedStyle(cmBadge).visibility !== "hidden") cmBadge.focus(); }
+  }
   document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !cmScheda.hidden) cmChiudi(); });
   var CacciaMuri = L.Control.extend({
     options: { position: "topleft" },
@@ -6856,7 +6884,7 @@
   // Indirizzo: Quartieri senza hash, #copertura, #ciclabili (apriDaHash). All'apertura
   // Quartieri. Il calcolo dei 15 minuti, da dovunque parta, porta la lente su 15 minuti
   // (lenteSegna in q15Attiva, senza chiudere l'area da cui parte). La 3D ha le sue versioni
-  // delle lenti (aggancio.js, guida3D.lente): Quartieri, 15 minuti e Ciclabili restano in 3D.
+  // delle lenti (aggancio.js, guida3D.lente): Quartieri, 15 minuti, Ciclabili e Trasporti restano in 3D.
   // Con la guida o la presentazione i tasti sono inerti.
   // Contratto per le lenti che arrivano dopo:
   //   vaiLente(nome, { daHash, silenzioso }): cambio voluto. Se la lente cambia chiude scheda
@@ -6900,8 +6928,8 @@
     if (!LENTI_HASH.hasOwnProperty(nome)) return;
     var persona = !opz.daHash && !opz.silenzioso;
     if (persona && (tourAttivo() || presentazioneOn)) return;
-    // La 3D ha le sue lenti (aggancio.js, guida3D.lente): Quartieri, 15 minuti e Ciclabili
-    // restano in 3D; una lente che la 3D non ha si apre in 2D, a 3D chiusa.
+    // La 3D ha le sue lenti (aggancio.js, guida3D.lente): Quartieri, 15 minuti, Ciclabili e
+    // Trasporti restano in 3D; una lente che la 3D non ha si apre in 2D, a 3D chiusa.
     if (document.body.classList.contains("vista-3d-on")) {
       if (guida3D && guida3D.lente && guida3D.lente(nome, opz)) return;
       if (nome === "quartieri" || !guida3D) return;
@@ -8103,6 +8131,10 @@
   // fermata e linea si rifanno quando a Roma cambia il minuto (tpOrologioTick).
   // Hash con replaceState: #trasporti, #trasporti=copertura, #trasporti=fermata:<palina>,
   // #trasporti=linea:<id>, #trasporti=area:<codice>.
+  // In 3D (aggancio.js, "Lente Trasporti in 3D") la lente resta questa, sopra la 3D: pannello, foglio,
+  // schede e ricerca sono gli stessi; ogni cambio di stato passa anche da trasportiA3D (rete, filtri,
+  // vista, linea accesa, fermata, Vicino a te, inquadrature, mezzi, hash #3d/trasporti[=...]); la
+  // Leaflet coperta resta coerente per il ritorno in 2D, ma non si muove e non disegna i mezzi.
   // Statistiche, solo valori di liste chiuse: trasporti-vista { vista }, trasporti-scheda { tipo },
   // trasporti-ricerca { tipo }.
   // Il blocco e' fatto di funzioni tp*; i "mezzi dal vivo" (funzioni vv*, blocco "Lente Trasporti: mezzi
@@ -8131,10 +8163,10 @@
   // L'origine remota, solo https e con la barra finale (build: TPL_REMOTO); "" = solo la copia nel sito.
   var tpRemoto = typeof TPL_REMOTO === "string" && /^https:\/\/[^\s"'<>?#]+\/$/.test(TPL_REMOTO) ? TPL_REMOTO : "";
   var tp = {
-    pronto: false, promessa: null, d: null, man: null, origine: null, linee: [], perId: {}, fermate: [], perPalina: {}, perLinea: [],
+    pronto: false, promessa: null, d: null, man: null, origine: null, linee: [], perId: Object.create(null), fermate: [], perPalina: Object.create(null), perLinea: [],
     X: null, Y: null, M: null, lv: null, col: null,
     attivi: { metro: true, tram: true, bus: true, cotral: true, treno: true },
-    vista: "rete", indice: null, indPromessa: null, aree: {},
+    vista: "rete", indice: null, indPromessa: null, aree: Object.create(null),
     strati: { rete: L.layerGroup(), metro: L.layerGroup() }, cop: null, sel: L.layerGroup(), selF: null,
     scheda: null, storia: [], accesa: -1, fermata: -1, area: null, tutte: false,
     file: {}, gen: 0, giorno: null, giornoScelto: false, ora: ""
@@ -8164,6 +8196,15 @@
     tpManEl = document.getElementById("tp-maniglia"), tpScadutiEl = document.getElementById("tp-scaduti");
   // Senza i dati della lente nel build la lente non si offre.
   if (!VERSIONI.tpl) lentiEl.querySelector('button[data-lente="trasporti"]').hidden = true;
+  // La lente nella 3D aperta (aggancio.js la riassegna, come biciplanA3D): ogni cambio di stato della
+  // lente passa di qui, anche a 3D chiusa (l'aggancio tiene lo stato per quando la 3D si apre).
+  // cosa: "strati" (dati, filtri, vista) | "accesa" (l, linee [lat, lon], punti [{ i, capo }]) |
+  // "pulisci" | "fermata" ({ lat, lon }) | "vicino" (L.LatLng, fermate [{ i, d }]) | "copertura" |
+  // "inquadra" (L.LatLngBounds, zoom massimo) | "centro" ([lat, lon], zoom) | "tieni" ([lat, lon]) |
+  // "hash" (h) | "vivo" (mezzi a vista) | "mezzi" (cambiati). Con la 3D ancora in preparazione le
+  // inquadrature restano in attesa (la Leaflet non si muove) e i mezzi restano alla 2D.
+  // true: l'ha fatto la 3D, la Leaflet coperta non si muove e il canvas dei mezzi non disegna.
+  var trasportiA3D = function () { return false; };
 
   // --- Dati -------------------------------------------------------------
   function tpSigla(l) {
@@ -8216,7 +8257,7 @@
       return y;
     });
     var n = d.f.length, X = new Float64Array(n), Y = new Float64Array(n), M = new Uint8Array(n), lv = new Uint8Array(n), col = new Array(n);
-    var perLinea = linee.map(function () { return []; }), perPalina = {}, crs = L.CRS.EPSG3857;
+    var perLinea = linee.map(function () { return []; }), perPalina = Object.create(null), crs = L.CRS.EPSG3857;
     var fermate = d.f.map(function (r, i) {
       var f = { i: i, nome: String(r[0]), lat: r[1] / 1e5, lon: r[2] / 1e5, paline: (r[3] || []).map(String), passa: [], stazione: r[5] === 1,
         stato: r[6] === "sospesa" || r[6] === "chiusa" ? r[6] : "attiva" };
@@ -8236,7 +8277,8 @@
       f.paline.forEach(function (id) { if (!perPalina[id]) perPalina[id] = f; });
       return f;
     });
-    var perId = {};
+    // tabelle senza prototipo: un id come "constructor" (dal link o dal feed) non trova niente
+    var perId = Object.create(null);
     linee.forEach(function (l) { perId[l.id] = l; });
     L.extend(tp, { d: d, linee: linee, perId: perId, fermate: fermate, perPalina: perPalina, perLinea: perLinea, X: X, Y: Y, M: M, lv: lv, col: col });
     tpCostruisciRete();
@@ -8389,7 +8431,7 @@
     if (!tp.promessa) {
       // con un link che accende i mezzi (#...&vivo) i mezzi si chiedono subito, insieme alla rete: a
       // freddo il ponte impiega un paio di secondi, e in fila dopo la rete si sommerebbero (vvCiclo)
-      if (vv && VERSIONI.vivo && /^#trasporti(=vivo|.*&vivo)$/.test(location.hash) && !vv.pre) vv.pre = { p: vvGet("mezzi"), t: Date.now() };
+      if (vv && VERSIONI.vivo && /^#(3d\/)?trasporti(=vivo|.*&vivo)$/.test(location.hash) && !vv.pre) vv.pre = { p: vvGet("mezzi"), t: Date.now() };
       var reteSito = null;
       var sito = function () {
         if (!reteSito) reteSito = tpJson(conVersione("tpl/rete.json", "tpl"), null, TP_ATTESA_FILE).then(function (d) {
@@ -8433,7 +8475,7 @@
       tp.indPromessa = q15Json(conVersione("tpl/indice.json", "indice")).then(function (d) {
         if (!d || d.v !== 3 || !d.aree || !d.roma) throw new Error("formato");
         tp.indice = d;
-        tp.aree = d.aree;
+        tp.aree = Object.assign(Object.create(null), d.aree);
         tpRoma();
         return d;
       }).catch(function (e) { tp.indPromessa = null; throw e; });
@@ -8802,6 +8844,7 @@
     }
     if (!tp.rend.fermate._map) map.addLayer(tp.rend.fermate);
     tpRidisegna();
+    trasportiA3D("strati");
     vvAggiorna();
   }
   map.on("zoomend", function () { if (lente === "trasporti" && tp.pronto) { tpAggiornaPeso(); tpRidisegna(); } });
@@ -8813,6 +8856,7 @@
     tp.accesa = -1;
     tp.accese = null;
     document.body.classList.remove("tp-con-linea");
+    trasportiA3D("pulisci");
   }
   // La fermata scelta: un anello amaranto attorno (una sola: la precedente si toglie).
   function tpSegnaFermata(f) {
@@ -8820,6 +8864,7 @@
     tp.selF = L.circleMarker([f.lat, f.lon], { renderer: tp.rend.sel, radius: 11, color: AMARANTO, weight: 3, fillColor: "#FFFFFF", fillOpacity: 0.6, interactive: false });
     tp.sel.addLayer(tp.selF);
     if (!map.hasLayer(tp.sel)) tp.sel.addTo(map);
+    trasportiA3D("fermata", f);
   }
   // Una linea accesa: alone bianco e colore del percorso P scelto (dal file della linea) o, finche' il
   // file non c'e' (e per i treni senza orari), di tutti i tracciati della linea; le sue fermate, i
@@ -8846,6 +8891,7 @@
     });
     if (tp.fermata >= 0) tpSegnaFermata(tp.fermate[tp.fermata]);
     if (!map.hasLayer(tp.sel)) tp.sel.addTo(map);
+    trasportiA3D("accesa", l, ll, punti);
     if (inquadra) {
       var pts = [];
       ll.forEach(function (x) { pts.push.apply(pts, x); });
@@ -8854,7 +8900,9 @@
     }
   }
   // Inquadra lasciando libero il pannello (a destra su desktop, il foglio in basso sul telefono).
+  // Con la 3D aperta nella lente si muove la sua camera (trasportiA3D), non la Leaflet coperta.
   function tpInquadra(bounds, maxZoom) {
+    if (trasportiA3D("inquadra", bounds, maxZoom)) return;
     var tel = mqTelefonoOra(), w = tpEl.offsetWidth;
     var opz = tel ? { paddingTopLeft: [20, 120], paddingBottomRight: [20, Math.min(tpEl.offsetHeight, window.innerHeight * 0.55) + 30], maxZoom: maxZoom }
       : { paddingTopLeft: [40, 60], paddingBottomRight: [w + 50, 40], maxZoom: maxZoom };
@@ -8864,6 +8912,7 @@
     } catch (e) { map.fitBounds(bounds, opz); }
   }
   function tpVaiAFermata(f) {
+    if (trasportiA3D("centro", [f.lat, f.lon], 17)) return;
     var z = Math.max(map.getZoom(), f.stazione || tp.lv[f.i] === 0 ? 15 : 16), anima = { duration: 0.6, animate: !menoMoto() };
     if (mqTelefonoOra()) {
       // il punto sopra il foglio della scheda (a meta' schermo)
@@ -9458,6 +9507,7 @@
     tp.gen++;
     tp.area = codice;
     tp.scheda = { tipo: "area", codice: codice };
+    trasportiA3D("copertura");
     if (tp.cop) {
       tp.cop.setStyle(tpStileArea);
       tp.cop.eachLayer(function (ly) { if (ly.feature.properties.codice === codice && ly.bringToFront) ly.bringToFront(); });
@@ -9633,6 +9683,8 @@
   function tpScriviHash() {
     if (lente !== "trasporti" || !history.replaceState) return;
     var h = tpHash();
+    // con la 3D aperta nella lente l'hash e' #3d/trasporti[=...] (aggancio.js)
+    if (trasportiA3D("hash", h)) return;
     if (location.hash !== h) history.replaceState(null, "", h);
   }
   // Lo stato chiesto da un hash #trasporti=... (h senza #), a dati arrivati.
@@ -9786,6 +9838,7 @@
     tp.gen++;
     tp.sel.addLayer(L.circleMarker(punto, { renderer: tp.rend.sel, radius: 9, color: AMARANTO, weight: 3, fillColor: "#FFFFFF", fillOpacity: 0.5, interactive: false }));
     if (!map.hasLayer(tp.sel)) tp.sel.addTo(map);
+    trasportiA3D("fermata", { lat: punto[0], lon: punto[1] });   // in 3D l'anello sul punto toccato
     var linee = ids.map(function (i) { return tp.linee[i]; }), giorno = linee.filter(function (l) { return l.k !== "nott"; }), notte = linee.filter(function (l) { return l.k === "nott"; });
     var h = tpTesta(escapeHtml(tpTitoloLineeQui(ids.length)), "Tocca una linea per il percorso e gli orari");
     if (giorno.length) h += '<ul class="tp-linee tp-linee-qui">' + giorno.map(function (l) {
@@ -9800,7 +9853,7 @@
     tpScriviHash();
     focalizza(document.getElementById("tp-scheda-titolo"));
     // sul telefono il punto toccato resta sopra il foglio
-    if (mqTelefonoOra()) {
+    if (mqTelefonoOra() && !trasportiA3D("tieni", punto)) {
       var cp = map.latLngToContainerPoint(punto), su = tpEl.getBoundingClientRect().top - map.getContainer().getBoundingClientRect().top;
       if (cp.y > su - 40) map.panBy([0, cp.y - Math.max(120, su * 0.55)], { animate: !menoMoto() });
     }
@@ -9835,12 +9888,16 @@
     });
     tp.sel.addLayer(L.circleMarker(ll, { renderer: tp.rend.sel, radius: 7, color: "#FFFFFF", weight: 3, fillColor: "#2A6FDB", fillOpacity: 1, interactive: false }));
     if (!map.hasLayer(tp.sel)) tp.sel.addTo(map);
+    trasportiA3D("vicino", ll, st.vic);
     tpRenderVicino(st, "vicino");
     tpScriviHash();
     focalizza(document.getElementById("tp-scheda-titolo"));
     var b = L.latLngBounds([ll]);
     st.vic.forEach(function (x) { b.extend([tp.fermate[x.i].lat, tp.fermate[x.i].lon]); });
-    if (!opz.dallaPila) { if (st.vic.length) tpInquadra(b.pad(0.15), 17); else map.setView(ll, 16, { animate: !menoMoto() }); }
+    if (!opz.dallaPila) {
+      if (st.vic.length) tpInquadra(b.pad(0.15), 17);
+      else if (!trasportiA3D("centro", [ll.lat, ll.lng], 16)) map.setView(ll, 16, { animate: !menoMoto() });
+    }
     vvChiediVicino();
   }
   // I prossimi arrivi dal vivo alle paline della fermata f (al massimo tre), "" senza dati.
@@ -9940,7 +9997,8 @@
       if (lente !== "trasporti") return;
       tpFonti();
       tpAggiornaStrati();
-      tpDaHash(leggiHash());
+      // con la 3D aperta nella lente l'hash e' #3d/trasporti[=...]: il resto e' lo stesso della 2D
+      tpDaHash(leggiHash().replace(/^3d\//, ""));
       // l'indirizzo dice la lente (tornando dalla 3D l'ha riscritto lei)
       if (!/^#trasporti(=|$)/.test(location.hash)) tpScriviHash();
       if (tpCercaEl.value) tpRicercaRender();
@@ -10028,10 +10086,8 @@
   if (window.ResizeObserver) new ResizeObserver(function () { tpMisuraPeek(); }).observe(tpFiltriEl);
   window.addEventListener("resize", tpMisuraPeek);
   document.getElementById("tp-riprova").addEventListener("click", function () { vaiLente("trasporti"); });
-  // La 3D non ha (ancora) la lente Trasporti: aprendola si torna a Quartieri, e lo dice il selettore.
-  new MutationObserver(function () {
-    if (lente === "trasporti" && document.body.classList.contains("vista-3d-on")) lenteSegna("quartieri");
-  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  // In 3D la lente resta Trasporti (aggancio.js, "Lente Trasporti in 3D"): pannello, foglio e schede
+  // sono questi, sopra la 3D.
 
   // ====================================================================
   // Lente Trasporti: mezzi dal vivo. Dietro l'interruttore del pannello (spento all'apertura della
@@ -10055,7 +10111,8 @@
   //     dissolvenza breve; chi esce dal feed svanisce. Con prefers-reduced-motion salta e basta.
   //   - Schede: linea (avvisi, mezzi in giro, mezzi fra le fermate), fermata (arrivi reali accanto
   //     alle partenze programmate, avvisi, i mezzi in arrivo accesi in mappa), il riquadro del mezzo
-  //     (sul desktop sulla mappa, sul telefono nel foglio: scheda "mezzo"), l'elenco degli avvisi
+  //     (sul desktop sulla mappa, o sulla 3D: aggancio.js lo sposta e lo posiziona; sul telefono nel
+  //     foglio: scheda "mezzo"), l'elenco degli avvisi
   //     (scheda "avvisi"). Mezzo e avvisi non entrano nella pila: tornano alla scheda sotto.
   // Statistiche: trasporti-vivo { stato: acceso | spento }, trasporti-scheda { tipo: mezzo | avvisi }.
   // ====================================================================
@@ -10444,9 +10501,11 @@
   // tpAggiornaStrati, dalla visibilita' della pagina e dall'interruttore).
   function vvAggiorna() {
     if (!vv) return;
-    var su = vvVisibile();
-    if (su && !vv.rend._map) map.addLayer(vv.rend);
-    if (!su && vv.rend._map) map.removeLayer(vv.rend);
+    // con la 3D aperta nella lente i mezzi li disegna lei (Vista3D.mezzi): il canvas della Leaflet esce
+    // quando la 3D li ha presi (true), non prima (mentre la 3D si prepara)
+    var su = vvVisibile(), in3d = trasportiA3D("vivo", su);
+    if (su && !in3d && !vv.rend._map) map.addLayer(vv.rend);
+    if ((!su || in3d) && vv.rend._map) map.removeLayer(vv.rend);
     if (vvAttivo()) {
       if (!vv.timer && !vv.inVolo) vvCiclo();
       vvAnima();
@@ -10518,6 +10577,8 @@
   // --- Disegno --------------------------------------------------------------
   function vvAnima() {
     vv.sporco = true;
+    // con la 3D aperta nella lente, se ha preso i mezzi: li ridisegna lei (Vista3D.mezziSporchi), qui nessun frame
+    if (trasportiA3D("mezzi")) return;
     if (!vv.raf && vvAttivo() && vv.rend._map) vv.raf = requestAnimationFrame(vvFrame);
   }
   function vvFrame() {
@@ -10576,6 +10637,38 @@
   }
   // I bollini si rifanno quando arriva il carattere della pagina.
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { vv.sprite = {}; vv.sporco = true; });
+  // I mezzi all'istante ora, per la 2D (vvDisegna) e per la 3D (aggancio.js, Vista3D.mezzi): solo quelli
+  // della scheda aperta e dei tipi accesi (il mezzo scelto sempre), nel riquadro box [x0, y0, x1, y1] del
+  // mondo (null: tutti). Per ciascuno la posizione animata (v.x, v.y, da vvPosiziona), la trasparenza
+  // al (comparsa, uscita, posizione vecchia), pieno (la direzione della linea aperta) e acc (-1 senza
+  // fermata aperta, 1 in arrivo alla fermata, 0 no). Array paralleli riusati (VV_FR), n i mezzi; vel (il
+  // piu' veloce) e sfuma (una dissolvenza in corso) per il prossimo disegno.
+  var VV_FR = { n: 0, v: [], al: [], pieno: [], acc: [], vel: 0, sfuma: false };
+  function vvFotogramma(ora, box) {
+    var F = VV_FR, fi = vvFiltro(), am = tpMaschera(), adesso = vvOraServer(), n = 0, vel = 0, sfuma = false;
+    for (var i = 0; i < vv.lista.length; i++) {
+      var v = vv.lista[i], a = v.anim;
+      if (fi.l && v.lid !== fi.l && v !== vv.sel) continue;
+      if (!(TP_BIT[v.l ? v.l.k : "bus"] & am) && v !== vv.sel) continue;
+      if (box) {
+        if (a) { if (Math.max(a.x0, v.X) < box[0] || Math.min(a.x0, v.X) > box[2] || Math.max(a.y0, v.Y) < box[1] || Math.min(a.y0, v.Y) > box[3]) continue; }
+        else if (v.X < box[0] || v.X > box[2] || v.Y < box[1] || v.Y > box[3]) continue;
+      }
+      if (vvPosiziona(v, ora)) { if (v.anim.vel > vel) vel = v.anim.vel; }
+      if (box && (v.x < box[0] || v.x > box[2] || v.y < box[1] || v.y > box[3])) continue;
+      var al = 1;
+      if (v.via) { al = 1 - (ora - v.via) / VV_SPARISCE; if (al <= 0) continue; sfuma = true; }
+      if (v.comp && ora - v.comp < VV_COMPARE) { al *= Math.max(0.05, (ora - v.comp) / VV_COMPARE); sfuma = true; }
+      if (adesso - v.ts > VV_VECCHIA) al *= 0.45;
+      F.v[n] = v;
+      F.al[n] = al;
+      F.pieno[n] = !fi.l || fi.dir === -2 || v.dir === fi.dir;
+      F.acc[n] = fi.arrivi ? (fi.arrivi[v.vettura + "|" + v.lid] ? 1 : 0) : -1;
+      n++;
+    }
+    F.n = n; F.vel = vel; F.sfuma = sfuma;
+    return F;
+  }
   function vvDisegna() {
     var r = vv.rend, ctx = r._ctx, b = r._bounds, t0 = performance.now();
     if (!ctx || !b) return;
@@ -10585,29 +10678,43 @@
     if (!vvVisibile() || !vv.lista.length) return;
     var ora = vvOra(), z = map.getZoom(), s = Math.pow(2, z), o = map.getPixelOrigin(), bollini = z >= VV_ZOOM_BOLLINI;
     var mg = (bollini ? 30 : 6) / s, x0 = (b.min.x + o.x) / s - mg, x1 = (b.max.x + o.x) / s + mg, y0 = (b.min.y + o.y) / s - mg, y1 = (b.max.y + o.y) / s + mg;
-    var fi = vvFiltro(), am = tpMaschera(), adesso = vvOraServer(), vel = 0, sfuma = false, passi = [[], [], []], sel = null;
-    for (var i = 0; i < vv.lista.length; i++) {
-      var v = vv.lista[i], a = v.anim;
-      if (fi.l && v.lid !== fi.l && v !== vv.sel) continue;
-      if (!(TP_BIT[v.l ? v.l.k : "bus"] & am) && v !== vv.sel) continue;
-      if (a) { if (Math.max(a.x0, v.X) < x0 || Math.min(a.x0, v.X) > x1 || Math.max(a.y0, v.Y) < y0 || Math.min(a.y0, v.Y) > y1) continue; }
-      else if (v.X < x0 || v.X > x1 || v.Y < y0 || v.Y > y1) continue;
-      if (vvPosiziona(v, ora)) { if (v.anim.vel > vel) vel = v.anim.vel; }
-      if (v.x < x0 || v.x > x1 || v.y < y0 || v.y > y1) continue;
-      var al = 1;
-      if (v.via) { al = 1 - (ora - v.via) / VV_SPARISCE; if (al <= 0) continue; sfuma = true; }
-      if (v.comp && ora - v.comp < VV_COMPARE) { al *= Math.max(0.05, (ora - v.comp) / VV_COMPARE); sfuma = true; }
-      if (adesso - v.ts > VV_VECCHIA) al *= 0.45;
-      var acceso = fi.arrivi ? !!fi.arrivi[v.vettura + "|" + v.lid] : false;
-      if (fi.arrivi && !acceso) al *= 0.3;
-      var it = { v: v, x: v.x * s - o.x, y: v.y * s - o.y, al: al, pieno: !fi.l || fi.dir === -2 || v.dir === fi.dir };
+    var F = vvFotogramma(ora, [x0, y0, x1, y1]), vel = F.vel, sfuma = F.sfuma, passi = [[], [], []], sel = null;
+    for (var i = 0; i < F.n; i++) {
+      var v = F.v[i], al = F.al[i], acc = F.acc[i];
+      if (acc === 0) al *= 0.3;     // con una fermata aperta, i mezzi che non ci arrivano
+      var it = { v: v, x: v.x * s - o.x, y: v.y * s - o.y, al: al, pieno: F.pieno[i] };
       if (v === vv.sel) sel = it;
-      passi[fi.arrivi ? (acceso ? 2 : 0) : 1].push(it);
+      passi[acc < 0 ? 1 : (acc ? 2 : 0)].push(it);
     }
-    for (var p = 0; p < 3; p++) {
-      if (!passi[p].length) continue;
-      if (bollini) vvBollini(ctx, passi[p], z); else vvPuntini(ctx, passi[p], z);
-      Array.prototype.push.apply(vv.disegnati, passi[p]);
+    if (bollini) {
+      // I bollini non si coprono (come in 3D): prima il mezzo scelto, poi gli accesi, poi a parita'
+      // il piu' in basso; chi urta un bollino gia' messo resta puntino, sotto i bollini. Le collisioni
+      // si cercano in una griglia di celle da 64 px: si ridisegna fino a 60 volte al secondo.
+      var ordine = [], dentro = [[], [], []], fuori = [[], [], []], celle = {}, hB = z >= 16 ? 20 : 18;
+      for (var pp = 0; pp < 3; pp++) for (var q = 0; q < passi[pp].length; q++) { passi[pp][q].pa = passi[pp][q] === sel ? 3 : pp; ordine.push(passi[pp][q]); }
+      ordine.sort(function (a, b) { return (b.pa - a.pa) || (b.y - a.y); });
+      for (var oi = 0; oi < ordine.length; oi++) {
+        var it = ordine[oi], sp = vvSprite(vvSigla(it.v), vvColore(it.v), it.pieno, hB);
+        var rq = [it.x - sp.w / 2 - 2, it.y - sp.h / 2 - 2, it.x + sp.w / 2 + 2, it.y + sp.h / 2 + 2];
+        var cx0 = Math.floor(rq[0] / 64), cx1 = Math.floor(rq[2] / 64), cy0 = Math.floor(rq[1] / 64), cy1 = Math.floor(rq[3] / 64), urta = false;
+        for (var gx = cx0; gx <= cx1 && !urta; gx++) for (var gy = cy0; gy <= cy1 && !urta; gy++) {
+          var lista = celle[gx + "," + gy];
+          for (var li = 0; lista && li < lista.length && !urta; li++) { var k = lista[li]; urta = rq[0] < k[2] && rq[2] > k[0] && rq[1] < k[3] && rq[3] > k[1]; }
+        }
+        var pz = it.pa === 3 ? 2 : it.pa;
+        if (urta) { fuori[pz].push(it); continue; }
+        dentro[pz].push(it);
+        for (gx = cx0; gx <= cx1; gx++) for (gy = cy0; gy <= cy1; gy++) (celle[gx + "," + gy] || (celle[gx + "," + gy] = [])).push(rq);
+      }
+      for (var p0 = 0; p0 < 3; p0++) if (fuori[p0].length) vvPuntini(ctx, fuori[p0], z);
+      for (var p1 = 0; p1 < 3; p1++) if (dentro[p1].length) vvBollini(ctx, dentro[p1], z);
+      for (var p2 = 0; p2 < 3; p2++) Array.prototype.push.apply(vv.disegnati, passi[p2]);
+    } else {
+      for (var p = 0; p < 3; p++) {
+        if (!passi[p].length) continue;
+        vvPuntini(ctx, passi[p], z);
+        Array.prototype.push.apply(vv.disegnati, passi[p]);
+      }
     }
     if (sel) {
       // il mezzo scelto: un anello amaranto, e il suo bollino sopra gli altri
@@ -10750,7 +10857,7 @@
     if (daRiga) {
       vvPosiziona(v, vvOra());
       var ll = vvLatLng(v.x, v.y);
-      if (!map.getBounds().pad(-0.15).contains(ll)) map.panTo(ll, { animate: !menoMoto() });
+      if (!trasportiA3D("tieni", ll) && !map.getBounds().pad(-0.15).contains(ll)) map.panTo(ll, { animate: !menoMoto() });
     }
     if (mqTelefonoOra()) {
       vvBoxChiudi();
@@ -13737,6 +13844,8 @@
     if (lente !== "quartieri") vaiLente("quartieri", { daHash: true });   // la presentazione gira sulle aree
     presentazioneOn = true;
     presentazioneGen++;
+    // la Caccia ai muri si chiude: card, mirino e disegni (cmDisegnaMappa legge presentazioneOn)
+    if (!cmScheda.hidden) cmChiudi(); else cmDisegnaMappa();
     presentazioneCreaDOM();
     document.body.classList.add("presentazione-on");
     document.addEventListener("keydown", presentazioneOnKeydown, true);
@@ -13755,6 +13864,7 @@
     presentazioneOn = false;
     presentazioneGen++;
     presentazioneAzzeraTimer();
+    cmDisegnaMappa();   // una caccia in corso torna sulla mappa (la card resta chiusa)
     document.body.classList.remove("presentazione-on");
     document.removeEventListener("keydown", presentazioneOnKeydown, true);
     document.removeEventListener("pointerdown", presentazioneOnPointerdown, true);
@@ -13781,17 +13891,33 @@
     if (document.body.classList.contains("vista-3d-on")) {
       // una lente scelta dall'hash a 3D aperta: la 3D si chiude (aggancio.js, stesso evento),
       // poi la lente si apre in 2D
-      // Trasporti non ha una lente in 3D: si aspetta che la 3D sia chiusa davvero (fino a 2 s)
+      // Trasporti (#trasporti=..., l'indirizzo della 2D): si aspetta che la 3D sia chiusa davvero
+      // (fino a 2 s). Tornando dalla 3D della lente (tasto 2D, indietro) l'hash e' gia' quello che la
+      // lente mostra (chiudi3d l'ha riscritto): niente da riaprire, la scheda e il punto restano.
       if (/^trasporti(=|$)/.test(leggiHash())) {
         var tenta = 0;
         (function aspetta() {
-          if (!document.body.classList.contains("vista-3d-on")) { if (/^trasporti(=|$)/.test(leggiHash())) apriDaHash(leggiHash(), false); }
+          if (!document.body.classList.contains("vista-3d-on")) {
+            if (/^trasporti(=|$)/.test(leggiHash()) && !(lente === "trasporti" && tp.pronto && location.hash === tpHash())) apriDaHash(leggiHash(), false);
+          }
           else if (++tenta < 40) setTimeout(aspetta, 50);
         })();
         return;
       }
       if (/^(copertura$|ciclabili(=|$))/.test(leggiHash())) setTimeout(function () {
         if (!document.body.classList.contains("vista-3d-on")) apriDaHash(leggiHash(), false);
+      }, 0);
+      // un link della 2D (#<codice>, #via=, #15=) incollato o raggiunto con avanti e indietro a 3D
+      // aperta: aggancio.js chiude la 3D subito dopo questo gestore, poi la 2D apre cio' che l'hash
+      // dice. Se la chiusura ha gia' portato la 2D su quell'area (hash2D), non si rifa' nulla.
+      else if (!/^(3d(\/|$)|presentazione$)/.test(leggiHash()) && leggiHash()) setTimeout(function () {
+        if (document.body.classList.contains("vista-3d-on")) return;
+        var h = leggiHash();
+        if (!h || /^(3d(\/|$)|presentazione$)/.test(h)) return;
+        if (selectedEntry && String(selectedEntry.feature.properties.codice) === h) return;
+        if (viaAttiva && viaAttiva.via && h === "via=" + viaAttiva.via.nome) return;
+        if (/^15=/.test(h) && q15.attivo) return;
+        apriDaHash(h, false);
       }, 0);
       return;
     }
