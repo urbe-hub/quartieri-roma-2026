@@ -1621,3 +1621,42 @@ def test_template_fonte_pronto_soccorso_frequenza_onesta():
 def test_template_fonte_pronto_soccorso_nascosta_se_spento():
     t = (BASE / "mappa-quartieri.template.html").read_text(encoding="utf-8")
     assert 'if (!VERSIONI.ps) document.getElementById("fonte-pronto-soccorso").hidden = true;' in t
+
+
+# --- Lente Acqua (data/acqua/acqua.json, _acqua_pulita) ---------------------------------
+
+def _acqua_minima():
+    return {"data": "2026-12-21", "tipi": ["Nasone", "Colonna in travertino"],
+            "f": [[1, 0, 41.9, 12.48, 1, "R.I.4", "I"], [2, 1, 41.89, 12.47, 0, "Q.XI.1", "VIII", "Fontana del Facchino"]],
+            "c": [[7, "Piazza Testaccio", 41.876, 12.475, "R.I.20", "I"]]}
+
+
+def test_acqua_reale_valida():
+    d = json.loads((build.ACQUA_SRC).read_text(encoding="utf-8"))
+    pulita = build._acqua_pulita(d)
+    assert len(pulita["f"]) > 3000 and len(pulita["c"]) > 50
+    assert pulita["tipi"][0] == "Nasone"
+    assert len({r[0] for r in pulita["f"]}) == len(pulita["f"])
+
+
+def test_acqua_minima_passa():
+    pulita = build._acqua_pulita(_acqua_minima())
+    assert pulita["f"][1][-1] == "Fontana del Facchino" and pulita["c"][0][1] == "Piazza Testaccio"
+
+
+@pytest.mark.parametrize("cambia", [
+    lambda d: d["f"][0].__setitem__(2, 45.0),            # fuori Roma
+    lambda d: d["f"][0].__setitem__(5, "<script>"),      # codice d'area
+    lambda d: d["f"][0].__setitem__(6, "13"),            # municipio
+    lambda d: d["f"][0].__setitem__(1, 9),               # tipo che non c'e'
+    lambda d: d["f"][0].__setitem__(4, 2),               # stato
+    lambda d: d["f"][1].__setitem__(7, "x" * 81),        # nome lungo
+    lambda d: d["f"].append(list(d["f"][0])),            # id doppio
+    lambda d: d["c"][0].__setitem__(1, ""),              # indirizzo vuoto
+    lambda d: d.__setitem__("data", "ieri"),             # data
+])
+def test_acqua_rifiuta_dati_non_validi(cambia):
+    d = _acqua_minima()
+    cambia(d)
+    with pytest.raises((ValueError, TypeError)):
+        build._acqua_pulita(d)

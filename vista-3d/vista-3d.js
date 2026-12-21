@@ -107,6 +107,17 @@
  *                                   servizi   [{ props, latlng: { lat, lng } }]: i punti di mostraServiziQuindici
  *                                             della 2D, con icone e grappoli dell'area (opt.attive li filtra)
  *                                   inquadra  true: la camera vola inclinata su linee e punto, fuori dai margini
+ *   Vista3D.acqua(d)              la lente Acqua (Vista3D.lente("acqua")): null toglie i punti accesi; se no ogni
+ *                                 chiave presente aggiorna la sua parte, le altre restano. Sopra edifici e nomi
+ *                                 (dietro un palazzo non si vedrebbero), coi colori della 2D, solo nella lente.
+ *                                   punti     [{ k, g, lon, lat }]: k la chiave della 2D (f<id> o c<id>), g 0 nasone,
+ *                                             1 altra fontanella, 2 casa dell'acqua. Lo stesso array non si ricarica.
+ *                                   filtri    { nasoni, altre, casette }: le caselle della 2D
+ *                                   sel       { punti: [[lon, lat], ...], pos: [lon, lat] | null } (o null): i punti
+ *                                             accesi della scheda (anello amaranto) e la posizione di Vicino a te
+ *                                   inquadra  { box, zoomMax } o { centro: [lon, lat], zoom }: come Vista3D.trasporti
+ *                                 Nella lente "acqua" il tocco porta anche acqua: la chiave del punto acceso
+ *                                 entro 10 px (15 sul telefono), o null.
  *   Vista3D.biciplan(d)           la lente Ciclabili (Vista3D.lente("ciclabili")): null toglie selezione e via;
  *                                 se no ogni chiave presente aggiorna la sua parte, le altre restano. Gli strati
  *                                 si vedono solo nella lente, a terra sotto edifici e nomi, coi colori della 2D.
@@ -246,6 +257,9 @@
   // Lente Ciclabili (Vista3D.biciplan): colori e pesi della 2D (BP_COLORE, bpCostruisci, bpAccendi);
   // i pesi sono px a zoom 13, poi crescono un poco con lo zoom (bpLargo). `toll`: px del tocco.
   var BP = { fatte: "#1E7A45", corso: "#E07B00", previste: "#4F6A8F", grab: "#6A3FA0", via: "#241B1A", attenua: 0.35, toll: 9 };
+  // Lente Acqua (Vista3D.acqua): i colori della 2D (aqStileFontanella, .aq-m-casa, la posizione di
+  // Vicino a te). `toll`: px del tocco col mouse (sul telefono una volta e mezza).
+  var AQ = { blu: "#1F6FB2", casa: "#0F8A8A", pos: "#2A6FDB", toll: 10 };
   // Lente Trasporti (Vista3D.trasporti, Vista3D.mezzi): colori e pesi della 2D (TP_COLORE, TP_PESO,
   // tpCostruisciRete, tpDisegnaFermate, tpAccendiLinea); `bit` come TP_BIT (nott segue bus);
   // `attenua` il resto della rete con una linea accesa (body.tp-con-linea della 2D); `edifici`
@@ -1198,6 +1212,9 @@
       paint: { "text-color": LENTE.nome, "text-halo-color": LENTE.nomeAlone, "text-halo-width": 1.4,
                "text-opacity": 0.85 } });
     tpAggiungiSopra();
+    // Lente Acqua: fontanelle, case dell'acqua e punti accesi sopra tutto (aqAggiungiStrati): un
+    // punto a terra sul marciapiede finirebbe dietro gli edifici in rilievo
+    aqAggiungiStrati(function (l) { S.map.addLayer(l); });
     S.baseSu = null; baseArea(false); aTerra();
     espressioni();
     // Municipio alzato: ogni area del colore pieno del municipio (come la selezione della
@@ -3001,7 +3018,8 @@
       var aperto = !!S.ventaglio || S.el.classList.contains("servizi-scelta");
       chiudiPopup();
       if (!aperto && S.lente.tocco) S.lente.tocco({ lng: ev.lngLat.lng, lat: ev.lngLat.lat, pista: lenteCicl() ? bpColpo(ev.point) : null,
-                                                    trasporti: lenteTrasp() ? tpColpo(ev.point) : null });
+                                                    trasporti: lenteTrasp() ? tpColpo(ev.point) : null,
+                                                    acqua: lenteAcqua() ? aqColpo(ev.point) : null });
       return;
     }
     chiudiPopup();
@@ -3092,6 +3110,7 @@
     bpStile();
     tpStile();
     cmStile();
+    aqStile();
     S.el.classList.toggle("v3d-lente", su);
   }
   function entraLente(nome, opz) {
@@ -3106,9 +3125,11 @@
         if (prima === "15") togliQuindici();
         if (prima === "ciclabili") bpPulisci();
         if (prima === "trasporti") tpPulisci();
+        if (prima === "acqua") aqPulisci();
         S.lenteBox = null; S.lenteZoomMax = null; S.tpCam = null;
         bpStile();
         tpStile();
+        aqStile();
         if (nome === "trasporti") tpEntra();
       }
       return;
@@ -3140,6 +3161,7 @@
     togliQuindici();
     bpPulisci();
     tpPulisci();
+    aqPulisci();
     if (S.mz) S.mz.ferma();
     S.lente = null;
     stileLente(false);
@@ -3412,6 +3434,103 @@
     var u = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)) : 0;
     var x = a.x + u * dx - p.x, y = a.y + u * dy - p.y;
     return Math.sqrt(x * x + y * y);
+  }
+
+  // ---------- Acqua nella lente ----------
+  // La lente Acqua della 2D (blocco "Lente Acqua" del template) e' l'unica fonte: qui arrivano i
+  // punti una volta (Vista3D.acqua, punti), i filtri, i punti accesi della scheda (con la posizione
+  // di Vicino a te) e la camera. Sopra edifici e nomi, coi colori della 2D.
+  function lenteAcqua() { return !!(S && S.lente && S.lente.nome === "acqua"); }
+  // il rombo della casa dell'acqua, come .aq-m-casa della 2D
+  function aqRombo() {
+    if (S.map.hasImage("aq-casa")) return;
+    var pr = Math.min(window.devicePixelRatio || 1, 2), lato = 24, px = Math.round(lato * pr);
+    var cv = document.createElement("canvas");
+    cv.width = px; cv.height = px;
+    var x = cv.getContext("2d");
+    x.scale(px / lato, px / lato);
+    var rombo = function (r) { x.beginPath(); x.moveTo(12, 12 - r); x.lineTo(12 + r, 12); x.lineTo(12, 12 + r); x.lineTo(12 - r, 12); x.closePath(); };
+    rombo(11); x.fillStyle = AQ.casa; x.fill();
+    rombo(9.6); x.fillStyle = "#FFFFFF"; x.fill();
+    rombo(7); x.fillStyle = AQ.casa; x.fill();
+    S.map.addImage("aq-casa", x.getImageData(0, 0, px, px), { pixelRatio: px / lato });
+  }
+  function aqAggiungiStrati(add) {
+    var map = S.map, nasc = { visibility: "none" };
+    map.addSource("aq-punti", { type: "geojson", data: fcVuota() });
+    map.addSource("aq-sel", { type: "geojson", data: fcVuota() });
+    aqRombo();
+    // i raggi della 2D (aqRaggio) a uno zoom in meno (tessere da 512 px)
+    var raggi = [[10, 1.6], [11, 2.2], [12, 2.8], [13, 3.4], [14, 4.2], [15, 5], [16, 6], [18, 7]];
+    var raggio = function (piu) { var e = ["interpolate", ["linear"], ["zoom"]]; raggi.forEach(function (x) { e.push(x[0], x[1] + piu); }); return e; };
+    add({ id: "aq-altre", type: "circle", source: "aq-punti", filter: ["==", ["get", "g"], 1], layout: nasc,
+      paint: { "circle-radius": raggio(0.6), "circle-color": "#FFFFFF", "circle-stroke-color": AQ.blu,
+               "circle-stroke-width": ["step", ["zoom"], 1.5, 13, 2.2] } });
+    add({ id: "aq-nasoni", type: "circle", source: "aq-punti", filter: ["==", ["get", "g"], 0], layout: nasc,
+      paint: { "circle-radius": raggio(0), "circle-color": AQ.blu, "circle-stroke-color": "#FFFFFF",
+               "circle-stroke-width": ["step", ["zoom"], 0.6, 13, 1.2] } });
+    add({ id: "aq-case", type: "symbol", source: "aq-punti", filter: ["==", ["get", "g"], 2],
+      layout: { visibility: "none", "icon-image": "aq-casa", "icon-allow-overlap": true, "icon-ignore-placement": true,
+                "icon-size": ["interpolate", ["linear"], ["zoom"], 10, 0.45, 12, 0.6, 14, 0.8, 16, 0.95] } });
+    add({ id: "aq-sel", type: "circle", source: "aq-sel", filter: ["==", ["get", "t"], "p"], layout: nasc,
+      paint: { "circle-radius": 9, "circle-color": "rgba(255,255,255,0)", "circle-stroke-width": 3, "circle-stroke-color": S.opt.amaranto } });
+    add({ id: "aq-pos", type: "circle", source: "aq-sel", filter: ["==", ["get", "t"], "pos"], layout: nasc,
+      paint: { "circle-radius": 6.5, "circle-color": AQ.pos, "circle-stroke-width": 3, "circle-stroke-color": "#FFFFFF" } });
+  }
+  var AQ_STRATI = [["aq-altre", "altre"], ["aq-nasoni", "nasoni"], ["aq-case", "casette"], ["aq-sel", null], ["aq-pos", null]];
+  function aqStile() {
+    var map = S.map;
+    if (!map || !map.getLayer("aq-nasoni")) return;
+    var su = lenteAcqua(), f = (S.aq && S.aq.filtri) || {};
+    AQ_STRATI.forEach(function (x) { map.setLayoutProperty(x[0], "visibility", su && (x[1] === null || f[x[1]]) ? "visible" : "none"); });
+  }
+  // uscendo dalla lente: via i punti accesi (i punti restano per un ritorno)
+  function aqPulisci() {
+    if (!S.map || !S.map.getSource("aq-sel")) return;
+    S.map.getSource("aq-sel").setData(fcVuota());
+    if (S.aq) S.aq.sel = null;
+    aqStile();
+  }
+  function acqua(d) {
+    if (!S) return;
+    if (!S.map || !S.map.getLayer("aq-nasoni")) {
+      // prima dell'avvio (link #3d/acqua) si tiene l'ultimo stato, intero
+      if (!S.avviata) S.aqAttesa = d ? Object.assign(S.aqAttesa || {}, d) : null;
+      return;
+    }
+    var A = S.aq = S.aq || { punti: null, filtri: { nasoni: true, altre: true, casette: true }, sel: null };
+    if (!d) { aqPulisci(); return; }
+    if (d.punti && d.punti !== A.punti) {
+      A.punti = d.punti;
+      S.map.getSource("aq-punti").setData({ type: "FeatureCollection", features: d.punti.filter(function (p) { return p && isFinite(p.lon) && isFinite(p.lat); }).map(function (p) {
+        return { type: "Feature", properties: { k: String(p.k), g: +p.g }, geometry: { type: "Point", coordinates: [+p.lon, +p.lat] } };
+      }) });
+    }
+    if (d.filtri) A.filtri = Object.assign({}, d.filtri);
+    if ("sel" in d) {
+      var fs = [], s = d.sel || {};
+      (s.punti || []).forEach(function (q) { var c = tpPunto(q); if (c) fs.push({ type: "Feature", properties: { t: "p" }, geometry: { type: "Point", coordinates: c } }); });
+      var c = tpPunto(s.pos);
+      if (c) fs.push({ type: "Feature", properties: { t: "pos" }, geometry: { type: "Point", coordinates: c } });
+      S.map.getSource("aq-sel").setData({ type: "FeatureCollection", features: fs });
+      A.sel = fs.length ? fs.length : null;
+    }
+    aqStile();
+    if (d.inquadra && lenteAcqua()) tpInquadra(d.inquadra);
+  }
+  // Il punto acceso piu' vicino al tocco, entro AQ.toll px (la casa dell'acqua a parita'), o null:
+  // la sua chiave, come aqPuntoVicino della 2D.
+  function aqColpo(pt) {
+    if (!lenteAcqua() || !S.map.getLayer("aq-nasoni")) return null;
+    var t = AQ.toll * (S.opt.mobile ? 1.5 : 1), box = [[pt.x - t, pt.y - t], [pt.x + t, pt.y + t]];
+    var layers = ["aq-case", "aq-altre", "aq-nasoni"].filter(function (id) { return S.map.getLayoutProperty(id, "visibility") === "visible"; });
+    if (!layers.length) return null;
+    var meglio = null, dMin = t * t;
+    S.map.queryRenderedFeatures(box, { layers: layers }).forEach(function (f) {
+      var q = S.map.project(f.geometry.coordinates), dx = q.x - pt.x, dy = q.y - pt.y, dd = dx * dx + dy * dy;
+      if (dd < dMin || (dd === dMin && f.properties.g === 2)) { dMin = dd; meglio = f; }
+    });
+    return meglio ? String(meglio.properties.k) : null;
   }
 
   // ---------- Trasporti nella lente ----------
@@ -4491,7 +4610,8 @@
         // (nella lente Ciclabili la mano sopra una pista che apre la sua scheda, in Trasporti sopra
         // un mezzo, una fermata o una linea)
         if (S.lente) {
-          S.map.getCanvas().style.cursor = (lenteCicl() && bpColpo(ev.point)) || (lenteTrasp() && tpColpo(ev.point)) ? "pointer" : "";
+          S.map.getCanvas().style.cursor = (lenteCicl() && bpColpo(ev.point)) || (lenteTrasp() && tpColpo(ev.point)) ||
+            (lenteAcqua() && aqColpo(ev.point)) ? "pointer" : "";
           return;
         }
         // sopra una targhetta decide lei (mouseenter / mouseleave)
@@ -4520,20 +4640,22 @@
       else if (S.lenteAttesa) {
         // aperta gia' in una lente (link #3d/15=): la selezione resta per il ritorno, la camera
         // va su Roma inclinata o, con un disegno in attesa, sul disegno
-        var la = S.lenteAttesa, qa = S.q15Attesa, ba = S.bpAttesa, ta = S.tpAttesa;
-        S.lenteAttesa = null; S.q15Attesa = null; S.bpAttesa = null; S.tpAttesa = null;
+        var la = S.lenteAttesa, qa = S.q15Attesa, ba = S.bpAttesa, ta = S.tpAttesa, aa = S.aqAttesa;
+        S.lenteAttesa = null; S.q15Attesa = null; S.bpAttesa = null; S.tpAttesa = null; S.aqAttesa = null;
         S.sel = valida(opt.selezione);
         entraLente(la.nome, la);
         if (qa) quindici(qa);
         if (ba) biciplan(ba);
         if (ta) trasporti(ta);
-        if (!S.lenteBox) cameraRoma();
+        if (aa) acqua(aa);
+        if (!S.lenteBox && !(aa && aa.inquadra)) cameraRoma();
       } else if (ca) S.sel = valida(opt.selezione);
       else applica(valida(opt.selezione));
       if (ca) caccia(ca);
     }
     if (S.map.isStyleLoaded()) avvia(); else S.map.once("style.load", avvia);
-    // Rete di sicurezza: se in 8 s non c'e' nemmeno un fotogramma con le tessere, si torna alla 2D.
+    // Rete di sicurezza: se in 15 s non c'e' nemmeno un fotogramma con le tessere, si torna alla 2D.
+    // (Erano 8 s: su telefono con la rete d'aula affollata la 3D tornava alla 2D in 3 avvii su 6.)
     // Il conto parte solo a documento visibile: in una scheda di sfondo il browser sospende
     // i fotogrammi e la 3D non puo' disegnare.
     function armaGuardia() {
@@ -4543,7 +4665,7 @@
         if (S !== mio || (S.avviata && S.disegnata)) return;
         if (document.hidden) return;
         errore("La vista 3D non è partita: torno alla mappa.", false);
-      }, 8000);
+      }, 15000);
     }
     S.suVisibilita = function () { if (S === mio && !(S.avviata && S.disegnata)) armaGuardia(); };
     document.addEventListener("visibilitychange", S.suVisibilita);
@@ -4951,6 +5073,7 @@
     quindici: quindici,
     biciplan: biciplan,
     trasporti: trasporti,
+    acqua: acqua,
     caccia: caccia,
     // la fonte dei mezzi resta anche prima dell'avvio: si legge solo a fotogramma
     mezzi: function (fonte) {
@@ -5014,6 +5137,14 @@
       return { strati: BP_STRATI.map(function (x) { return x.l.id; }).filter(function (id) { return S.map.getLayoutProperty(id, "visibility") === "visible"; }),
                sel: !!B.sel, via: !!B.via, tratte: B.linee ? (B.linee.tratte || []).length : 0 };
     },
+    acquaStato: function () {
+      if (!S || !S.map || !S.map.getLayer("aq-nasoni")) return null;
+      var A = S.aq || {};
+      return { strati: AQ_STRATI.map(function (x) { return x[0]; }).filter(function (id) { return S.map.getLayoutProperty(id, "visibility") === "visible"; }),
+               punti: A.punti ? A.punti.length : 0, sel: A.sel || 0 };
+    },
+    // per i test: la chiave del punto sotto un punto della mappa nella lente Acqua (come il tocco)
+    acquaColpo: function (x, y) { return S && S.map ? aqColpo({ x: x, y: y }) : null; },
     // per i test: cosa c'e' sotto un punto della mappa nella lente Ciclabili (come il tocco)
     biciplanColpo: function (x, y) { return S && S.map ? bpColpo({ x: x, y: y }) : null; },
     // il tetto della tessera d'area: "carta" (le tile OSM), "colore" (il pieno del municipio) o ""

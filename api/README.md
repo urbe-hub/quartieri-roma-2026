@@ -13,7 +13,7 @@ Metro, treni e Cotral non sono tracciati.
 
 ## Contratto
 
-Sempre `GET /api/vivo?v=...`. La lente aggiunge `&g=<agg diviso 10, intero>` a ogni richiesta: senza, il browser terrebbe la stessa copia per decine di secondi (`max-age` più `stale-while-revalidate`); con lo stesso `g` per tutti, la copia della CDN resta comune. Il ponte ignora i parametri che non conosce. In ogni risposta buona: `t` = timestamp dell'header del feed
+Sempre `GET /api/vivo?v=...`. La lente aggiunge `&g=<agg diviso 10, intero>` a ogni richiesta: senza, il browser terrebbe la stessa copia per decine di secondi (`max-age` più `stale-while-revalidate`); con lo stesso `g` per tutti, la copia della CDN resta comune. Un parametro che il ponte non conosce, o ripetuto, dà 400: un cache-buster inventato invocherebbe la funzione a ogni richiesta. In ogni risposta buona: `t` = timestamp dell'header del feed
 (epoch s), `agg` = ora del server quando ha fatto la risposta (epoch s). Se la fonte non
 risponde e si serve l'ultima copia buona (meno di 5 min), c'è anche `"vecchio": true`;
 altrimenti la chiave manca.

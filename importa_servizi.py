@@ -392,8 +392,12 @@ def unisci_dettagli(schede):
 
 
 # Categorie che non si accorpano: due opere di street art vicine con lo stesso nome
-# ("Opera senza titolo") sono due muri diversi (prepara_street_art.py).
-CATEGORIE_SENZA_ACCORPAMENTO = {"street_art"}
+# ("Opera senza titolo") sono due muri diversi (prepara_street_art.py); due nasoni vicini
+# sono due nasoni, e cosi' le case dell'acqua (prepara_acqua.py); due contenitori AMA o due
+# farmacie vicine con lo stesso nome sono due punti di raccolta (prepara_rifiuti.py); i bagni
+# pubblici sono controllati uno per uno (prepara_bagni.py).
+CATEGORIE_SENZA_ACCORPAMENTO = {"street_art", "fontanelle", "casette_acqua",
+                                "centri_raccolta", "abiti_usati", "farmaci_scaduti", "bagni"}
 
 
 def accorpa_doppioni(punti):

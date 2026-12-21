@@ -1398,8 +1398,11 @@
   #vista-3d .v3d-reset { top: 58px; }
   @media (max-width: 1099px) {
     #lenti .lenti-etichetta { display: none; }
+    /* cinque lenti nella mappa stretta accanto all'elenco (tablet): margini e carattere piu' piccoli */
+    #lenti button { padding: 7px 8px; font-size: 12px; }
     #legend { top: 58px; }
   }
+  @media (max-width: 820px) { #lenti button { padding: 7px 5px; font-size: 11.5px; } }
 
   /* ---------- Lente Ciclabili: fatte, in corso, previste, GRAB ----------
      Mappa pulita: aree, nomi, servizi, pillola dei 15 minuti spenti, tasselli in grigio; resta
@@ -1623,6 +1626,96 @@
     #bp-anno { height: 44px; }
     .bp-tacche { margin-left: 54px; }
   }
+
+  /* ---------- Lente Acqua: fontanelle e case dell'acqua ----------
+     Mappa pulita come Trasporti (aree, nomi, servizi spenti, tasselli in grigio); il pane della lente
+     (aqPunti) non si vede fuori dalla lente. Pannello in alto a destra; su telefono foglio dal basso a
+     tre gradini (chiuso: titolo, filtri e "Vicino a me"; aperto: tutto; scheda). */
+  body.lente-acqua #map .leaflet-tile-pane { filter: grayscale(1) contrast(0.9) brightness(1.06); opacity: 0.85; }
+  body.lente-acqua .leaflet-overlay-pane, body.lente-acqua .area-label,
+  body.lente-acqua .leaflet-servizi-pane, body.lente-acqua .leaflet-ciclabili-pane,
+  body.lente-acqua .leaflet-ingressoVelo-pane, body.lente-acqua .leaflet-ingressoOmbra-pane,
+  body.lente-acqua .leaflet-ingressoConfine-pane { visibility: hidden; }
+  body.lente-acqua .leaflet-overlay-pane * { pointer-events: none !important; }
+  body.lente-acqua #legend, body.lente-acqua #q15-toggle, body.lente-acqua #reset-view,
+  body.lente-acqua #servizi-panel { display: none; }
+  body:not(.lente-acqua) .leaflet-aqPunti-pane, body:not(.lente-acqua) .leaflet-aqSel-pane { display: none; }
+  #lente-acqua {
+    --aq-nasone: #1F6FB2; --aq-altra: #1F6FB2; --aq-casa: #0F8A8A;
+    position: absolute; top: 12px; right: 12px; z-index: 1000; width: 292px; max-width: calc(100% - 24px);
+    max-height: calc(100% - 200px); overflow-y: auto; overscroll-behavior: contain;
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 13px 14px 10px; text-wrap: pretty;
+  }
+  #lente-acqua[hidden] { display: none; }
+  #lente-acqua h2 { margin: 0 0 3px; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; color: var(--ink); }
+  #lente-acqua .aq-sotto { margin: 0 0 10px; font-size: 12px; line-height: 1.4; color: var(--muted); text-wrap: balance; }
+  #lente-acqua[aria-busy="true"] .aq-sotto::after { content: ""; display: inline-block; width: 9px; height: 9px; margin-left: 7px; vertical-align: -1px;
+    border: 2px solid var(--line); border-top-color: var(--amaranto); border-radius: 50%; animation: tp-gira 0.8s linear infinite; }
+  @media (prefers-reduced-motion: reduce) { #lente-acqua[aria-busy="true"] .aq-sotto::after { animation: none; } }
+  .aq-filtri { display: grid; gap: 2px; margin: 0 0 8px; }
+  .aq-filtro { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer; }
+  .aq-filtro input { margin: 0; width: 15px; height: 15px; flex: none; accent-color: var(--ink-soft); cursor: pointer; }
+  .aq-filtro input:focus-visible { outline: 2px solid var(--amaranto); outline-offset: 2px; }
+  .aq-nome { flex: 1 1 auto; min-width: 0; line-height: 1.25; }
+  .aq-nome small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
+  .aq-n { flex: none; font-size: 12px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .aq-segno { flex: none; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; }
+  .aq-s-nasone { background: var(--aq-nasone); border: 2px solid #FFFFFF; box-shadow: 0 0 0 1px var(--aq-nasone); }
+  .aq-s-altra { background: #FFFFFF; border: 2.5px solid var(--aq-altra); }
+  .aq-s-casa { width: 11px; height: 11px; margin: 0 0.5px; border-radius: 2px; background: var(--aq-casa); border: 2px solid #FFFFFF; box-shadow: 0 0 0 1px var(--aq-casa); transform: rotate(45deg); }
+  #lente-acqua .aq-fonte { margin: 4px 0 0; padding-top: 8px; border-top: 1px solid var(--line-soft); font-size: 11px; line-height: 1.4; color: var(--muted); }
+  /* La scheda prende il posto del pannello */
+  #lente-acqua.con-scheda > :not(#aq-scheda):not(#aq-maniglia) { display: none; }
+  #aq-scheda[hidden] { display: none; }
+  #aq-scheda { overflow-wrap: anywhere; }
+  #aq-scheda .tp-sotto { display: block; margin: 4px 0 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
+  .aq-righe { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--ink); }
+  .aq-righe p { margin: 0 0 4px; }
+  .aq-stato { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+  .aq-stato::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #2E8B57; }
+  .aq-stato.aq-nd::before { background: #A8A29C; }
+  .aq-vai { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin: 8px 0 0; padding: 0 14px; border-radius: 999px;
+    background: var(--amaranto); color: #FFFFFF; font-size: 13px; font-weight: 800; text-decoration: none; }
+  .aq-vai:hover { background: var(--amaranto-scuro); }
+  .aq-vai:focus-visible { outline: 2px solid var(--amaranto); outline-offset: 2px; }
+  .aq-nota { margin: 6px 0 0; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
+  .aq-vic-tipo { flex: none; width: 10px; height: 10px; margin-top: 3px; }
+  #aq-scheda .tp-vic-testa { align-items: flex-start; }
+  #att-acqua { display: none; }
+  body.lente-acqua #att-acqua { display: inline; }
+  body.lente-acqua #att-quartieri { display: none; }
+  @media (max-width: 1099px) { #lente-acqua { top: 58px; max-height: calc(100% - 246px); } }
+  @media (max-width: 720px), (max-height: 500px) and (pointer: coarse) {
+    body.lente-acqua #cartiglio { display: none; }
+    #lente-acqua {
+      display: flex; flex-direction: column; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none;
+      height: var(--aq-peek, 170px); max-height: calc(100% - 150px); overflow: hidden; z-index: 1105;
+      padding: 22px 16px calc(14px + env(safe-area-inset-bottom)); border: none; border-radius: 16px 16px 0 0;
+      box-shadow: 0 -12px 40px oklch(0.24 0.04 25 / 0.22); transition: height 0.28s var(--ease);
+    }
+    #lente-acqua > * { flex: 0 0 auto; }
+    #lente-acqua[data-gradino="aperto"] { height: min(78dvh, calc(100% - 150px)); overflow-y: auto; overscroll-behavior: contain; }
+    #lente-acqua[data-gradino="scheda"] { height: auto; max-height: min(55dvh, calc(100% - 150px)); overflow-y: auto; overscroll-behavior: contain; }
+    #lente-acqua > #aq-maniglia {
+      position: sticky; top: -22px; left: auto; transform: none; order: -1; flex: 0 0 22px; align-self: stretch;
+      width: auto; margin: -22px -16px 0; border-radius: 16px 16px 0 0; background: var(--panel); z-index: 2;
+    }
+    #lente-acqua h2 { font-size: 15.5px; }
+    #lente-acqua[data-gradino="chiuso"] { cursor: pointer; }
+    #lente-acqua[data-gradino="chiuso"] > .aq-sotto { display: none; }
+    /* foglio chiuso: i tre filtri su una riga, senza sottotitoli ne' numeri */
+    #lente-acqua[data-gradino="chiuso"] .aq-filtri { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+    #lente-acqua[data-gradino="chiuso"] .aq-nome small, #lente-acqua[data-gradino="chiuso"] .aq-n { display: none; }
+    .aq-filtro { min-height: 40px; }
+    .aq-filtro input { width: 18px; height: 18px; }
+    #lente-acqua .tp-vicino-btn { min-height: 44px; font-size: 14px; }
+    .aq-vai { min-height: 44px; font-size: 14px; }
+    #lente-acqua .aq-fonte { font-size: 10.5px; }
+  }
+  .aq-m-casa-box { display: flex; align-items: center; justify-content: center; background: none; border: 0; }
+  .aq-m-casa { display: block; box-sizing: border-box; border-radius: 2px; background: #0F8A8A; border: 2px solid #FFFFFF;
+    box-shadow: 0 0 0 1px #0F8A8A, 0 1px 3px oklch(0.2 0.02 250 / 0.35); transform: rotate(45deg); }
 
   /* ---------- Lente Trasporti: rete, copertura e orari programmati ----------
      Mappa pulita come Ciclabili (aree, nomi, servizi spenti, tasselli in grigio); i pane della
@@ -2095,7 +2188,9 @@
     body:not(.lenti-coperte) #lenti { transition: opacity .2s var(--ease), visibility 0s; }
     body.vista-3d-on #lenti { z-index: 1056; }
     #lenti .lenti-etichetta { display: none; }
-    #lenti button { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 0 6px; font-size: 13px; }
+    /* Cinque lenti su una riga anche a 320 px: larghezza dal testo, carattere e margini che
+       scendono con lo schermo (mai a capo, mai tagliate). */
+    #lenti button { flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 0 clamp(2px, 0.9vw, 6px); font-size: clamp(11.5px, 3.6vw, 13px); }
     /* Risultati della ricerca: aree e vie, sotto la barra, a tutta larghezza. */
     #cerca-risultati {
       display: none; position: absolute; left: 0; right: 0; top: 52px; max-height: min(60vh, 440px); overflow-y: auto;
@@ -2925,7 +3020,7 @@
   <main id="map-wrap">
     <div id="map"></div>
     <!-- Lenti: cosa mostra la 2D (vaiLente nello script). L'etichetta si vede solo su desktop largo. -->
-    <div id="lenti" role="group" aria-label="Cosa vuoi vedere"><span class="lenti-etichetta" aria-hidden="true">Cosa vuoi vedere</span><button type="button" data-lente="quartieri" aria-pressed="true">Quartieri</button><button type="button" data-lente="15" aria-pressed="false">15 minuti</button><button type="button" data-lente="ciclabili" aria-pressed="false">Ciclabili</button><button type="button" data-lente="trasporti" aria-pressed="false">Trasporti</button></div>
+    <div id="lenti" role="group" aria-label="Cosa vuoi vedere"><span class="lenti-etichetta" aria-hidden="true">Cosa vuoi vedere</span><button type="button" data-lente="quartieri" aria-pressed="true">Quartieri</button><button type="button" data-lente="15" aria-pressed="false">15 minuti</button><button type="button" data-lente="ciclabili" aria-pressed="false">Ciclabili</button><button type="button" data-lente="trasporti" aria-pressed="false">Trasporti</button><button type="button" data-lente="acqua" aria-pressed="false">Acqua</button></div>
     <button id="drawer-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Apri o chiudi l'elenco">&#9776; Elenco</button>
 
     <button id="reset-view" type="button">&#8592;&nbsp; Vista d'insieme</button>
@@ -3055,6 +3150,21 @@
       <div id="tp-scheda" role="region" aria-labelledby="tp-scheda-titolo" hidden></div>
     </section>
 
+    <!-- Lente Acqua: fontanelle e case dell'acqua (script: blocco "Lente Acqua"). -->
+    <section id="lente-acqua" role="region" aria-label="Acqua da bere" data-gradino="chiuso" hidden>
+      <button type="button" class="foglio-maniglia" id="aq-maniglia" aria-controls="lente-acqua" aria-expanded="false" aria-label="Apri il pannello dell'acqua"></button>
+      <h2>Acqua</h2>
+      <p class="aq-sotto">Dove bere a Roma, dalle fontanelle e dalle case dell'acqua</p>
+      <div class="aq-filtri" id="aq-filtri" role="group" aria-label="Cosa mostrare sulla mappa">
+        <label class="aq-filtro"><input type="checkbox" data-aq="nasoni" checked><span class="aq-segno aq-s-nasone" aria-hidden="true"></span><span class="aq-nome">Nasoni</span><span class="aq-n" id="aq-n-nasoni"></span></label>
+        <label class="aq-filtro"><input type="checkbox" data-aq="altre" checked><span class="aq-segno aq-s-altra" aria-hidden="true"></span><span class="aq-nome">Altre fontanelle<small>colonne, a muro, monumentali</small></span><span class="aq-n" id="aq-n-altre"></span></label>
+        <label class="aq-filtro"><input type="checkbox" data-aq="casette" checked><span class="aq-segno aq-s-casa" aria-hidden="true"></span><span class="aq-nome">Case dell'acqua</span><span class="aq-n" id="aq-n-casette"></span></label>
+      </div>
+      <button type="button" class="tp-vicino-btn" id="aq-vicino"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg>Vicino a me</button>
+      <p class="aq-fonte" id="aq-fonte">Roma Capitale, geoportale; impianti gestiti da Acea ATO 2</p>
+      <div id="aq-scheda" role="region" aria-labelledby="aq-scheda-titolo" hidden></div>
+    </section>
+
     <div id="servizi-panel" hidden>
       <button type="button" class="foglio-maniglia" id="servizi-maniglia" aria-label="Chiudi i servizi"></button>
       <div id="servizi-panel-head" role="button" tabindex="0" aria-expanded="true"><span>Servizi</span><span class="sp-dove" id="servizi-dove"></span><span class="caret">&#9660;</span></div>
@@ -3141,12 +3251,14 @@
     <div class="ab-fonti">
       <div class="ab-fonti-t">Fonti</div>
       <p>Dati: Roma Capitale, geoportale GeoRoma, scaricati a ottobre 2026: deliberazione n. 150/2026 (aree), stradario, Piano dei Servizi, servizi educativi 2025/26, numeri civici. Dati aperti (art. 52, comma 2, del CAD); dove la licenza &egrave; dichiarata &egrave; la <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
-      <p>&copy; OpenStreetMap contributors (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>): mappa di base, confini dei municipi, posizione di alcuni pronto soccorso, stazioni della metro, fermate del tram, stazioni dei treni, piste ciclabili e reti dei 15 minuti a piedi e in bici. Le reti sono database derivati da OpenStreetMap, sotto la stessa licenza: il metodo per rifarle &egrave; nel repository del progetto.</p>
+      <p>&copy; OpenStreetMap contributors (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>): mappa di base, confini dei municipi, posizione di alcuni pronto soccorso, stazioni della metro, fermate del tram, stazioni dei treni, opere di street art, bagni pubblici, piste ciclabili e reti dei 15 minuti a piedi e in bici. Le reti sono database derivati da OpenStreetMap, sotto la stessa licenza: il metodo per rifarle &egrave; nel repository del progetto.</p>
       <p>Mappa di base in 3D: tessere vettoriali di <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> (dati OpenStreetMap, schema <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>), con lo stile OSM Liberty adattato da noi (disegno <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>).</p>
       <p>Farmacie: anagrafe del Ministero della Salute (<a href="https://www.dati.gov.it/iodl/2.0/" target="_blank" rel="noopener">IODL 2.0</a>) al 30/10/2026, solo quelle attive, con le posizioni dai numeri civici di Roma Capitale. Ministero dell'Istruzione e del Merito (<a href="https://www.dati.gov.it/iodl/2.0/" target="_blank" rel="noopener">IODL 2.0</a>): anagrafe delle scuole statali e paritarie, a.s. 2026/27. Case della comunit&agrave;: monitoraggio AGENAS al 31/12/2025. Pronto soccorso: elenco della Regione Lazio.</p>
       <p id="fonte-pronto-soccorso">Persone in attesa nei pronto soccorso: report &laquo;Pronto Soccorso - Accessi in tempo reale&raquo; della Regione Lazio, letto dal vivo circa una volta al minuto e mai salvato. Il report non dichiara una licenza: lo usiamo citando la fonte. &Egrave; la versione aggiornata del dataset &laquo;Pronto Soccorso - Accessi in tempo reale&raquo; di dati.lazio.it (<a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>).</p>
       <p id="fonte-copertura">15 minuti: abitanti da GHS-POP 2025, Commissione europea, Joint Research Centre (<a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>), sommati per esagoni di 250 metri.</p>
       <p id="fonte-ciclabili">Ciclabili: il Biciplan di Roma Servizi per la Mobilit&agrave;, stato a febbraio 2025. La licenza non &egrave; dichiarata e lo usiamo con l'attribuzione. Il piano non risulta ancora approvato con una delibera. Le piste datate fino al 2022 vengono dallo strato di gennaio 2023, sempre di Roma Servizi per la Mobilit&agrave; (<a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>). I chilometri di rete dal 2008 al 2024 sono di ISTAT, Dati ambientali nelle citt&agrave; (<a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>), riportati senza modifiche. Lo stato aggiornato e le piste dal 2023 al 2025 vengono da OpenStreetMap (ODbL).</p>
+      <p id="fonte-acqua">Acqua: fontanelle e case dell'acqua dal geoportale di Roma Capitale, livelli delle fontanelle (tipo e stato) e delle case dell'acqua; gli impianti sono gestiti da Acea ATO 2. Dati aperti: riuso consentito ai sensi dell'art. 52, comma 2, del CAD (D.Lgs. 82/2005), con citazione della fonte. Lo stato della fontanella è quello scritto dal Comune: una fontanella segnata attiva può essere chiusa per lavori. La data dei dati è nella lente.</p>
+      <p id="fonte-rifiuti">Rifiuti: centri di raccolta AMA, contenitori AMA per gli abiti usati e punti di raccolta dei farmaci scaduti, dal geoportale di Roma Capitale (dicembre 2026), con le stesse condizioni d'uso. Tolti i punti lontani dalla via del loro indirizzo. Orari e materiali accettati sono sul sito di AMA. Bagni pubblici: solo quelli gratuiti e aperti a tutti in OpenStreetMap, controllati uno per uno a dicembre 2026; può capitare di trovarli chiusi.</p>
       <p id="fonte-trasporti">Trasporti: linee, fermate e orari di bus, tram e metro dal GTFS di Roma Servizi per la Mobilit&agrave; e Roma Capitale (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-SA 4.0</a>); autobus Cotral, Metromare e Roma-Viterbo dal GTFS di Cotral, che non dichiara una licenza: li usiamo con l'attribuzione e solo il tratto dentro Roma. Ferrovie regionali da OpenStreetMap (ODbL). La copertura per area usa anche gli abitanti di GHS-POP (JRC, Commissione europea, <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>). Gli orari sono quelli programmati dei feed, al minuto, per oggi e i prossimi giorni; alle fermate intermedie li stima il feed stesso. Non sono passaggi in tempo reale: ritardi e corse saltate non ci sono. La data dei dati è scritta nella lente; quando gli orari non sono aggiornati la lente li nasconde e restano linee e fermate. Per i treni regionali senza orari aperti vale l'orario del gestore.</p>
       <p>Dati rielaborati: geometrie semplificate, accorpamenti, geocodifica.</p>
       <p>Software: Leaflet (<a href="leaflet-LICENSE.txt" target="_blank" rel="noopener">BSD-2</a>); vista 3D, MapLibre GL (<a href="3d/LICENSE-maplibre-gl.txt" target="_blank" rel="noopener">BSD-3</a>); carattere Montserrat (<a href="OFL.txt" target="_blank" rel="noopener">SIL OFL 1.1</a>).</p>
@@ -3225,6 +3337,10 @@
   // genere: "m"/"f" per "Nessuno/Nessuna", "Il piu' vicino/La piu' vicina".
   // maiIlPiuVicino: si mostra solo se a portata, mai proposta come la piu' vicina
   // (pronto soccorso specialistici e pediatrici: non sono quelli di quartiere).
+  // spenta: parte spenta nel pannello Servizi (le fontanelle sono migliaia: coprirebbero
+  // gli altri servizi dell'area); fuori15: non entra nei 15 minuti (il "piu' vicino"
+  // sarebbe sempre un nasone). Le due dell'acqua hanno anche la lente Acqua. Anche i
+  // rifiuti partono spenti e restano fuori dai 15 minuti: servono quando li cerchi.
   var ICONE_SVG = /*<<ICONE_SERVIZI>>*/;
   var SERVIZI_GRUPPI = [
     { chiave: "scuole",    etichetta: "Scuole" },
@@ -3232,7 +3348,9 @@
     { chiave: "verde",     etichetta: "Verde e sport" },
     { chiave: "cultura",   etichetta: "Cultura" },
     { chiave: "quartiere", etichetta: "Vita di quartiere" },
-    { chiave: "trasporti", etichetta: "Trasporti" }
+    { chiave: "trasporti", etichetta: "Trasporti" },
+    { chiave: "acqua",     etichetta: "Acqua" },
+    { chiave: "rifiuti",   etichetta: "Rifiuti" }
   ];
   var SERVIZI_CATEGORIE = [
     { chiave: "nido",                          gruppo: "scuole",    genere: "m", etichetta: "Nidi",                          singolare: "Nido" },
@@ -3254,9 +3372,15 @@
     { chiave: "street_art",                    gruppo: "cultura",   genere: "f", etichetta: "Street art",                    singolare: "Opera di street art" },
     { chiave: "mercati",                       gruppo: "quartiere", genere: "m", etichetta: "Mercati",                       singolare: "Mercato" },
     { chiave: "centri_anziani",                gruppo: "quartiere", genere: "m", etichetta: "Centri anziani",                singolare: "Centro anziani" },
+    { chiave: "bagni",                         gruppo: "quartiere", genere: "m", etichetta: "Bagni pubblici",                singolare: "Bagno pubblico", spenta: true, fuori15: true },
     { chiave: "metro",                         gruppo: "trasporti", genere: "f", etichetta: "Stazioni della metro",          singolare: "Stazione della metro" },
     { chiave: "tram",                          gruppo: "trasporti", genere: "f", etichetta: "Fermate del tram",              singolare: "Fermata del tram" },
-    { chiave: "treno",                         gruppo: "trasporti", genere: "f", etichetta: "Stazioni dei treni",            singolare: "Stazione dei treni" }
+    { chiave: "treno",                         gruppo: "trasporti", genere: "f", etichetta: "Stazioni dei treni",            singolare: "Stazione dei treni" },
+    { chiave: "fontanelle",                    gruppo: "acqua",     genere: "f", etichetta: "Fontanelle",                    singolare: "Fontanella", spenta: true, fuori15: true },
+    { chiave: "casette_acqua",                 gruppo: "acqua",     genere: "f", etichetta: "Case dell'acqua",               singolare: "Casa dell'acqua", spenta: true, fuori15: true },
+    { chiave: "centri_raccolta",               gruppo: "rifiuti",   genere: "m", etichetta: "Centri di raccolta AMA",        singolare: "Centro di raccolta AMA", spenta: true, fuori15: true },
+    { chiave: "abiti_usati",                   gruppo: "rifiuti",   genere: "m", etichetta: "Contenitori abiti usati",       singolare: "Contenitore abiti usati", spenta: true, fuori15: true },
+    { chiave: "farmaci_scaduti",               gruppo: "rifiuti",   genere: "m", etichetta: "Punti raccolta farmaci",        singolare: "Punto raccolta farmaci", spenta: true, fuori15: true }
   ];
   var SERVIZI_PER_CHIAVE = {};
   SERVIZI_CATEGORIE.forEach(function (c) { SERVIZI_PER_CHIAVE[c.chiave] = c; });
@@ -3392,7 +3516,9 @@
     // dentro la lente Ciclabili la riga elenca le tre fonti dei numeri (la scelta e' di CSS: body.lente-ciclabili)
     '<span id="att-ciclabili">Progetto indipendente &middot; <button type="button" id="att-dati-cicl">Dati e fonti</button> &middot; &copy;&nbsp;<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &middot; <a href="https://romamobilita.it/" target="_blank" rel="noopener">Roma Servizi per la Mobilit&agrave;</a> &middot; <a href="https://www.istat.it/note-legali/" target="_blank" rel="noopener">ISTAT</a></span>' +
     // nella lente Trasporti: le fonti di linee e fermate (Roma Servizi per la Mobilita', Cotral, OpenStreetMap)
-    '<span id="att-trasporti">Progetto indipendente &middot; <button type="button" id="att-dati-tp">Dati e fonti</button> &middot; &copy;&nbsp;<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &middot; <a href="https://romamobilita.it/" target="_blank" rel="noopener">Roma Servizi per la Mobilit&agrave;</a> &middot; <a href="https://cotralspa.it/open-data/" target="_blank" rel="noopener">Cotral</a></span>';
+    '<span id="att-trasporti">Progetto indipendente &middot; <button type="button" id="att-dati-tp">Dati e fonti</button> &middot; &copy;&nbsp;<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &middot; <a href="https://romamobilita.it/" target="_blank" rel="noopener">Roma Servizi per la Mobilit&agrave;</a> &middot; <a href="https://cotralspa.it/open-data/" target="_blank" rel="noopener">Cotral</a></span>' +
+    // nella lente Acqua: fontanelle e case dell'acqua del geoportale di Roma Capitale (impianti Acea ATO 2)
+    '<span id="att-acqua">Progetto indipendente &middot; <button type="button" id="att-dati-aq">Dati e fonti</button> &middot; &copy;&nbsp;<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &middot; <a href="https://geoportale.comune.roma.it/" target="_blank" rel="noopener">Roma Capitale</a></span>';
 
   L.control.scale({ position: "bottomright", imperial: false, maxWidth: 130 }).addTo(map);
 
@@ -3932,7 +4058,7 @@
   // --- Selezione ---
   function selezionaEntry(entry, daLista, senzaZoom) {
     // Ciclabili e Trasporti non hanno schede d'area: un'area scelta (elenco, ricerca) riporta a Quartieri.
-    if (lente === "ciclabili" || lente === "trasporti") vaiLente("quartieri", { silenzioso: true });
+    if (lente === "ciclabili" || lente === "trasporti" || lente === "acqua") vaiLente("quartieri", { silenzioso: true });
     if (selectedLayer && selectedLayer !== entry.layer) { quartieriLayer.resetStyle(selectedLayer); applicaRetino(selectedLayer, selectedEntry.feature.properties); }
     selectedLayer = entry.layer; selectedEntry = entry;
     chiudiTooltipAree();
@@ -3990,7 +4116,7 @@
     aggiornaReset();
     // Scheda chiusa: l'hash di area o via non deve riaprirla a un ricaricamento.
     // Diventa quello della lente accesa; un hash di lente non si tocca (ci si arriva da un link).
-    if (history.replaceState && !(q15 && q15.attivo) && !presentazioneOn && !presentazioneUscendoDaHash && !/^#(15=|3d(\/|$)|presentazione$|copertura$|ciclabili(=|$)|trasporti(=|$))/.test(location.hash) && location.hash && !lenteChiudendo)
+    if (history.replaceState && !(q15 && q15.attivo) && !presentazioneOn && !presentazioneUscendoDaHash && !/^#(15=|3d(\/|$)|presentazione$|copertura$|ciclabili(=|$)|trasporti(=|$)|acqua(=|$))/.test(location.hash) && location.hash && !lenteChiudendo)
       history.replaceState(null, "", hashLente() || location.pathname + location.search);
   }
 
@@ -4106,6 +4232,7 @@
       if (/^3d\/municipio-/.test(h)) return "municipio";
       if (/^ciclabili(=|$)/.test(h)) return "ciclabili";
       if (/^trasporti(=|$)/.test(h)) return "trasporti";
+      if (/^acqua(=|$)/.test(h)) return "acqua";
       if (/^3d\/./.test(h) || (h && !/^(3d|copertura|presentazione)$/.test(h))) return "area";
       return "pagina";
     }
@@ -4556,7 +4683,7 @@
 
   function mostraVia(v) {
     // Come per le aree: la via si apre in Quartieri (prima, perche' vaiLente chiude la via aperta).
-    if (lente === "ciclabili" || lente === "trasporti") vaiLente("quartieri", { silenzioso: true });
+    if (lente === "ciclabili" || lente === "trasporti" || lente === "acqua") vaiLente("quartieri", { silenzioso: true });
     var gen = {};
     viaAttiva = { via: v, gen: gen };
     var prima = areaDiRiferimento(v);
@@ -4855,6 +4982,8 @@
   if (attDatiCicl) attDatiCicl.addEventListener("click", apriAbout);
   var attDatiTp = document.getElementById("att-dati-tp");
   if (attDatiTp) attDatiTp.addEventListener("click", apriAbout);
+  var attDatiAq = document.getElementById("att-dati-aq");
+  if (attDatiAq) attDatiAq.addEventListener("click", apriAbout);
   document.getElementById("about-close").addEventListener("click", chiudiAbout);
   scrim.addEventListener("click", function (e) { if (e.target === scrim) chiudiAbout(); });
   trappolaTab(aboutPanel);
@@ -4994,6 +5123,7 @@
       if (!e) { avviso("Sei fuori dal territorio di Roma."); return; }
       if (q15.attivo) { q15Piazza(ll, true); return; }
       if (lente === "trasporti" && tp.pronto && tp.vista === "rete") { tpApriVicino(ll); return; }
+      if (lente === "acqua" && aq.pronto) { aqApriVicino(ll); return; }
       posizioneTrovata(e, ll);
     }, function (err) {
       traccia("dove-sono", { esito: err && err.code === 1 ? "negato" : "errore" });
@@ -6080,7 +6210,7 @@
       q15.basi = Promise.all([caricaServizi(), q15Json(conVersione("servizi/parchi-bordo.json", "servizi"))]).then(function (r) {
         if (!r[0]) throw new Error("servizi non disponibili");
         // Stessi punti del focus: t = categoria del registro, s = stato (attiva/prevista).
-        q15.servizi = serviziDati.filter(function (p) { return SERVIZI_PER_CHIAVE[p.props.categoria]; }).map(function (p) {
+        q15.servizi = serviziDati.filter(function (p) { var c = SERVIZI_PER_CHIAVE[p.props.categoria]; return c && !c.fuori15; }).map(function (p) {
           return { t: p.props.categoria, n: p.props.nome, i: p.props.indirizzo, d: p.props.dettaglio,
                    s: p.props.prevista ? "prevista" : "attiva", lat: p.latlng.lat, lon: p.latlng.lng, p: p.props };
         });
@@ -6787,7 +6917,7 @@
     // I poligoni gestiscono il loro tocco prima che risalga alla mappa.
     // Nella lente Ciclabili il tocco sullo sfondo apre o chiude la scheda di una pista:
     // la selezione resta dov'e'.
-    else if (ev.sourceTarget === map && lente !== "ciclabili" && lente !== "trasporti") tornaDaFuoriFocus(ev.latlng);
+    else if (ev.sourceTarget === map && lente !== "ciclabili" && lente !== "trasporti" && lente !== "acqua") tornaDaFuoriFocus(ev.latlng);
   });
   registraStrato(50, function () { return q15.attivo && !tourAttivo(); }, function () { q15Disattiva(); });
 
@@ -6894,7 +7024,7 @@
   //     (accendi subito, se la lente e' gia' accesa quando ci si aggancia).
   // ====================================================================
   var lente = "quartieri";
-  var LENTI_HASH = { quartieri: "", "15": "copertura", ciclabili: "ciclabili", trasporti: "trasporti" };
+  var LENTI_HASH = { quartieri: "", "15": "copertura", ciclabili: "ciclabili", trasporti: "trasporti", acqua: "acqua" };
   var agganciLente = {};
   var lentiEl = document.getElementById("lenti");
   // Senza le piste del Biciplan costruite (VERSIONI.biciplan vuoto) la lente Ciclabili non si offre.
@@ -9183,6 +9313,26 @@
     return '<table class="tp-orario tp-orario-fermata"><caption class="bp-sr">' + escapeHtml("Orari di tutte le linee " + tpFraseGiorno(D, ad) + ", minuti con la sigla della linea") +
       "</caption>" + righe + "</table>";
   }
+  // Orari scaduti: senza tabellone, gli arrivi dal vivo della fermata da soli (come in Vicino a te),
+  // un arrivo per mezzo, i primi otto. "" con i mezzi dal vivo spenti; se il ponte non risponde lo dice.
+  function tpSoloVivoFermata(st) {
+    var fe = vv.fermata;
+    if (!vvVisibile()) return "";
+    if (vv.errore || (fe && fe.i === st.i && fe.err)) return '<p class="tp-nota"><b class="tp-vivo-giu">Dati dal vivo non disponibili</b></p>';
+    if (!vvLive() || !fe || fe.i !== st.i) return '<p class="tp-nota">Carico gli arrivi dal vivo</p>';
+    var ora = vvOraServer(), visti = {};
+    var righe = fe.a.filter(function (r) {
+      var k = r[1] + "|" + r[5];
+      if (r[3] < ora - 30 || visti[k]) return false;
+      return (visti[k] = true);
+    }).sort(function (a, b) { return a[3] - b[3]; }).slice(0, 8);
+    if (!righe.length) return '<p class="tp-ore-vuoto">Nessun mezzo tracciato in arrivo</p>';
+    return '<p class="tp-nota"><b>In arrivo</b>, <span class="tp-dalvivo">dal vivo</span> i mezzi tracciati</p><div class="tp-qui tp-vic-vivo">' + righe.map(function (r) {
+      var l = tp.perId[r[1]], n = Math.round((r[3] - ora) / 60), quando = n <= 0 ? "in arrivo" : n + " min";
+      return "<span>" + (l ? '<button type="button" data-linea="' + l.i + '" aria-label="' + escapeHtml(tpNomeLinea(l) + ", " + quando + ": apri la linea") + '">' + tpBollino(l) + "</button>" :
+        escapeHtml(r[1]) + " ") + quando + "</span>";
+    }).join("") + "</div>";
+  }
   function tpRenderFermata(st, tipo) {
     var f = tp.fermate[st.i], ad = tpAdesso(), D = tpGiornoOra(ad);
     var giorno = f.passa.filter(function (x) { return x.l.k !== "nott"; }), notte = f.passa.filter(function (x) { return x.l.k === "nott"; });
@@ -9191,7 +9341,7 @@
     var h = tpTesta(escapeHtml(f.nome), escapeHtml(sotto));
     if (!st.mostra) st.mostra = TP_TAB_PRIME;
     if (f.stato !== "attiva") h += '<p class="tp-sotto">' + escapeHtml(f.stato === "sospesa" ? "Stazione sospesa" : "Stazione chiusa") + "</p>";
-    if (orari && !D) h += '<p class="tp-avviso">' + escapeHtml(tpTestoScaduti()) + "</p>";
+    if (orari && !D) h += '<p class="tp-avviso">' + escapeHtml(tpTestoScaduti()) + "</p>" + tpSoloVivoFermata(st);
     else if (orari) {
       h += tpGiorniHtml(ad);
       h += '<p class="tp-nota">' + (D === ad.data ? "<b>Prossime partenze</b>, sono le " + tpOra(ad.min) + ". " + vvFraseProgrammato(st) : "<b>Partenze di " + escapeHtml(tpDataGiorno(D)) + "</b>. " + TP_PROGRAMMATO) + "</p>";
@@ -10086,6 +10236,402 @@
   if (window.ResizeObserver) new ResizeObserver(function () { tpMisuraPeek(); }).observe(tpFiltriEl);
   window.addEventListener("resize", tpMisuraPeek);
   document.getElementById("tp-riprova").addEventListener("click", function () { vaiLente("trasporti"); });
+  // ====================================================================
+  // Lente Acqua: fontanelle (i nasoni e le altre) e case dell'acqua, da acqua/acqua.json
+  // (prepara_acqua.py, geoportale di Roma Capitale, impianti di Acea ATO 2). Mappa pulita come
+  // Trasporti; le fontanelle in un canvas (sono piu' di 3.000), le case dell'acqua come rombi; il
+  // tocco cerca il punto piu' vicino al dito. La scheda prende il posto del pannello. "Vicino a me"
+  // (e "Dove sono" con la lente aperta): i punti piu' vicini in linea d'aria; la posizione resta nel
+  // browser. Indirizzi: #acqua, #acqua=vicino (chiede la posizione), #acqua=punto:f<id> o c<id>.
+  // In 3D la lente resta Acqua (aggancio.js, "Lente Acqua in 3D"), col ponte acquaA3D.
+  // ====================================================================
+  var aqEl = document.getElementById("lente-acqua"), aqSchedaEl = document.getElementById("aq-scheda");
+  var aqManEl = document.getElementById("aq-maniglia"), aqFiltriEl = document.getElementById("aq-filtri");
+  var aqVicinoEl = document.getElementById("aq-vicino");
+  var aq = { d: null, pronto: false, caricando: null, punti: [], perChiave: {}, filtri: { nasoni: true, altre: true, casette: true },
+             scheda: null, storia: [], strati: null, sel: null, pos: null, foglio: { prima: "chiuso" } };
+  var AQ_VICINO_MAX = 5, AQ_VICINO_M = 800, AQ_VICINO_TITOLO = "Vicino a te";
+  var AQ_AVVISO = "Fontanelle e case dell'acqua non si sono caricate.";
+  // La lente nella 3D aperta (aggancio.js la riassegna): "strati", "sel", "vicino", "inquadra",
+  // "centro". Risponde true se la 3D se n'e' occupata.
+  var acquaA3D = function () { return false; };
+  if (!VERSIONI.acqua) lentiEl.querySelector('button[data-lente="acqua"]').hidden = true;
+
+  function aqCarica() {
+    if (aq.pronto) return Promise.resolve();
+    if (aq.caricando) return aq.caricando;
+    aq.caricando = q15Json(conVersione("acqua/acqua.json", "acqua")).then(function (d) {
+      aq.d = d;
+      aq.punti = [];
+      d.f.forEach(function (r) {
+        aq.punti.push({ k: "f" + r[0], g: r[1] === 0 ? "nasoni" : "altre", tipo: d.tipi[r[1]] || "Fontanella", nome: r[7] || "",
+                        attiva: r[4] === 1, lat: r[2], lon: r[3], area: r[5], mun: r[6] });
+      });
+      d.c.forEach(function (r) {
+        aq.punti.push({ k: "c" + r[0], g: "casette", tipo: "Casa dell'acqua", nome: "", indirizzo: r[1],
+                        attiva: true, lat: r[2], lon: r[3], area: r[4], mun: r[5] });
+      });
+      aq.perChiave = {};
+      aq.punti.forEach(function (p) { aq.perChiave[p.k] = p; });
+      var conte = { nasoni: 0, altre: 0, casette: 0 };
+      aq.punti.forEach(function (p) { conte[p.g]++; });
+      Object.keys(conte).forEach(function (g) { document.getElementById("aq-n-" + g).textContent = formattaNumero(conte[g]); });
+      aqCostruisciStrati();
+      aq.pronto = true;
+    });
+    aq.caricando.catch(function () { aq.caricando = null; });
+    return aq.caricando;
+  }
+  function aqVisibile(p) { return aq.filtri[p.g]; }
+  function aqNomePunto(p) { return p.nome || p.tipo; }
+  function aqNomeArea(p) {
+    var e = entryDiCodice(String(p.area)), n = e ? cmTitolo(e.feature.properties.denominazione) : "";
+    return (n ? n + ", " : "") + "Municipio " + p.mun;
+  }
+
+  // --- Strati in 2D: fontanelle nel canvas, case dell'acqua come rombi, selezione sopra -------
+  map.createPane("aqPunti");
+  map.getPane("aqPunti").style.zIndex = 450;
+  map.getPane("aqPunti").style.pointerEvents = "none";
+  map.createPane("aqCase");
+  map.getPane("aqCase").style.zIndex = 452;
+  map.getPane("aqCase").style.pointerEvents = "none";
+  map.createPane("aqSel");
+  map.getPane("aqSel").style.zIndex = 455;
+  map.getPane("aqSel").style.pointerEvents = "none";
+  function aqRaggio(z, nasone) {
+    var r = z <= 11 ? 1.6 : z <= 12 ? 2.2 : z <= 13 ? 2.8 : z <= 14 ? 3.4 : z <= 15 ? 4.2 : z <= 16 ? 5 : 6;
+    return nasone ? r : r + 0.6;
+  }
+  function aqStileFontanella(p, z) {
+    var nas = p.g === "nasoni";
+    return { radius: aqRaggio(z, nas), color: nas ? "#FFFFFF" : "#1F6FB2", weight: nas ? (z >= 14 ? 1.2 : 0.6) : (z >= 14 ? 2.2 : 1.5),
+             fillColor: nas ? "#1F6FB2" : "#FFFFFF", fillOpacity: 1, opacity: 1, interactive: false };
+  }
+  function aqIconaCasa(z) {
+    var s = z <= 11 ? 7 : z <= 12 ? 9 : z <= 14 ? 12 : 15;
+    return L.divIcon({ className: "aq-m-casa-box", html: '<span class="aq-m-casa" style="width:' + s + "px;height:" + s + 'px"></span>',
+                       iconSize: [s + 6, s + 6], iconAnchor: [(s + 6) / 2, (s + 6) / 2] });
+  }
+  function aqCostruisciStrati() {
+    var rend = L.canvas({ pane: "aqPunti", padding: 0.3 }), z = map.getZoom();
+    var fontanelle = L.layerGroup(), case_ = L.layerGroup(), perGruppo = { nasoni: [], altre: [], casette: [] };
+    // prima le altre fontanelle, poi i nasoni: i bordi bianchi delle altre restano visibili
+    aq.punti.filter(function (p) { return p.g === "altre"; }).concat(aq.punti.filter(function (p) { return p.g === "nasoni"; })).forEach(function (p) {
+      p.m = L.circleMarker([p.lat, p.lon], Object.assign({ renderer: rend }, aqStileFontanella(p, z)));
+      perGruppo[p.g].push(p.m);
+    });
+    aq.punti.forEach(function (p) {
+      if (p.g !== "casette") return;
+      p.m = L.marker([p.lat, p.lon], { pane: "aqCase", icon: aqIconaCasa(z), interactive: false, keyboard: false });
+      perGruppo.casette.push(p.m);
+    });
+    aq.strati = { rend: rend, gruppi: { nasoni: L.layerGroup(perGruppo.nasoni), altre: L.layerGroup(perGruppo.altre), casette: L.layerGroup(perGruppo.casette) }, z: z };
+    aq.sel = L.layerGroup();
+  }
+  function aqAggiornaStrati() {
+    if (!aq.strati) return;
+    var su = lente === "acqua";
+    aqRidimensiona();
+    ["altre", "nasoni", "casette"].forEach(function (g) {
+      var l = aq.strati.gruppi[g], vuoi = su && aq.filtri[g];
+      if (vuoi && !map.hasLayer(l)) l.addTo(map);
+      else if (!vuoi && map.hasLayer(l)) map.removeLayer(l);
+    });
+    if (su && !map.hasLayer(aq.sel)) aq.sel.addTo(map);
+    else if (!su && map.hasLayer(aq.sel)) map.removeLayer(aq.sel);
+    acquaA3D("strati", aq.filtri);
+  }
+  // le misure dei punti seguono lo zoom; fuori dalla lente si aggiornano al rientro (aqAggiornaStrati)
+  function aqRidimensiona() {
+    if (!aq.strati || lente !== "acqua") return;
+    var z = map.getZoom();
+    if (z === aq.strati.z) return;
+    aq.strati.z = z;
+    var icona = aqIconaCasa(z);
+    aq.punti.forEach(function (p) {
+      if (p.g === "casette") p.m.setIcon(icona);
+      else p.m.setStyle(aqStileFontanella(p, z)).setRadius(aqRaggio(z, p.g === "nasoni"));
+    });
+  }
+  map.on("zoomend", aqRidimensiona);
+  // Il punto acceso sotto il dito (o il mouse), entro tol px, o null.
+  function aqPuntoVicino(cp, tol) {
+    var meglio = null, dm = tol * tol, b = map.getBounds().pad(0.1);
+    aq.punti.forEach(function (p) {
+      if (!aqVisibile(p) || !b.contains([p.lat, p.lon])) return;
+      var q = map.latLngToContainerPoint([p.lat, p.lon]), dx = q.x - cp.x, dy = q.y - cp.y, d = dx * dx + dy * dy;
+      // a parita' di distanza vince la casa dell'acqua, che e' piu' rara
+      if (d < dm || (d === dm && p.g === "casette")) { dm = d; meglio = p; }
+    });
+    return meglio;
+  }
+  function aqSegnaSel(punti, pos) {
+    aq.sel.clearLayers();
+    (punti || []).forEach(function (p) {
+      aq.sel.addLayer(L.circleMarker([p.lat, p.lon], { pane: "aqSel", radius: 9, color: AMARANTO, weight: 3, fill: false, interactive: false }));
+    });
+    if (pos) aq.sel.addLayer(L.circleMarker(pos, { pane: "aqSel", radius: 7, color: "#FFFFFF", weight: 3, fillColor: "#2A6FDB", fillOpacity: 1, interactive: false }));
+  }
+
+  // --- Schede ----------------------------------------------------------
+  function aqTesta(titolo, sotto) {
+    var prima = aq.storia[aq.storia.length - 1];
+    return (prima ? '<button type="button" class="tp-indietro" data-aq-az="indietro"><span aria-hidden="true">&lsaquo;</span> ' + escapeHtml(AQ_VICINO_TITOLO) + "</button>" : "") +
+      '<div class="tp-testa"><h3 id="aq-scheda-titolo" tabindex="-1">' + escapeHtml(titolo) + '</h3><button type="button" class="tp-chiudi" data-aq-az="chiudi" aria-label="Chiudi la scheda">&times;</button></div>' +
+      (sotto ? '<p class="tp-sotto">' + escapeHtml(sotto) + "</p>" : "");
+  }
+  function aqMostraScheda(html, tipo) {
+    aqSchedaEl.innerHTML = html;
+    aqSchedaEl.hidden = false;
+    aqEl.classList.add("con-scheda");
+    aqVaiGradino("scheda");
+    aqEl.scrollTop = 0;
+    if (tipo) traccia("acqua-scheda", { tipo: tipo });
+    focalizza(document.getElementById("aq-scheda-titolo"));
+  }
+  function aqSegnoHtml(p) {
+    return '<span class="aq-segno aq-vic-tipo ' + (p.g === "nasoni" ? "aq-s-nasone" : p.g === "altre" ? "aq-s-altra" : "aq-s-casa") + '" aria-hidden="true"></span>';
+  }
+  function aqApriPunto(p, opz) {
+    opz = opz || {};
+    if (!p) return;
+    if (opz.daVicino && aq.scheda && aq.scheda.tipo === "vicino") aq.storia.push(aq.scheda);
+    else if (!opz.dallaPila) aq.storia = [];
+    aq.scheda = { tipo: "punto", p: p };
+    aqSegnaSel([p], aq.pos && aq.storia.length ? aq.pos : null);
+    acquaA3D("sel", { punti: [p], pos: aq.pos && aq.storia.length ? aq.pos : null });
+    var titolo = p.g === "casette" ? "Casa dell'acqua" : aqNomePunto(p);
+    var sotto = p.g === "casette" ? "" : p.nome ? p.tipo : "";
+    var righe = "";
+    if (p.g === "casette") righe += "<p>" + escapeHtml(p.indirizzo) + "</p>";
+    righe += "<p>" + escapeHtml(aqNomeArea(p)) + "</p>";
+    if (p.g !== "casette") righe += '<p><span class="aq-stato' + (p.attiva ? "" : " aq-nd") + '">' + (p.attiva ? "Attiva secondo il Comune" : "Stato non indicato dal Comune") + "</span></p>";
+    // la partenza e' la posizione di "Vicino a me" solo se e' di meno di 10 minuti fa
+    var recente = aq.pos && Date.now() - (aq.posT || 0) < 600000;
+    var dest = p.lat + "," + p.lon, da = recente ? aq.pos[0].toFixed(5) + "," + aq.pos[1].toFixed(5) : "";
+    var url = "https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=" + encodeURIComponent(da) + "%3B" + encodeURIComponent(dest);
+    var h = aqTesta(titolo, sotto) + '<div class="aq-righe">' + righe + "</div>" +
+      '<a class="aq-vai" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">Portami qui</a>' +
+      '<p class="aq-nota">Indicazioni a piedi su OpenStreetMap' + (da ? "" : ": metti da dove parti") + "</p>";
+    aqMostraScheda(h, opz.dallaPila ? "" : p.g);
+    aqScriviHash();
+    if (!opz.senzaVolo) {
+      if (!acquaA3D("centro", [p.lat, p.lon], 17)) {
+        var z = Math.max(map.getZoom(), 16);
+        if (opz.daVicino || !map.getBounds().pad(-0.15).contains([p.lat, p.lon]) || map.getZoom() < 15) map.setView([p.lat, p.lon], z, { animate: !menoMoto() });
+      }
+    }
+  }
+  function aqVicineA(lat, lon) {
+    var kx = 111320 * Math.cos(lat * Math.PI / 180), ky = 110540, out = [];
+    aq.punti.forEach(function (p) {
+      if (!aqVisibile(p)) return;
+      var dx = (p.lon - lon) * kx, dy = (p.lat - lat) * ky, d = Math.sqrt(dx * dx + dy * dy);
+      if (d <= AQ_VICINO_M) out.push({ p: p, d: d });
+    });
+    out.sort(function (a, b) { return a.d - b.d; });
+    return out.slice(0, AQ_VICINO_MAX);
+  }
+  function aqApriVicino(ll, opz) {
+    opz = opz || {};
+    aq.pos = [ll.lat, ll.lng];
+    aq.posT = Date.now();
+    aq.storia = [];
+    var st = aq.scheda = { tipo: "vicino", ll: [ll.lat, ll.lng], vic: aqVicineA(ll.lat, ll.lng) };
+    aqSegnaSel(st.vic.map(function (x) { return x.p; }), ll);
+    acquaA3D("vicino", ll, st.vic.map(function (x) { return x.p; }));
+    aqRenderVicino(st, opz.dallaPila ? "" : "vicino");
+    aqScriviHash();
+    if (opz.dallaPila) return;
+    var b = L.latLngBounds([ll]);
+    st.vic.forEach(function (x) { b.extend([x.p.lat, x.p.lon]); });
+    if (st.vic.length) { if (!acquaA3D("inquadra", b.pad(0.2))) map.fitBounds(b.pad(0.2), { maxZoom: 17, animate: !menoMoto(), paddingBottomRight: mqTelefonoOra() ? [0, Math.round(window.innerHeight * 0.45)] : [320, 0] }); }
+    else if (!acquaA3D("centro", [ll.lat, ll.lng], 16)) map.setView(ll, 16, { animate: !menoMoto() });
+  }
+  function aqRenderVicino(st, tipo) {
+    var h = aqTesta(AQ_VICINO_TITOLO, st.vic.length ? "Le più vicine, in linea d'aria" : "");
+    if (!st.vic.length) h += '<p class="tp-sotto">Nessuna fontanella o casa dell\u2019acqua entro ' + AQ_VICINO_M + " metri</p>";
+    else h += '<ul class="tp-vicine">' + st.vic.map(function (x) {
+      var m = Math.max(10, Math.round(x.d / 10) * 10), nome = x.p.g === "casette" ? "Casa dell'acqua" : aqNomePunto(x.p);
+      return '<li><button type="button" class="tp-vic" data-aq-az="punto" data-k="' + x.p.k + '" aria-label="' + escapeHtml(nome + ", a " + m + " metri: apri") +
+        '"><span class="tp-vic-testa">' + aqSegnoHtml(x.p) + "<b>" + escapeHtml(nome) + '</b><span class="tp-vic-dist">' + m + " m</span></span></button></li>";
+    }).join("") + "</ul>";
+    aqMostraScheda(h, tipo);
+  }
+  function aqChiudiScheda(senzaHash) {
+    var era = aq.scheda;
+    aq.scheda = null;
+    aq.storia = [];
+    aqSchedaEl.hidden = true;
+    aqSchedaEl.innerHTML = "";
+    aqEl.classList.remove("con-scheda");
+    if (aq.sel) aq.sel.clearLayers();
+    acquaA3D("sel", null);
+    aqVaiGradino(aq.foglio.prima || "chiuso");
+    if (!senzaHash) aqScriviHash();
+    if (era && !senzaHash) focalizza(aqVicinoEl);
+  }
+  aqSchedaEl.addEventListener("click", function (ev) {
+    var b = ev.target.closest && ev.target.closest("[data-aq-az]");
+    if (!b) return;
+    var az = b.getAttribute("data-aq-az");
+    if (az === "chiudi") aqChiudiScheda();
+    else if (az === "indietro") {
+      var prima = aq.storia.pop();
+      if (prima && prima.tipo === "vicino") aqApriVicino(L.latLng(prima.ll[0], prima.ll[1]), { dallaPila: true });
+      else aqChiudiScheda();
+    }
+    else if (az === "punto") aqApriPunto(aq.perChiave[b.getAttribute("data-k")], { daVicino: true });
+  });
+  registraStrato(57, function () { return lente === "acqua" && !!aq.scheda; }, function () { aqChiudiScheda(); });
+
+  // --- Filtri ----------------------------------------------------------
+  aqFiltriEl.addEventListener("change", function (ev) {
+    var t = ev.target;
+    if (!t || !t.getAttribute("data-aq")) return;
+    aq.filtri[t.getAttribute("data-aq")] = t.checked;
+    aqAggiornaStrati();
+    traccia("acqua-filtro", { cosa: t.getAttribute("data-aq"), acceso: t.checked ? "si" : "no" });
+  });
+
+  // --- Vicino a me ------------------------------------------------------
+  function aqCercaVicino() {
+    if (!navigator.geolocation) { traccia("acqua-vicino", { esito: "errore" }); avviso("Posizione non disponibile."); return; }
+    if (aqVicinoEl.getAttribute("aria-busy") === "true") return;
+    aqVicinoEl.setAttribute("aria-busy", "true");
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      aqVicinoEl.removeAttribute("aria-busy");
+      var ll = L.latLng(pos.coords.latitude, pos.coords.longitude);
+      if (!areaDelPunto(ll)) { traccia("acqua-vicino", { esito: "fuori" }); avviso("Sei fuori dal territorio di Roma."); return; }
+      traccia("acqua-vicino", { esito: "ok" });
+      if (lente === "acqua" && aq.pronto) aqApriVicino(ll);
+    }, function (err) {
+      aqVicinoEl.removeAttribute("aria-busy");
+      traccia("acqua-vicino", { esito: err && err.code === 1 ? "negato" : "errore" });
+      avviso(err && err.code === 1 ? "Permesso negato: attivalo nelle impostazioni del browser." : "Posizione non disponibile.");
+    }, { timeout: 10000, maximumAge: 30000 });
+  }
+  aqVicinoEl.addEventListener("click", aqCercaVicino);
+
+  // --- Tocco sulla mappa ------------------------------------------------
+  map.on("click", function (ev) {
+    if (lente !== "acqua" || !aq.pronto) return;
+    var p = aqPuntoVicino(ev.containerPoint, mqTelefonoOra() ? 18 : 10);
+    if (p) aqApriPunto(p, { senzaVolo: true });
+    else if (aq.scheda) aqChiudiScheda();
+  });
+  var aqPuntatore = { ev: null, raf: 0 };
+  if (conMouse) map.on("mousemove", function (ev) {
+    if (lente !== "acqua" || !aq.pronto) return;
+    aqPuntatore.ev = ev;
+    if (aqPuntatore.raf) return;
+    aqPuntatore.raf = requestAnimationFrame(function () {
+      aqPuntatore.raf = 0;
+      map.getContainer().style.cursor = aqPuntoVicino(aqPuntatore.ev.containerPoint, 8) ? "pointer" : "";
+    });
+  });
+
+  // --- Indirizzi --------------------------------------------------------
+  function aqHash() {
+    var st = aq.scheda;
+    return "#acqua" + (st && st.tipo === "punto" ? "=punto:" + st.p.k : st && st.tipo === "vicino" ? "=vicino" : "");
+  }
+  function aqScriviHash() {
+    if (lente !== "acqua" || !history.replaceState) return;
+    var h = aqHash();
+    // con la 3D aperta nella lente l'hash e' #3d/acqua[=...] (aggancio.js)
+    if (acquaA3D("hash", h) || document.body.classList.contains("vista-3d-on")) return;
+    if (location.hash !== h) history.replaceState(null, "", h);
+  }
+  // h senza il #: "acqua", "acqua=vicino", "acqua=punto:f123". Un punto che non c'e': avviso e #acqua.
+  function aqDaHash(h) {
+    var m = /^acqua=punto:([fc]\d+)$/.exec(h);
+    if (m) {
+      var p = aq.perChiave[m[1]];
+      if (p) { aqApriPunto(p); return; }
+      avviso("Questo punto non è sulla mappa dell'acqua.");
+      if (aq.scheda) aqChiudiScheda(true);
+      aqScriviHash();
+      return;
+    }
+    if (h === "acqua=vicino") { aqCercaVicino(); return; }
+    if (aq.scheda) aqChiudiScheda(true);
+    if (/^acqua=/.test(h)) { avviso("Il link dell'acqua non è valido."); aqScriviHash(); }
+  }
+
+  // --- Entrata e uscita -------------------------------------------------
+  registraLente("acqua", function () {
+    document.body.classList.add("lente-acqua");
+    aqEl.hidden = false;
+    aq.foglio.prima = "chiuso";
+    aqVaiGradino("chiuso");
+    if (!aq.pronto) aqEl.setAttribute("aria-busy", "true");
+    aqCarica().then(function () {
+      aqEl.removeAttribute("aria-busy");
+      if (lente !== "acqua") return;
+      aqAggiornaStrati();
+      aqDaHash(leggiHash().replace(/^3d\//, ""));
+      if (!/^#acqua(=|$)/.test(location.hash)) aqScriviHash();
+      aqMisuraPeek();
+    }, function () {
+      aqEl.removeAttribute("aria-busy");
+      if (lente !== "acqua") return;
+      avviso(AQ_AVVISO);
+      vaiLente("quartieri", { silenzioso: true });
+    });
+  }, function () {
+    if (aq.scheda) aqChiudiScheda(true);
+    document.body.classList.remove("lente-acqua");
+    aq.foglio.prima = "chiuso";
+    aqVaiGradino("chiuso");
+    aqEl.hidden = true;
+    aqAggiornaStrati();
+    map.getContainer().style.cursor = "";
+  });
+
+  // --- Il foglio del telefono (come Trasporti) ---------------------------
+  function aqGradino() { return aqEl.dataset.gradino || "chiuso"; }
+  function aqMisuraPeek() {
+    if (aqEl.hidden || aqGradino() !== "chiuso" || !mqTelefonoOra()) return;
+    var giu = parseFloat(getComputedStyle(aqEl).paddingBottom) || 14;
+    var h = aqVicinoEl.getBoundingClientRect().bottom - aqEl.getBoundingClientRect().top + aqEl.scrollTop + giu - 6;
+    if (h > 60) aqEl.style.setProperty("--aq-peek", Math.ceil(h) + "px");
+  }
+  function aqVaiGradino(g) {
+    aqEl.dataset.gradino = g;
+    aqManEl.setAttribute("aria-expanded", String(g !== "chiuso"));
+    aqManEl.setAttribute("aria-label", g === "chiuso" ? "Apri il pannello dell'acqua" : g === "scheda" ? "Chiudi la scheda" : "Abbassa il pannello dell'acqua");
+    if (g === "chiuso") { aqEl.scrollTop = 0; aqMisuraPeek(); }
+  }
+  function aqAbbassa() {
+    if (aq.scheda) { aq.foglio.prima = "chiuso"; aqChiudiScheda(); }
+    else aqVaiGradino("chiuso");
+  }
+  aqManEl.addEventListener("click", function () {
+    if (aqGradino() === "chiuso") aqVaiGradino("aperto"); else aqAbbassa();
+  });
+  gestiFoglio(aqEl, {
+    alto: function () { return aqGradino() !== "chiuso"; },
+    alza: function () { aqVaiGradino("aperto"); },
+    abbassa: aqAbbassa,
+    chiudi: function () {},
+    scorre: function () { return aqEl; }
+  });
+  aqEl.addEventListener("click", function (ev) {
+    if (!mqTelefonoOra() || aqGradino() !== "chiuso" || lente !== "acqua") return;
+    if (ev.target.closest && ev.target.closest("label, input, button, a")) return;
+    aqVaiGradino("aperto");
+  });
+  registraStrato(56, function () { return lente === "acqua" && !aq.scheda && aqGradino() === "aperto" && mqTelefonoOra(); }, function () {
+    var dentro = aqEl.contains(document.activeElement);
+    aqVaiGradino("chiuso");
+    aq.foglio.prima = "chiuso";
+    if (dentro) focalizza(aqManEl);
+  });
+  if (window.ResizeObserver) new ResizeObserver(function () { aqMisuraPeek(); }).observe(aqFiltriEl);
+  window.addEventListener("resize", aqMisuraPeek);
+
   // In 3D la lente resta Trasporti (aggancio.js, "Lente Trasporti in 3D"): pannello, foglio e schede
   // sono questi, sopra la 3D.
 
@@ -10140,7 +10686,7 @@
     STOP_MOVED: "Fermata spostata", NO_EFFECT: "Avviso", ACCESSIBILITY_ISSUE: "Problema di accessibilità" };
   var VV_RE_PALINA = /^[A-Za-z0-9-]{1,20}$/;
   var vv = {
-    acceso: false, mezzi: {}, lista: [], perLinea: {}, n: 0, t: 0, agg: 0, skew: 0, gen: 0, giro: 0, timer: 0, inVolo: false, uguali: 0,
+    acceso: false, mezzi: {}, lista: [], perLinea: {}, n: 0, t: 0, agg: 0, skew: 0, skewOk: false, gen: 0, giro: 0, timer: 0, inVolo: false, uguali: 0,
     errore: false, vecchio: false, raf: 0, sporco: false, muove: false, prossimo: 0, zoomando: false, salto: 0, forza: false,
     sel: null, avvisi: null, avvisiT: 0, avvisiVolo: null, avvisiErr: false, avvisiQ: "", pre: null,
     fermata: null, fermataVolo: -1, F: {}, sprite: {}, disegnati: [], richieste: 0, costo: [], etaTimer: 0
@@ -10386,7 +10932,11 @@
       if (!vvTesta(d) || !Array.isArray(d.m)) throw new Error("forma");
       vv.inVolo = false;
       var nuovo = d.t !== vv.t;
-      vv.skew = Date.now() / 1000 - d.agg;
+      // Una risposta dalla cache della CDN porta l'agg di quando e' stata fatta (fino a ~40 s prima):
+      // lo scarto vero e' il piu' piccolo visto. Puo' risalire di 1 s a giro, se l'orologio del telefono cambia.
+      var sk = Date.now() / 1000 - d.agg;
+      vv.skew = vv.skewOk ? Math.min(sk, vv.skew + 1) : sk;
+      vv.skewOk = true;
       vv.agg = d.agg;
       vv.errore = false;
       vv.vecchio = d.vecchio === true || d.agg - d.t > 150;
@@ -11729,6 +12279,7 @@
       var q15su = tel && q15p.classList.contains("visible") && getComputedStyle(q15p).display !== "none";
       var bpSu = tel && lente === "ciclabili" && !bpEl.hidden;   // il foglio della lente Ciclabili
       var tpSu = tel && lente === "trasporti" && !tpEl.hidden;   // il foglio della lente Trasporti
+      var aqSu = tel && lente === "acqua" && !aqEl.hidden;       // il foglio della lente Acqua
       b.classList.toggle("cornice-foglio", foglio);
       b.classList.toggle("cornice-scheda", scheda);
       var fondo = 0, alta = foglio, attrSu = 0;
@@ -11737,12 +12288,13 @@
         else if (scheda) { fondo = info.offsetHeight; alta = info.classList.contains("scheda-alta"); }
         else if (bpSu) { fondo = bpEl.offsetHeight; alta = bpEl.dataset.gradino === "aperto"; }
         else if (tpSu) { fondo = tpEl.offsetHeight; alta = tpEl.dataset.gradino === "aperto"; }
+        else if (aqSu) { fondo = aqEl.offsetHeight; alta = aqEl.dataset.gradino === "aperto"; }
         else if (getComputedStyle(cartiglioEl).display !== "none")
           fondo = cartiglioEl.offsetHeight + (parseFloat(getComputedStyle(cartiglioEl).bottom) || 26);
         // La scheda e il pannello dei 15 minuti stanno sul fondo, dove c'e' la riga
         // dell'attribuzione: la riga sale sopra di loro ("© OpenStreetMap" sempre visibile,
         // lo chiede la licenza) e il tasto posizione sopra la riga.
-        if (q15su || scheda || bpSu || tpSu) { attrSu = fondo; fondo += attribuzioneEl.offsetHeight; }
+        if (q15su || scheda || bpSu || tpSu || aqSu) { attrSu = fondo; fondo += attribuzioneEl.offsetHeight; }
       }
       // Anche sopra i fogli (Livelli, Servizi, scheda del servizio): la riga resta fra la barra
       // in alto e il foglio, che lascia il posto (max-height con --attr-h).
@@ -11775,9 +12327,10 @@
     osserva.observe(document.body, { attributes: true, attributeFilter: ["class"] });
     osserva.observe(bpEl, { attributes: true, attributeFilter: ["class", "hidden", "data-gradino"] });
     osserva.observe(tpEl, { attributes: true, attributeFilter: ["class", "hidden", "data-gradino"] });
+    osserva.observe(aqEl, { attributes: true, attributeFilter: ["class", "hidden", "data-gradino"] });
     if (window.ResizeObserver) {
       var ro = new ResizeObserver(aggiornaCornice);
-      ["info-panel", "q15-panel", "cartiglio", "lente-ciclabili", "lente-trasporti", "livelli-foglio", "servizi-panel", "scheda-servizio", "attribution"].forEach(function (id) { ro.observe(document.getElementById(id)); });
+      ["info-panel", "q15-panel", "cartiglio", "lente-ciclabili", "lente-trasporti", "lente-acqua", "livelli-foglio", "servizi-panel", "scheda-servizio", "attribution"].forEach(function (id) { ro.observe(document.getElementById(id)); });
     }
   })();
   collocaCornice();
@@ -11829,6 +12382,23 @@
     requestAnimationFrame(su);
     if (document.readyState !== "complete") window.addEventListener("load", function () { setTimeout(su, 0); }, { once: true });
   }
+  // Il documento non deve scorrere mai (body a 100dvh, overflow hidden), ma il fuoco su un campo puo'
+  // farlo salire (su telefono "Cerca fermata o linea" spostava tutto di ~270 px: spariti titolo,
+  // ricerca e lenti, una fascia vuota sotto) e il browser ricordava lo scorrimento anche al
+  // ricaricamento. Si torna in cima quando scorre senza tastiera aperta e quando un campo perde il
+  // fuoco; mai mentre un campo ha il fuoco o la tastiera e' aperta, per non coprire il campo.
+  (function () {
+    try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
+    function inCima() { if (window.scrollY || window.scrollX) window.scrollTo(0, 0); }
+    function tastiera() { var v = window.visualViewport; return !!v && v.height < window.innerHeight * 0.85; }
+    function campo(el) { return !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT"); }
+    window.addEventListener("scroll", function () { if (!tastiera() && !campo(document.activeElement)) inCima(); }, { passive: true });
+    document.addEventListener("focusout", function (e) {
+      if (campo(e.target)) setTimeout(function () { if (!campo(document.activeElement)) inCima(); }, 50);
+    });
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", function () { if (!tastiera() && !campo(document.activeElement)) inCima(); });
+    window.addEventListener("load", function () { setTimeout(inCima, 0); }, { once: true });
+  })();
   // Apre cio' che dice l'hash: area, via o 15 minuti. All'avvio (avvio = true) la 2D e'
   // ancora in volo e le aree si aprono senza zoom animato; in navigazione si riallinea
   // lo stato a quello dell'hash.
@@ -11865,6 +12435,20 @@
       var giaTp = lente === "trasporti";
       vaiLente("trasporti", { daHash: true });
       if (giaTp) tpDaHash(h);
+      return;
+    }
+    // #acqua (anche =vicino, =punto:<f|c><id>): la lente dell'acqua, che legge da se' il resto
+    // dell'hash a dati arrivati (aqDaHash).
+    if (/^acqua(=|$)/.test(h)) {
+      if (!VERSIONI.acqua) {
+        if (history.replaceState) history.replaceState(null, "", location.pathname + location.search);
+        setTimeout(function () { avviso("La mappa dell'acqua non è disponibile."); }, avvio ? 800 : 0);
+        return;
+      }
+      if (!avvio) { if (q15.attivo) q15Disattiva(); if (selectedEntry) deseleziona(); }
+      var giaAq = lente === "acqua";
+      vaiLente("acqua", { daHash: true });
+      if (giaAq && aq.pronto) aqDaHash(h);
       return;
     }
     if (/^15=/.test(h)) {
@@ -11925,6 +12509,7 @@
     else if (h === "presentazione" || h === "copertura") tipo = h;
     else if (/^ciclabili(=|$)/.test(h)) tipo = "ciclabili";
     else if (/^trasporti(=|$)/.test(h)) tipo = "trasporti";
+    else if (/^acqua(=|$)/.test(h)) tipo = "acqua";
     else if (entryDiCodice(h.replace(/^3d\//, ""))) tipo = "area";
     else tipo = "altro";
     try { window.MAPPA_TRACCIA("link-condiviso", { tipo: tipo }); } catch (e) {}
@@ -12702,7 +13287,7 @@
   // che gira sincrono piu' sopra: chi arriva su un'area precisa non vuole essere istruito.
   // Lo stesso vale per #via=, #15= (anche se il punto e' scartato), #presentazione e #3d.
   (function () {
-    var arrivatoConDeepLink = !!selectedEntry || arrivoSuVia || arrivoSu15 || presentazioneAttivaDaHash() || /^#(3d(\/|$)|copertura$|ciclabili(=|$))/.test(location.hash);
+    var arrivatoConDeepLink = !!selectedEntry || arrivoSuVia || arrivoSu15 || presentazioneAttivaDaHash() || /^#(3d(\/|$)|copertura$|ciclabili(=|$)|trasporti(=|$)|acqua(=|$))/.test(location.hash);
     map.whenReady(function () {
       window.MAPPA_INTRO.poi(function () {   // la guida aspetta la fine dell'intro
         setTimeout(function () {
@@ -12737,8 +13322,9 @@
   var schedaSrv = { aperta: false, props: null, ll: null, ancora: null, opz: null, prec: null };   // scheda del servizio, piu' sotto
   SERVIZI_CATEGORIE.forEach(function (c) {
     // Partono tutte accese, anche su telefono: si vedono tutti
-    // i servizi dell'area e ognuno spegne quelli che non gli servono.
-    SERVIZI_ETICHETTE[c.chiave] = c.etichetta; SERVIZI_SINGOLARI[c.chiave] = c.singolare; serviziAttive[c.chiave] = true;
+    // i servizi dell'area e ognuno spegne quelli che non gli servono. Tranne le "spenta"
+    // (l'acqua): si contano nella scheda e si accendono a mano.
+    SERVIZI_ETICHETTE[c.chiave] = c.etichetta; SERVIZI_SINGOLARI[c.chiave] = c.singolare; serviziAttive[c.chiave] = !c.spenta;
   });
   // "3 farmacie", "1 farmacia": minuscola solo l'iniziale (sigle e nomi propri restano).
   function contaServizio(n, chiave) {
@@ -13022,8 +13608,11 @@
     var conte = serviziConteggi && props.codice ? serviziConteggi[props.codice] : null;
     document.getElementById("info-servizi-n").textContent = conte ? "" : (serviziStato === "ok" ? "0" : "");
     if (!conte) { wrap.hidden = true; return; }
+    // L'acqua (categorie "spenta") va in fondo: con decine di nasoni per rione passerebbe
+    // davanti a scuole e farmacie.
+    var inFondo = function (k) { return SERVIZI_PER_CHIAVE[k] && SERVIZI_PER_CHIAVE[k].spenta ? 1 : 0; };
     var chiavi = Object.keys(conte).filter(function (k) { return conte[k] > 0 && SERVIZI_ETICHETTE[k]; })
-      .sort(function (a, b) { return conte[b] - conte[a]; });
+      .sort(function (a, b) { return inFondo(a) - inFondo(b) || conte[b] - conte[a]; });
     if (!chiavi.length) { wrap.hidden = true; return; }
     riga.innerHTML = chiavi.map(function (k) { return '<span class="is-voce">' + contaServizio(conte[k], k) + "</span>"; }).join(" · ");
     // Telefono: la stessa conta come griglia di icone e numeri (scheda tirata su) e il
@@ -13196,6 +13785,10 @@
       h += '<p class="ss-riga ss-det">In emergenza chiama il 112. Per problemi non urgenti c\'è il 116117. In pronto soccorso si entra in ordine di gravità, non di arrivo.</p>';
     } else if (p.categoria === "farmacie" || /^pronto_soccorso/.test(p.categoria))
       h += '<p class="ss-riga ss-det">Orari e turni non sono sulla mappa: verificali prima di andare</p>';
+    else if (p.categoria === "bagni")
+      h += '<p class="ss-riga ss-det">Gratuito e aperto a tutti secondo OpenStreetMap, controllato a dicembre 2026: può capitare di trovarlo chiuso</p>';
+    else if (p.categoria === "centri_raccolta")
+      h += '<p class="ss-riga ss-det">Orari e materiali accettati non sono sulla mappa: verificali sul sito di AMA prima di andare</p>';
     h += '<div class="ss-azioni">';
     if (VERSIONI.rete) h += '<button type="button" class="ss-q15">' + ICONA_PIEDI + "15 minuti da qui</button>";
     var link = "";
@@ -13353,7 +13946,11 @@
     if (!props.prevista) return "";
     return props.info && props.info.l ? "chiusa per lavori" : "prevista";
   }
+  // Nei rifiuti il nome dice solo che posto e' ("Farmacia", "Contenitore AMA"): negli elenchi
+  // serve anche l'indirizzo per distinguerli.
+  var NOMI_CON_INDIRIZZO = { abiti_usati: 1, farmaci_scaduti: 1 };
   function nomeServizio(props) {
+    if (NOMI_CON_INDIRIZZO[props.categoria] && props.indirizzo) return props.nome + " · " + props.indirizzo;
     return (props.nome === (SERVIZI_SINGOLARI[props.categoria] || props.categoria) && props.indirizzo) ? props.indirizzo : props.nome;
   }
 
@@ -13901,6 +14498,17 @@
             if (/^trasporti(=|$)/.test(leggiHash()) && !(lente === "trasporti" && tp.pronto && location.hash === tpHash())) apriDaHash(leggiHash(), false);
           }
           else if (++tenta < 40) setTimeout(aspetta, 50);
+        })();
+        return;
+      }
+      // Acqua: come Trasporti (#acqua=..., l'indirizzo della 2D).
+      if (/^acqua(=|$)/.test(leggiHash())) {
+        var tentaAq = 0;
+        (function aspettaAq() {
+          if (!document.body.classList.contains("vista-3d-on")) {
+            if (/^acqua(=|$)/.test(leggiHash()) && !(lente === "acqua" && aq.pronto && location.hash === aqHash())) apriDaHash(leggiHash(), false);
+          }
+          else if (++tentaAq < 40) setTimeout(aspettaAq, 50);
         })();
         return;
       }

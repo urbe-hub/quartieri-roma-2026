@@ -572,7 +572,7 @@ async function handler(req, res) {
   }
   // Solo i parametri che il sito manda, una volta ciascuno: un parametro inventato
   // (?x=<casuale>) cambierebbe la chiave della cache del CDN e invocherebbe la funzione a ogni
-  // richiesta. g e' il quarto di minuto del client, solo cifre.
+  // richiesta. g e' la decina di secondi del client, solo cifre.
   const chiavi = Array.from(q.keys());
   if (chiavi.length !== new Set(chiavi).size || !chiavi.every((k) => PARAMETRI.has(k)) ||
       (q.has("g") && !/^[0-9]{1,12}$/.test(q.get("g")))) {

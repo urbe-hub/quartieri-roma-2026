@@ -1,0 +1,154 @@
+{
+"scaricato": "2026-12-21",
+"bagni": [
+{
+"id": "n849786031",
+"lat": 41.858264,
+"lon": 12.476523,
+"modificato": "2023-04-30",
+"tag": {
+"changing_table": "yes",
+"check_date": "2023-04-30",
+"fee": "no",
+"wheelchair": "yes"
+}
+},
+{
+"id": "n3588048189",
+"lat": 41.853762,
+"lon": 12.518895,
+"modificato": "2024-10-12",
+"tag": {
+"check_date": "2024-10-12",
+"fee": "no",
+"wheelchair": "yes"
+}
+},
+{
+"id": "n5188179714",
+"lat": 41.890736,
+"lon": 12.492595,
+"modificato": "2024-10-12",
+"tag": {
+"check_date": "2024-10-12",
+"fee": "no",
+"level": "0",
+"wheelchair": "yes"
+}
+},
+{
+"id": "n5614315081",
+"lat": 41.885646,
+"lon": 12.506036,
+"modificato": "2025-11-11",
+"tag": {
+"fee": "no",
+"indoor": "yes"
+}
+},
+{
+"id": "n7142165651",
+"lat": 41.727213,
+"lon": 12.295083,
+"modificato": "2023-03-22",
+"tag": {
+"fee": "no"
+}
+},
+{
+"id": "n9084482795",
+"lat": 41.7142,
+"lon": 12.322201,
+"modificato": "2024-10-11",
+"tag": {
+"changing_table": "no",
+"fee": "no",
+"wheelchair": "yes"
+}
+},
+{
+"id": "n10437943104",
+"lat": 41.877797,
+"lon": 12.47427,
+"modificato": "2026-02-28",
+"tag": {
+"fee": "no",
+"wheelchair": "yes"
+}
+},
+{
+"id": "n11494529380",
+"lat": 41.799563,
+"lon": 12.590422,
+"modificato": "2024-01-06",
+"tag": {
+"access": "permissive",
+"check_date": "2024-01-06",
+"fee": "no",
+"level": "0",
+"wheelchair": "yes"
+}
+},
+{
+"id": "n12875298643",
+"lat": 41.874721,
+"lon": 12.481369,
+"modificato": "2025-05-30",
+"tag": {
+"changing_table": "no",
+"fee": "no",
+"wheelchair": "no"
+}
+},
+{
+"id": "n13261450881",
+"lat": 41.894812,
+"lon": 12.489062,
+"modificato": "2025-10-27",
+"tag": {
+"access": "yes",
+"fee": "no"
+}
+},
+{
+"id": "n13325999305",
+"lat": 41.833725,
+"lon": 12.48409,
+"modificato": "2025-11-23",
+"tag": {
+"fee": "no"
+}
+},
+{
+"id": "n13998122701",
+"lat": 41.862044,
+"lon": 12.676946,
+"modificato": "2026-07-08",
+"tag": {
+"check_date": "2026-07-08",
+"fee": "no",
+"opening_hours": "Mo-Sa 08:00-20:00; Su 08:30-13:00, 15:30-20:00",
+"wheelchair": "no"
+}
+},
+{
+"id": "w685493425",
+"lat": 41.756141,
+"lon": 12.30178,
+"modificato": "2025-10-29",
+"tag": {
+"fee": "no",
+"wheelchair": "no"
+}
+},
+{
+"id": "w1494186680",
+"lat": 41.834888,
+"lon": 12.482684,
+"modificato": "2026-03-30",
+"tag": {
+"fee": "no"
+}
+}
+]
+}

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="casa-acqua-t">
+  <title id="casa-acqua-t">Casa dell'acqua</title>
+  <defs>
+    <linearGradient id="casa-acqua-fondo" x1="0.3" y1="0" x2="0.7" y2="1"><stop offset="0" stop-color="#7FE0D2"/><stop offset="1" stop-color="#1F8F9E"/></linearGradient>
+    <linearGradient id="casa-acqua-luce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.32"/><stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14.5" fill="url(#casa-acqua-fondo)"/>
+  <rect width="64" height="64" rx="14.5" fill="url(#casa-acqua-luce)"/>
+  <rect x="0.5" y="0.5" width="63" height="63" rx="14.0" fill="none" stroke="#3A2420" stroke-opacity="0.12"/>
+  <!-- la casetta: tetto a due falde, una goccia sul fronte, la nicchia col rubinetto e la bottiglia -->
+  <polygon points="12,26 32,11 52,26" fill="#5B8FB9" stroke="#3A2420" stroke-width="1.4" stroke-linejoin="round"/>
+  <rect x="16" y="26" width="32" height="28" fill="#F7F0E4" stroke="#3A2420" stroke-width="1.4"/>
+  <path d="M32,15.5 C29.5,19 28.5,21 28.5,22.5 A3.5,3.5 0 0 0 35.5,22.5 C35.5,21 34.5,19 32,15.5 Z" fill="#FFFFFF" stroke="#3A2420" stroke-width="1"/>
+  <rect x="22" y="31" width="20" height="19" rx="2" fill="#2F7FC1" stroke="#3A2420" stroke-width="1.3"/>
+  <path d="M29,34 H35 V37 H33 V38.5" fill="none" stroke="#F7F0E4" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M33,40 V41.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M30.5,43 H35.5 V48 A1,1 0 0 1 34.5,49 H31.5 A1,1 0 0 1 30.5,48 Z" fill="#DDF3FA" stroke="#3A2420" stroke-width="1"/>
+  <rect x="31.8" y="41.6" width="2.4" height="1.6" fill="#DDF3FA" stroke="#3A2420" stroke-width="0.8"/>
+</svg>

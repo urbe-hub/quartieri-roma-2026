@@ -128,6 +128,9 @@ RETE_BICI_SRC = SCRIPT_DIR / "data" / "rete-bici"
 RETE_BICI_OUT = DIST_DIR / "rete-bici"
 CICLABILI_SRC = SCRIPT_DIR / "data" / "ciclabili" / "ciclabili.json"
 BICIPLAN_SRC = SCRIPT_DIR / "data" / "ciclabili" / "biciplan.json"
+# Lente Acqua (prepara_acqua.py): fontanelle e case dell'acqua, in dist/acqua/ (cache lunga).
+ACQUA_SRC = SCRIPT_DIR / "data" / "acqua" / "acqua.json"
+ACQUA_OUT = DIST_DIR / "acqua"
 # Dati delle piste in dist/piste/ (cache lunga); dist/ciclabili/ e' la pagina della lente.
 PISTE_OUT = DIST_DIR / "piste"
 # Lente 15 minuti della 2D: dove i servizi essenziali non si raggiungono a piedi in 15 minuti
@@ -302,6 +305,12 @@ CATEGORIA_ICONA = {
     "parchi_e_aree_gioco": "parco.svg",
     "musei_e_cultura": "museo.svg",
     "street_art": "street-art.svg",
+    "fontanelle": "nasone.svg",
+    "casette_acqua": "casa-acqua.svg",
+    "centri_raccolta": "centro-raccolta.svg",
+    "abiti_usati": "abiti-usati.svg",
+    "farmaci_scaduti": "farmaci-scaduti.svg",
+    "bagni": "bagno.svg",
     "centri_anziani": "centro-anziani.svg",
     "impianti_sportivi": "sport.svg",
     "mercati": "mercato.svg",
@@ -687,6 +696,7 @@ def config_vercel(produzione=False, trasporti=False):
             {"source": "/rete/(.*)", "has": con_v, "headers": immutabile},
             {"source": "/rete-bici/(.*)", "has": con_v, "headers": immutabile},
             {"source": "/piste/(.*)", "has": con_v, "headers": immutabile},
+            {"source": "/acqua/(.*)", "has": con_v, "headers": immutabile},
             {"source": "/tpl/(.*)", "has": con_v, "headers": immutabile},
             {"source": "/copertura/(.*)", "has": con_v, "headers": immutabile},
             {"source": "/servizi/(.*)", "has": con_v, "headers": immutabile},
@@ -1157,6 +1167,70 @@ def _biciplan_pulito(d):
             "a": anni, "istat": serie["istat"], "stima": serie["stima"],
             "osm_km": {"pista": osm["pista"], "corsia": osm["corsia"]},
             "grab": {"aggiornato": grab["aggiornato"], "lotti": lotti}}
+
+
+def _acqua_pulita(d):
+    """La lente Acqua campo per campo: solo numeri, codici d'area, municipi e testi corti noti.
+    f: [id, tipo, lat, lon, attiva, area, municipio, nome?]; c: [id, indirizzo, lat, lon, area, municipio]."""
+    tipi = [str(t) for t in d["tipi"]]
+    if not tipi or any(len(t) > 40 for t in tipi):
+        raise ValueError("tipi")
+
+    def coord(lat, lon):
+        lat, lon = float(lat), float(lon)
+        if not (41.6 < lat < 42.2 and 12.2 < lon < 12.9):
+            raise ValueError("coordinate fuori Roma")
+        return round(lat, 5), round(lon, 5)
+
+    def area(a, m):
+        a, m = str(a), str(m)
+        if not re.fullmatch(r"[A-Z]{1,3}\.[A-Z0-9.]{1,12}", a) or not re.fullmatch(r"[IVX]{1,5}", m):
+            raise ValueError("area " + a)
+        return a, m
+
+    f = []
+    for r in d["f"]:
+        if len(r) not in (7, 8) or not (0 <= int(r[1]) < len(tipi)) or r[4] not in (0, 1):
+            raise ValueError("riga fontanella")
+        riga = [int(r[0]), int(r[1]), *coord(r[2], r[3]), int(r[4]), *area(r[5], r[6])]
+        if len(r) == 8:
+            nome = str(r[7])
+            if not nome or len(nome) > 80:
+                raise ValueError("nome fontanella")
+            riga.append(nome)
+        f.append(riga)
+    c = []
+    for r in d["c"]:
+        if len(r) != 6 or not str(r[1]) or len(str(r[1])) > 80:
+            raise ValueError("riga casa dell'acqua")
+        c.append([int(r[0]), str(r[1]), *coord(r[2], r[3]), *area(r[4], r[5])])
+    if len({r[0] for r in f}) != len(f) or len({r[0] for r in c}) != len(c):
+        raise ValueError("id doppi")
+    data = str(d.get("data", ""))
+    if data and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", data):
+        raise ValueError("data")
+    return {"data": data, "tipi": tipi, "f": f, "c": c}
+
+
+def copia_acqua():
+    # Lente Acqua (prepara_acqua.py): riscritta campo per campo, gate in modalita' strade e servizi
+    # (indirizzi delle case dell'acqua, nomi delle fontane monumentali). Ritorna l'hash.
+    f = ACQUA_OUT / "acqua.json"
+    if f.exists():
+        f.unlink()
+    if not ACQUA_SRC.exists():
+        print("ATTENZIONE: manca " + str(ACQUA_SRC) + ": la lente Acqua non esce.")
+        return None
+    try:
+        pulito = _acqua_pulita(json.loads(ACQUA_SRC.read_text(encoding="utf-8")))
+    except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise SystemExit("Errore: " + str(ACQUA_SRC) + " non valido (" + str(exc) + ").")
+    ACQUA_OUT.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(pulito, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    if check_zero_footprint(f, strade=True, servizi=True) != 0:
+        raise SystemExit("Errore: il gate ha trovato footprint in " + str(f) + ". Build FALLITA.")
+    print("Acqua: " + str(len(pulito["f"])) + " fontanelle e " + str(len(pulito["c"])) + " case dell'acqua, gate OK.")
+    return hash_corto([f])
 
 
 def copia_biciplan():
@@ -3438,6 +3512,7 @@ def main(argv=None):
         "bici": copia_rete_bici(produzione, senza_bici),
         "ciclabili": copia_ciclabili(),
         "biciplan": copia_biciplan(),
+        "acqua": copia_acqua(),
         "tpl": None,
         "tplOrari": False,
         "vivo": copia_vivo(),

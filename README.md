@@ -8,6 +8,21 @@ La mappa è online su [romaquartieri.it](https://romaquartieri.it/).
 
 ## Novità
 
+Con la versione del 21 dicembre 2026:
+
+- gli orari della lente Trasporti tornano ad aggiornarsi da soli ogni notte (il workflow parte alle 3:23 UTC)
+- con gli orari scaduti, la scheda della fermata mostra comunque gli arrivi dal vivo
+- su telefono, il tocco su "Cerca fermata o linea" non sposta più la pagina
+- la 3D aspetta fino a 15 secondi prima di tornare alla 2D, per le reti lente o affollate
+- l'ora dei mezzi dal vivo resta giusta anche quando la risposta arriva dalla cache
+- una lente nuova, Acqua: 3.301 fontanelle pubbliche (2.812 nasoni) e 59 case dell'acqua, dai dati di Roma Capitale, anche in 3D
+- tocchi un punto e vedi tipo, area e se il Comune lo dà attivo; «Portami qui» apre il percorso a piedi su OpenStreetMap
+- «Vicino a me» trova le cinque più vicine entro 800 metri, in linea d'aria; la posizione resta nel browser
+- fontanelle e case dell'acqua anche fra i servizi della mappa principale, nel gruppo Acqua, spente all'apertura
+- fra i servizi un gruppo nuovo, Rifiuti, spento all'apertura: i 12 centri di raccolta AMA, i contenitori per gli abiti usati e i punti di raccolta dei farmaci scaduti, dai dati di Roma Capitale (vedi "Rifiuti")
+- fra i servizi, sotto Vita di quartiere, 14 bagni pubblici gratuiti e aperti a tutti, da OpenStreetMap, controllati uno per uno (vedi "Bagni pubblici")
+- chi arriva da un link a una lente non si vede partire la guida sopra la mappa
+
 Con la versione dell'8 dicembre 2026:
 
 - la lente Trasporti anche in 3D: rete, fermate, Copertura e mezzi dal vivo sulla base vettoriale, con la sigla della linea sopra ogni mezzo
@@ -229,9 +244,35 @@ Una caccia al tesoro urbana sulle opere di street art della mappa. Si apre dal b
 
 **Lingue.** Italiano (col romanesco del gioco), inglese, tedesco, spagnolo e cinese. Si parte sempre in italiano; il cambio (IT · EN · DE · ES · 中文 in cima al manifesto) va nel parametro `?cml=`, così un link condiviso porta con sé la lingua. I nomi delle cacce restano in italiano. I testi stanno tutti in `CM_TESTI`, nel template: per una lingua nuova basta aggiungere un blocco.
 
-**Cosa non fa.** Non salva niente nel browser e non manda niente: lo stato vive finché la pagina è aperta e la foto resta sul telefono di chi la scatta. Usa solo font di sistema, quindi la CSP non cambia. Si gioca in 2D: dalla 3D passa da sola alla 2D. Il badge sparisce in modalità presentazione.
+**In 3D.** Il gioco si gioca anche in 3D, senza tornare in 2D. Quando la caccia disegna qualcosa o chiede un volo, la 3D passa alla modalità piatta con una lente sua, "caccia" (vedi "Le lenti in 3D"): cerchio della zona, percorso tratteggiato, muri presi e punto di *Da dritto* stanno a terra, sotto edifici e nomi. Con un'altra lente piatta accesa (15 minuti, Ciclabili, Trasporti) la caccia si disegna lì, senza cambiare lente né toccare la camera della lente. Chiusa la card, la 3D torna a Quartieri e i disegni restano; riaperta, rientra nella lente e inquadra il muro. «Scotta qui?» legge il centro della 3D. Il ponte è `cacciaA3D` (template, riassegnata in `aggancio.js`), che chiama `Vista3D.caccia(d)` in `vista-3d.js`. Se la 3D non parte, la 2D riprende la partita sul muro di adesso.
+
+**Cosa non fa.** Non salva niente nel browser e non manda niente: lo stato vive finché la pagina è aperta e la foto resta sul telefono di chi la scatta. Usa solo font di sistema, quindi la CSP non cambia. Il badge sparisce in modalità presentazione, e card, mirino e disegni con lui.
 
 **In arrivo.** Mandare la foto alla community per avere la storia completa dell'opera.
+
+## Acqua
+
+La lente Acqua (`#acqua`) mostra le fontanelle pubbliche e le case dell'acqua di Roma. I dati sono in `data/acqua/acqua.json` e li scrive `prepara_acqua.py` da tre strati WFS del geoportale di Roma Capitale (impianti gestiti da Acea ATO 2):
+
+- `DIPCSIMU:vst_fontanelle`: tipo e stato di ogni fontanella (coordinate in UTM 33N);
+- `GABSIN:fontanelle_rifugi_climatici`: la stessa anagrafe con latitudine e longitudine, agganciata per `idgis` (le 33 fontanelle che stanno solo qui entrano con le loro coordinate);
+- `GABSIN:casetteacqua`: le 59 case dell'acqua, con l'indirizzo nel nome.
+
+Gli strati `DIPCSIMU:fontanelle` e `DIPCSIMU:casette_dell_acqua_pubbliche` oggi rispondono con un errore del server e non si usano. `python3 prepara_acqua.py --scarica` riscarica i tre strati in `data/acqua/fonti.json` (ridotto ai campi che servono); senza `--scarica` lavora su quel file. Le fontanelle con stato "Altro" (9) restano fuori; quelle senza stato (274) restano, con la scritta "Stato non indicato dal Comune". I tipi del Comune diventano nasone (la "Fontanella Tipo ROMA"), colonna in travertino, fontana monumentale, fontanella a muro, colonna in ghisa, colonna e fontanella. Ogni punto prende area e municipio dal poligono che lo contiene. Lo stesso script riscrive solo le categorie `fontanelle` e `casette_acqua` di `data/servizi/servizi.json`, quindi va lanciato dopo `importa_servizi.py`, `prepara_farmacie.py`, `prepara_trasporti.py` e `prepara_street_art.py`. Le due categorie non passano dall'accorpamento dei doppioni (`CATEGORIE_SENZA_ACCORPAMENTO` in `importa_servizi.py`): due fontanelle vicine sono due fontanelle.
+
+Il build controlla ogni campo di `acqua.json` (`_acqua_pulita` in `build.py`: coordinate dentro Roma, codici d'area e municipi ben formati, nomi corti, chiavi uniche), lo copia in `dist/acqua/` col suo hash di versione (`VERSIONI.acqua`) e lo passa al controllo zero footprint. Senza il file il tasto della lente non compare.
+
+Cosa fa la lente: le fontanelle sono punti blu (pieni i nasoni, vuoti gli altri tipi) disegnati su un canvas, le case dell'acqua rombi verde acqua; tre caselle li accendono e spengono. Il tocco apre la scheda del punto più vicino al dito: tipo, area e municipio, stato secondo il Comune, «Portami qui» (il percorso a piedi su OpenStreetMap, dalla posizione se è nota). «Vicino a me», e «Dove sono» con la lente aperta, apre «Vicino a te»: i cinque punti accesi più vicini entro 800 metri, in linea d'aria. La posizione non esce dal browser. Su telefono il pannello è un foglio in basso a tre gradini, come Trasporti. Indirizzi: `#acqua`, `#acqua=vicino` (chiede la posizione), `#acqua=punto:f<id>` per una fontanella e `#acqua=punto:c<id>` per una casa dell'acqua; in 3D `#3d/acqua...`. Le fonti non dicono se l'acqua è frizzante o se serve una tessera: la scheda non lo dice.
+
+Nella mappa principale fontanelle e case dell'acqua sono due categorie dei servizi, nel gruppo Acqua del pannello Servizi, spente all'apertura (`spenta` in `SERVIZI_CATEGORIE`) e fuori dal calcolo dei 15 minuti (`fuori15`).
+
+## Rifiuti
+
+Nel pannello Servizi il gruppo Rifiuti ha tre categorie, spente all'apertura e fuori dai 15 minuti: i 12 centri di raccolta AMA, i 306 punti con i contenitori AMA per gli abiti usati (i contenitori affiancati nello stesso punto e sulla stessa via contano una volta, con il numero nel nome) e i 680 punti di raccolta dei farmaci scaduti (farmacie, sedi ASL e AMA, consultori). Li scrive `prepara_rifiuti.py` da tre strati WFS del geoportale di Roma Capitale: `DIPCR:centri_raccolta_ama`, `DIPAMB:abiti_usati_ama` (solo i contenitori installati) e `DIPAMB:AsparmRaccoltaFarmaci`. `--scarica` riscarica in `data/rifiuti/fonti.json`; senza, lavora su quel file. Lo script riscrive solo le sue tre categorie di `data/servizi/servizi.json`, che non passano dall'accorpamento dei doppioni, quindi va lanciato dopo gli altri script dei servizi. La fonte ha punti sbagliati: lo script tiene un punto solo se sta in un'area attraversata dalla via del suo indirizzo, o a meno di 300 metri, secondo lo stradario (via 34 punti, fra cui un centro di raccolta a 6 km dalla sua via e contenitori con indirizzi di tutta Roma raccolti in un deposito), e toglie i punti con più di 6 contenitori, che sono depositi. La scheda non dà orari, che la fonte non ha. Lo strato delle pile esauste (`DIPAMB:AsparmRaccoltaPile`) resta fuori: più di metà dei punti è dentro le scuole.
+
+## Bagni pubblici
+
+Nel gruppo Vita di quartiere dei Servizi, spenti all'apertura e fuori dai 15 minuti, ci sono 14 bagni pubblici gratuiti e aperti a tutti. Vengono da OpenStreetMap (`amenity=toilets` con `fee=no` e accesso libero o non indicato), ma non tutti quelli così segnati: il 2026-12-21 a Roma erano 68 e sono stati controllati uno per uno, guardando i luoghi che li contengono e quelli intorno. Restano fuori i bagni dentro luoghi a pagamento o riservati (Foro Romano e Palatino, scavi di Ostia antica, parchi a tema, musei, catacombe, campeggi), quelli di centri commerciali, ospedali e centri sociali, quelli delle spiagge, aperti solo d'estate, e quelli senza una modifica o una data di controllo dal 2022. `prepara_bagni.py` tiene l'elenco dei bagni scelti, ognuno col nome del posto e la nota sugli orari, e quello degli scartati; con `--scarica` rilegge OpenStreetMap, toglie un bagno che non c'è più o non è più gratuito e stampa i candidati nuovi da controllare a mano, che non entrano finché non sono nell'elenco. Riscrive solo la categoria `bagni` di `data/servizi/servizi.json`. La scheda avvisa che il bagno può essere chiuso.
 
 ## Antenne (beta)
 
@@ -254,7 +295,7 @@ La lente Trasporti mostra la rete del trasporto pubblico dentro Roma con gli ora
 - **Scheda dell'area** (lente Quartieri): una riga "Trasporti: N% dei residenti ha un mezzo frequente vicino · K linee" che apre la lente in Copertura su quell'area.
 - **Telefono.** Il pannello è un foglio dal basso a tre gradini, come Ciclabili: chiuso (titolo, Rete | Copertura, filtri o legenda), aperto (tutto) e scheda (a metà schermo).
 - **Indirizzi.** `#trasporti`, `#trasporti=copertura`, `#trasporti=fermata:<palina>`, `#trasporti=linea:<id>`, `#trasporti=area:<codice>`; con i mezzi dal vivo accesi `#trasporti=vivo`, `#trasporti=linea:<id>&vivo`, `#trasporti=fermata:<palina>&vivo`. Un link rotto torna a `#trasporti` con un avviso.
-- **3D.** La lente esiste solo in 2D: aprendo la 3D si torna a Quartieri; un link `#trasporti` con la 3D aperta la chiude e apre la lente.
+- **3D.** La lente si apre anche in 3D, nella modalità piatta delle altre lenti (vedi "Le lenti in 3D"): rete, fermate, Copertura e mezzi dal vivo stanno sulla base vettoriale, con la sigla della linea sopra ogni mezzo. L'hash è `#3d/trasporti`, seguito dal resto dell'indirizzo della 2D (`#3d/trasporti=linea:64&vivo`, `=fermata:<palina>`, `=copertura`, `=area:<codice>`); in 2D resta `#trasporti`.
 
 - **Mezzi dal vivo.** Un interruttore nel pannello, spento all'apertura, mostra bus e tram dove sono, dai feed GTFS-RT di Roma Servizi per la Mobilità (posizioni, aggiornamenti delle corse, avvisi; metro, treni e Cotral non sono tracciati). Fra un aggiornamento e l'altro (circa 30 s) i mezzi scorrono lungo il tracciato della loro linea. Con una linea aperta restano solo i suoi mezzi, con il ritardo nell'elenco delle fermate; con una fermata aperta, accanto agli orari programmati compaiono gli arrivi reali; gli avvisi stanno nel pannello e nelle schede. Sotto l'interruttore c'è sempre l'avvertenza di Roma Servizi. Nel tabellone della fermata ogni arrivo si abbina alla sua corsa esatta (la partenza della corsa nel feed, `start_time`, è quella dei file della lente), e una corsa che secondo il feed ha già superato la fermata toglie la sua partenza anche senza un arrivo. Con un link che accende i mezzi (`&vivo`) la prima richiesta parte insieme alla rete, non dopo.
 - **Fermate vicino a me.** Il tasto sotto la ricerca (e "Dove sono" con la lente aperta) apre "Vicino a te": le fermate più vicine alla posizione, fino a 5 entro 800 m in linea d'aria, con le linee e, con i mezzi accesi, i prossimi tre arrivi dal vivo. Un tocco apre la fermata, "‹ Vicino a te" torna all'elenco. La posizione resta nel browser (al ponte vanno solo le paline) e la scheda non va nell'indirizzo.
@@ -355,7 +396,7 @@ L'indice si rifà sugli stessi feed, quindi la quota di Roma cambia. Senza Cotra
 
 ### Aggiornamento notturno
 
-Il workflow `.github/workflows/aggiorna-trasporti.yml` (alla radice del repo pubblico) gira ogni notte alle 4:23 di Roma: scarica i feed, lancia `aggiorna_trasporti.py`, che rigenera dati, indice e `rete.json`, e pubblica su GitHub Pages la cartella `tpl/` (`manifest.json`, `rete.json`, `indice.json`, `linee/`, più `linee.json`, `fermate.json` e `ferrovie.json` per il confronto della notte dopo). Si pubblica solo se tutte le verifiche passano: quelle di `prepara_gtfs.py` e dell'indice, il confronto con la generazione pubblicata (linee, fermate e corse che non crollano) e la stessa generazione (`gen` e `rif`) in tutti i file. Se qualcosa non torna, compreso un indice che non si può calcolare perché un feed è saltato, non pubblica niente: resta online la generazione di ieri e si apre una issue con il riepilogo, che dice anche fino a quando valgono gli orari rimasti online. Una pubblicazione con un avviso (un feed rimasto fuori, corse non confrontabili) apre una issue di avviso. Da Actions > aggiorna-trasporti > Run workflow si rilancia a mano, scegliendo i feed o saltando il confronto dopo aver controllato un cambio vero. Il workflow non pubblica il sito, non fa commit e non usa segreti. Nel repository privato è inerte (GitHub legge solo la `.github/` della radice).
+Il workflow `.github/workflows/aggiorna-trasporti.yml` (alla radice del repo pubblico) gira ogni notte alle 3:23 UTC (4:23 di Roma con l'ora solare, 5:23 con la legale): scarica i feed, lancia `aggiorna_trasporti.py`, che rigenera dati, indice e `rete.json`, e pubblica su GitHub Pages la cartella `tpl/` (`manifest.json`, `rete.json`, `indice.json`, `linee/`, più `linee.json`, `fermate.json` e `ferrovie.json` per il confronto della notte dopo). Si pubblica solo se tutte le verifiche passano: quelle di `prepara_gtfs.py` e dell'indice, il confronto con la generazione pubblicata (linee, fermate e corse che non crollano) e la stessa generazione (`gen` e `rif`) in tutti i file. Se qualcosa non torna, compreso un indice che non si può calcolare perché un feed è saltato, non pubblica niente: resta online la generazione di ieri e si apre una issue con il riepilogo, che dice anche fino a quando valgono gli orari rimasti online. Una pubblicazione con un avviso (un feed rimasto fuori, corse non confrontabili) apre una issue di avviso. Da Actions > aggiorna-trasporti > Run workflow si rilancia a mano, scegliendo i feed o saltando il confronto dopo aver controllato un cambio vero. Il workflow non pubblica il sito, non fa commit e non usa segreti. Nel repository privato è inerte (GitHub legge solo la `.github/` della radice).
 
 Alla pubblicazione, due passi del titolare, in quest'ordine:
 
@@ -427,7 +468,7 @@ La regola: in 3D niente cambia colore o compare di colpo, e nessun passaggio ris
 
 ### Le lenti in 3D
 
-Il selettore "Cosa vuoi vedere" resta sopra la 3D. Quartieri è la 3D di sempre (tessere, municipi, aree). 15 minuti resta in 3D: la 3D passa alla modalità piatta e il calcolo è quello della 2D, acceso come in 2D, col suo pannello sopra la 3D (a piedi o in bici, l'elenco, "Filtra i servizi" su telefono). Anche Ciclabili resta in 3D, nella stessa modalità piatta, con la legenda della lente sopra la 3D.
+Il selettore "Cosa vuoi vedere" resta sopra la 3D. Quartieri è la 3D di sempre (tessere, municipi, aree). 15 minuti resta in 3D: la 3D passa alla modalità piatta e il calcolo è quello della 2D, acceso come in 2D, col suo pannello sopra la 3D (a piedi o in bici, l'elenco, "Filtra i servizi" su telefono). Anche Ciclabili, Trasporti e Acqua restano in 3D, nella stessa modalità piatta, col pannello della lente sopra la 3D. La Caccia ai muri usa la stessa modalità piatta come lente sua, "caccia" (vedi "Caccia ai muri").
 
 La modalità piatta è una sola per tutte le lenti (`entraLente` in `vista-3d/vista-3d.js`): le tessere scendono a terra, riempimenti e retini delle aree vanno a zero e i contorni delle aree passano a quelli sottili e neutri (`aree-linea-lente`, coi filtri per tipo) con una dissolvenza (il fattore `q`, vedi sopra), i confini dei municipi restano quelli di sempre, i nomi delle aree sono uno strato di testo discreto (`lente-nomi`), e si accende la base vera: strade, edifici in rilievo, nomi delle vie, dell'acqua e delle stazioni. Le piste accese stanno a terra. Il tocco sulla mappa non sceglie aree. La selezione resta da parte: uscendo dalla lente la 3D torna dov'era, con la sua camera, la tessera e la scheda.
 
@@ -435,9 +476,11 @@ Nei 15 minuti il tocco sulla 3D (o il segnaposto trascinato) chiama `q15Piazza` 
 
 In Ciclabili la lente resta quella della 2D (`lenteSegna`): pannello, caselle degli strati, scheda, ricerca e timeline, accesi anche sulla Leaflet coperta. Le piste arrivano alla 3D da `biciplanA3D` (template, riassegnata in `aggancio.js`) e si disegnano a terra con `Vista3D.biciplan`: percorribili (OSM), in corso, previste e GRAB coi colori e gli spessori della 2D (un poco più larghi da vicino), le caselle che li accendono, la scheda aperta con le sue linee accese e il resto attenuato, la via cercata. Le piste stanno sotto gli edifici in rilievo: MapLibre disegna le linee a terra col test di profondità, quindi un edificio davanti copre il tratto dietro di lui comunque le si ordini, e da sopra si vede la città vera. Le piste di Quartieri (la casella della legenda) nella lente si spengono, sono già fra le percorribili. Il tocco sulla 3D porta la tratta del Biciplan più vicina entro 9 px (poi la linea di OSM) e apre la stessa scheda della 2D; a vuoto la chiude. La timeline è della 2D: un anno diverso da Oggi torna in 2D, con la lente e l'anno. Il tasto 2D lascia la 2D nella lente, sul punto che la 3D guardava; dalla 2D nella lente il tasto 3D parte da ciò che la 2D guardava. Un'area scelta dall'elenco o dalla ricerca, Esc (a scheda chiusa) e "Quartieri" riportano la 3D di prima. L'hash è `#3d/ciclabili`, `#3d/ciclabili=grab` o `#3d/ciclabili=<tratta>`; in 2D resta `#ciclabili`.
 
+In Acqua la lente resta quella della 2D (pannello, caselle, schede, «Vicino a me»). I punti arrivano alla 3D una volta sola da `acquaA3D` (template, riassegnata in `aggancio.js`) e si disegnano con `Vista3D.acqua`: nasoni, altre fontanelle e case dell'acqua coi colori della 2D, l'anello amaranto sui punti della scheda e il punto blu della posizione. A differenza delle altre lenti questi strati stanno sopra edifici e nomi: un punto sul marciapiede finirebbe dietro il palazzo davanti. Il tocco porta la chiave del punto acceso più vicino entro 10 px (15 su telefono) e apre la stessa scheda della 2D; a vuoto la chiude. Esc chiude la scheda, poi il foglio aperto del telefono, poi torna a Quartieri. Il tasto 2D lascia la 2D nella lente con la stessa scheda, sul punto che la 3D guardava.
+
 Per una lente nuova in 3D:
 
-- in `aggancio.js`, `lenteIn3D` deve rispondere `true` per il suo nome (oggi `quartieri`, `15` e `ciclabili`), e la lente entra con `Vista3D.lente(nome, { tocco, margini })`: `tocco({ lng, lat })` riceve i tocchi sulla mappa (nella lente Ciclabili anche `pista`), `margini()` dice quanti px della 3D coprono i pannelli della 2D (la camera della lente li evita, `paddingLente`; `marginiLente(pannello)` li calcola); esce con `Vista3D.lente("quartieri")`;
+- in `aggancio.js`, `lenteIn3D` deve rispondere `true` per il suo nome (oggi `quartieri`, `15`, `ciclabili`, `trasporti` e `acqua`), e la lente entra con `Vista3D.lente(nome, { tocco, margini })`: `tocco({ lng, lat })` riceve i tocchi sulla mappa (nella lente Ciclabili anche `pista`), `margini()` dice quanti px della 3D coprono i pannelli della 2D (la camera della lente li evita, `paddingLente`; `marginiLente(pannello)` li calcola); esce con `Vista3D.lente("quartieri")`;
 - in `vista-3d.js` gli strati della lente si creano una volta in `aggiungiLayer`, sotto `S.primaSopra` (sotto edifici e nomi), si accendono e spengono in `stileLente` (o in una funzione come `bpStile`; colori, larghezze ed espressioni restano quelli della creazione, cambiano solo visibilità, opacità costanti o feature-state) e si riempiono con una funzione come `quindici` o `biciplan` (sorgenti già create, `setData`), vuotata in `esciLente` e nel passaggio da una lente piatta all'altra (`entraLente`).
 
 Gli host delle tile vanno anche nell'header Content-Security-Policy-Report-Only (`csp_report_only` in `build.py`): `https://tile.openstreetmap.org` per la 2D, `https://tiles.openfreemap.org` per la 3D.
@@ -503,6 +546,9 @@ aggiorna_trasporti.py            rifà dati e indice dei trasporti in un colpo (
 trasporti.template.html          la pagina /trasporti
 prepara_copertura_15_minuti.py   copertura dei 15 minuti a esagoni (spenta in questo rilascio)
 prepara_municipi_in_cifre.py     spesa per abitante e progetti PNRR e Giubileo 2025 per municipio
+prepara_acqua.py                 fontanelle e case dell'acqua dal geoportale di Roma Capitale (data/acqua/)
+prepara_rifiuti.py               centri di raccolta, abiti usati e farmaci scaduti dal geoportale (servizi)
+prepara_bagni.py                 bagni pubblici gratuiti da OpenStreetMap, controllati uno per uno (servizi)
 ```
 
 ## Contatti

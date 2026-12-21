@@ -27,12 +27,13 @@ name: aggiorna-trasporti
 
 on:
   schedule:
-    # 04:23 ora di Roma, con l'ora solare e con l'ora legale. Dopo la mezzanotte di Roma (la data di
-    # riferimento e' gia' quella del giorno nuovo), dopo la pubblicazione serale del feed di Roma (ultima
-    # modifica vista: 20:44), fuori dall'ora che salta o si ripete al cambio d'ora (2-3) e lontano
-    # dall'inizio dell'ora, quando GitHub ritarda o salta le corse programmate.
-    - cron: '23 4 * * *'
-      timezone: 'Europe/Rome'
+    # 03:23 UTC: 04:23 ora di Roma con l'ora solare, 05:23 con l'ora legale. Dopo la mezzanotte di Roma
+    # (la data di riferimento e' gia' quella del giorno nuovo), dopo la pubblicazione serale del feed di
+    # Roma (ultima modifica vista: 20:44), fuori dall'ora che salta o si ripete al cambio d'ora (2-3) e
+    # lontano dall'inizio dell'ora, quando GitHub ritarda o salta le corse programmate.
+    # Niente chiave `timezone`: con 'Europe/Rome' la corsa programmata non e' mai partita (una sola
+    # corsa, a mano, il 26/11; orari scaduti dal 3/12). Il cron in UTC e' la forma di sempre.
+    - cron: '23 3 * * *'
   workflow_dispatch:
     inputs:
       feed:
