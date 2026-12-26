@@ -118,6 +118,13 @@
  *                                   inquadra  { box, zoomMax } o { centro: [lon, lat], zoom }: come Vista3D.trasporti
  *                                 Nella lente "acqua" il tocco porta anche acqua: la chiave del punto acceso
  *                                 entro 10 px (15 sul telefono), o null.
+ *   Vista3D.caldo(d)              la lente Caldo (Vista3D.lente("caldo"), edifici al 55% come Trasporti): null
+ *                                 toglie l'area scelta; se no ogni chiave presente aggiorna la sua parte. Le aree
+ *                                 colorate stanno a terra, sotto edifici e nomi, solo nella lente.
+ *                                   aree      { <codice>: { c, op } }: colore e opacita' della 2D. Lo stesso
+ *                                             oggetto non si ricarica.
+ *                                   scelta    il codice dell'area della scheda (o null): bordo scuro
+ *                                   inquadra  { box, zoomMax }: come Vista3D.trasporti
  *   Vista3D.biciplan(d)           la lente Ciclabili (Vista3D.lente("ciclabili")): null toglie selezione e via;
  *                                 se no ogni chiave presente aggiorna la sua parte, le altre restano. Gli strati
  *                                 si vedono solo nella lente, a terra sotto edifici e nomi, coi colori della 2D.
@@ -1200,6 +1207,8 @@
     // Lente Trasporti: Copertura, rete, fermate e selezioni a terra, poi i mezzi (strato WebGL,
     // sotto gli edifici); numeri di Vicino a te e sigle dei mezzi sopra tutto (tpAggiungiSopra)
     tpAggiungiStrati(add);
+    // Lente Caldo: le aree colorate a terra (cvAggiungiStrati)
+    cvAggiungiStrati(add);
     // Caccia ai muri: zona, percorso e muri a terra, sotto edifici e nomi (cmAggiungiStrati)
     cmAggiungiStrati(add);
     // i nomi delle aree, discreti, sopra tutto (dalla base vengono i nomi delle vie): solo i tipi
@@ -3111,6 +3120,7 @@
     tpStile();
     cmStile();
     aqStile();
+    cvStile();
     S.el.classList.toggle("v3d-lente", su);
   }
   function entraLente(nome, opz) {
@@ -3126,10 +3136,12 @@
         if (prima === "ciclabili") bpPulisci();
         if (prima === "trasporti") tpPulisci();
         if (prima === "acqua") aqPulisci();
+        if (prima === "caldo") cvPulisci();
         S.lenteBox = null; S.lenteZoomMax = null; S.tpCam = null;
         bpStile();
         tpStile();
         aqStile();
+        cvStile();
         if (nome === "trasporti") tpEntra();
       }
       return;
@@ -3162,6 +3174,7 @@
     bpPulisci();
     tpPulisci();
     aqPulisci();
+    cvPulisci();
     if (S.mz) S.mz.ferma();
     S.lente = null;
     stileLente(false);
@@ -3533,6 +3546,55 @@
     return meglio ? String(meglio.properties.k) : null;
   }
 
+  // ---------- Caldo nella lente ----------
+  // La lente Caldo della 2D (blocco "Lente Caldo" del template) e' l'unica fonte: qui arrivano i
+  // colori delle aree gia' pronti (cambiano con Caldo | Verde), l'area scelta e la camera. A terra
+  // sotto edifici e nomi, con le forme delle aree della 3D, come la Copertura dei Trasporti.
+  var CV_STRATI = ["cv-fill", "cv-linea", "cv-scelta"];
+  function lenteCaldo() { return !!(S && S.lente && S.lente.nome === "caldo"); }
+  function cvAggiungiStrati(add) {
+    S.map.addSource("cv-aree", { type: "geojson", data: fcVuota() });
+    // le zone funzionali sotto quartieri e rioni (fill-sort-key), come la 2D
+    add({ id: "cv-fill", type: "fill", source: "cv-aree", layout: { visibility: "none", "fill-sort-key": ["get", "ordine"] },
+      paint: { "fill-color": ["get", "c"], "fill-opacity": ["get", "op"], "fill-antialias": false } });
+    add({ id: "cv-linea", type: "line", source: "cv-aree", layout: { visibility: "none", "line-join": "round" },
+      paint: { "line-color": "#FFFFFF", "line-width": 0.8 } });
+    add({ id: "cv-scelta", type: "line", source: "cv-aree", filter: ["==", ["get", "codice"], ""], layout: { visibility: "none", "line-join": "round" },
+      paint: { "line-color": TP.scelta, "line-width": 2.6 } });
+  }
+  function cvStile() {
+    var map = S.map;
+    if (!map || !map.getLayer("cv-fill")) return;
+    CV_STRATI.forEach(function (id) { map.setLayoutProperty(id, "visibility", lenteCaldo() ? "visible" : "none"); });
+  }
+  // uscendo dalla lente: via l'area scelta (i colori restano per un ritorno)
+  function cvPulisci() {
+    if (!S.map || !S.map.getLayer("cv-scelta")) return;
+    S.map.setFilter("cv-scelta", ["==", ["get", "codice"], ""]);
+    cvStile();
+  }
+  function caldo(d) {
+    if (!S) return;
+    if (!S.map || !S.map.getLayer("cv-fill")) {
+      // prima dell'avvio (link #3d/caldo) si tiene l'ultimo stato, intero
+      if (!S.avviata) S.cvAttesa = d ? Object.assign(S.cvAttesa || {}, d) : null;
+      return;
+    }
+    if (!d) { cvPulisci(); return; }
+    if (d.aree && d.aree !== S.cvAree) {
+      S.cvAree = d.aree;
+      var fs = [];
+      Object.keys(d.aree).forEach(function (k) {
+        var e = cache.byCode[k], a = d.aree[k];
+        if (e && a) fs.push({ type: "Feature", geometry: e.g, properties: { codice: k, c: a.c, op: +a.op, ordine: e.p.tipo === "ZONA FUNZIONALE" ? 0 : 1 } });
+      });
+      S.map.getSource("cv-aree").setData({ type: "FeatureCollection", features: fs });
+    }
+    if ("scelta" in d) S.map.setFilter("cv-scelta", ["==", ["get", "codice"], d.scelta ? String(d.scelta) : ""]);
+    cvStile();
+    if (d.inquadra && lenteCaldo()) tpInquadra(d.inquadra);
+  }
+
   // ---------- Trasporti nella lente ----------
   // La lente Trasporti della 2D (blocchi tp* e vv* del template) e' l'unica fonte: qui arrivano
   // rete, filtri, vista, Copertura, linea accesa, fermata, arrivi e Vicino a te gia' pronti
@@ -3549,7 +3611,7 @@
   var TP_LINEE = ["tp-nott", "tp-cotral", "tp-bus", "tp-tram", "tp-treno", "tp-treno-st", "tp-metro"];
   var TP_MOMENTANEI = ["accesa", "fermata", "arrivo", "vicino", "inquadra"];
   function lenteTrasp() { return !!(S && S.lente && S.lente.nome === "trasporti"); }
-  function opEdifici() { return lenteTrasp() ? TP.edifici : S.edificiOp; }
+  function opEdifici() { return lenteTrasp() || lenteCaldo() ? TP.edifici : S.edificiOp; }
   function fcVuota() { return { type: "FeatureCollection", features: [] }; }
   function tpPunto(q) { return q && isFinite(q[0]) && isFinite(q[1]) ? [+q[0], +q[1]] : null; }
   function tpChiave(lon, lat) { return (+lon).toFixed(6) + "," + (+lat).toFixed(6); }
@@ -4640,15 +4702,16 @@
       else if (S.lenteAttesa) {
         // aperta gia' in una lente (link #3d/15=): la selezione resta per il ritorno, la camera
         // va su Roma inclinata o, con un disegno in attesa, sul disegno
-        var la = S.lenteAttesa, qa = S.q15Attesa, ba = S.bpAttesa, ta = S.tpAttesa, aa = S.aqAttesa;
-        S.lenteAttesa = null; S.q15Attesa = null; S.bpAttesa = null; S.tpAttesa = null; S.aqAttesa = null;
+        var la = S.lenteAttesa, qa = S.q15Attesa, ba = S.bpAttesa, ta = S.tpAttesa, aa = S.aqAttesa, va = S.cvAttesa;
+        S.lenteAttesa = null; S.q15Attesa = null; S.bpAttesa = null; S.tpAttesa = null; S.aqAttesa = null; S.cvAttesa = null;
         S.sel = valida(opt.selezione);
         entraLente(la.nome, la);
         if (qa) quindici(qa);
         if (ba) biciplan(ba);
         if (ta) trasporti(ta);
         if (aa) acqua(aa);
-        if (!S.lenteBox && !(aa && aa.inquadra)) cameraRoma();
+        if (va) caldo(va);
+        if (!S.lenteBox && !(aa && aa.inquadra) && !(va && va.inquadra)) cameraRoma();
       } else if (ca) S.sel = valida(opt.selezione);
       else applica(valida(opt.selezione));
       if (ca) caccia(ca);
@@ -5074,6 +5137,7 @@
     biciplan: biciplan,
     trasporti: trasporti,
     acqua: acqua,
+    caldo: caldo,
     caccia: caccia,
     // la fonte dei mezzi resta anche prima dell'avvio: si legge solo a fotogramma
     mezzi: function (fonte) {
@@ -5142,6 +5206,11 @@
       var A = S.aq || {};
       return { strati: AQ_STRATI.map(function (x) { return x[0]; }).filter(function (id) { return S.map.getLayoutProperty(id, "visibility") === "visible"; }),
                punti: A.punti ? A.punti.length : 0, sel: A.sel || 0 };
+    },
+    caldoStato: function () {
+      if (!S || !S.map || !S.map.getLayer("cv-fill")) return null;
+      return { strati: CV_STRATI.filter(function (id) { return S.map.getLayoutProperty(id, "visibility") === "visible"; }),
+               aree: S.cvAree ? Object.keys(S.cvAree).length : 0, scelta: S.map.getFilter("cv-scelta")[2] || null };
     },
     // per i test: la chiave del punto sotto un punto della mappa nella lente Acqua (come il tocco)
     acquaColpo: function (x, y) { return S && S.map ? aqColpo({ x: x, y: y }) : null; },

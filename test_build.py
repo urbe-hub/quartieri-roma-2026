@@ -1660,3 +1660,45 @@ def test_acqua_rifiuta_dati_non_validi(cambia):
     cambia(d)
     with pytest.raises((ValueError, TypeError)):
         build._acqua_pulita(d)
+
+
+# --- Lente Caldo (data/caldo/caldo.json, _caldo_pulito) ---------------------------------
+
+def _caldo_minimo():
+    return {"da": "2024-06-07", "al": "2026-08-24", "immagini": 23,
+            "a": {"R.I.1": [1.25, 42.1, 0.21, 23], "Q.XI.1": [-3, 38, 0.6, 20]}}
+
+
+CODICI_CALDO = ["R.I.1", "Q.XI.1"]
+
+
+def test_caldo_reale_valido():
+    d = json.loads(build.CALDO_SRC.read_text(encoding="utf-8"))
+    geo = json.loads((BASE / "data" / "quartieri-2026.simplified.geojson").read_text(encoding="utf-8"))
+    pulito = build._caldo_pulito(d, [f["properties"]["codice"] for f in geo["features"]])
+    assert pulito == d
+
+
+def test_caldo_minimo_passa():
+    assert build._caldo_pulito(_caldo_minimo(), CODICI_CALDO)["a"]["Q.XI.1"] == [-3, 38, 0.6, 20]
+
+
+@pytest.mark.parametrize("cambia", [
+    lambda d: d.__setitem__("da", "ieri"),               # data
+    lambda d: d.__setitem__("da", "2027-01-01"),         # date al contrario
+    lambda d: d.__setitem__("immagini", 0),              # nessuna immagine
+    lambda d: d["a"].pop("R.I.1"),                       # area senza valore
+    lambda d: d["a"].__setitem__("X", [0, 40, 0.3, 5]),  # area che la mappa non ha
+    lambda d: d["a"]["R.I.1"].__setitem__(0, 35),        # scarto fuori scala
+    lambda d: d["a"]["R.I.1"].__setitem__(1, 315),       # kelvin invece di gradi
+    lambda d: d["a"]["R.I.1"].__setitem__(2, 3),         # ndvi fuori scala
+    lambda d: d["a"]["R.I.1"].__setitem__(2, None),      # valore mancante
+    lambda d: d["a"]["R.I.1"].__setitem__(0, "<script>"),
+    lambda d: d["a"]["R.I.1"].__setitem__(3, 24),        # piu' immagini utili delle immagini
+    lambda d: d["a"]["R.I.1"].pop(),                     # riga corta
+])
+def test_caldo_rifiuta_dati_non_validi(cambia):
+    d = _caldo_minimo()
+    cambia(d)
+    with pytest.raises((ValueError, TypeError)):
+        build._caldo_pulito(d, CODICI_CALDO)

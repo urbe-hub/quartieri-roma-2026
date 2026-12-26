@@ -1360,7 +1360,7 @@ class Grezzo:
                     m = int(x / 60 + 0.5)
                     if m < 1440:
                         self.oggi[D].append(self.chiave(lid, dire, s) * 4096 + m)
-                    elif dopo in self.date:
+                    else:  # anche la coda dell'ultima data: serve al minuto di scarto a cavallo della mezzanotte
                         self.coda[dopo].append(self.chiave(lid, dire, s) * 4096 + m - 1440)
 
 
@@ -2328,7 +2328,7 @@ def verifica_calendario(cartella, risultato, feeds, rif, log=print):
     file secondo FORMATO.md (blocco di C prima delle 24:00 piu' la coda del blocco di C-1 dalle 24:00), contro i
     passaggi del feed per C (Grezzo: corse di C prima di mezzanotte, corse di C-1 dalle 24:00; un passaggio della
     coda uguale, entro 2 minuti, a uno di C conta una volta: abbina_coda), per linea, verso, fermata e minuto.
-    Ammesso un minuto di scarto (l'interpolazione sui timepoint arrotondati). Soglie: passaggi persi zero, passaggi
+    Ammesso un minuto di scarto (l'interpolazione sui timepoint arrotondati), anche fra le 23:59 e le 00:00. Soglie: passaggi persi zero, passaggi
     in piu' zero. I passaggi doppi che sono gia' nel feed (due corse diverse alla stessa fermata e allo stesso
     minuto) stanno da tutte e due le parti e si contano a parte. Ritorna ({feed: motivo}, numeri)."""
     cartella = Path(cartella)
@@ -2345,9 +2345,9 @@ def verifica_calendario(cartella, risultato, feeds, rif, log=print):
 
         def eventi(lid, D):
             """(prima delle 24:00, dalle 24:00 meno 1440) del blocco di D della linea, codificati."""
-            f = file_l[lid]
+            f = file_l.get(lid)
             iso = D.isoformat()
-            if iso not in f["bd"]:
+            if f is None or iso not in f["bd"]:
                 return array("q"), array("q")
             k = (lid, f["bd"][iso])
             if k not in eventi_blocco:
@@ -2363,9 +2363,9 @@ def verifica_calendario(cartella, risultato, feeds, rif, log=print):
                 eventi_blocco[k] = (prima, dopo)
             return eventi_blocco[k]
 
-        tot = Counter()
         esempi = []
         lid_di = {k: lid for (lid, _, _), k in g.chiavi.items()}
+        attesi, scritti, righe = {}, {}, {}   # giorno di calendario -> passaggi del feed, dei file; coda del log
         for C in sorted(ok):
             if C < rif:
                 continue  # ieri: la lente ne usa solo la coda
@@ -2430,46 +2430,81 @@ def verifica_calendario(cartella, risultato, feeds, rif, log=print):
                 scritto.update(eventi(lid, C)[0])
                 if coda_ok:
                     scritto.update(eventi(lid, P)[1])
-            # abbinamento su liste ordinate (chiave * 4096 + minuto): due passaggi si abbinano se stessa chiave e al
-            # piu' un minuto di scarto; scorrere le due liste in ordine da' il massimo degli abbinamenti
-            a_l, b_l = sorted(atteso.elements()), sorted(scritto.elements())
-            i = j = esatti = scarto1 = 0
-            persi_c, in_piu = Counter(), Counter()
-            while i < len(a_l) and j < len(b_l):
-                x, y = a_l[i], b_l[j]
-                if y < x - 1:
-                    in_piu[y] += 1
-                    j += 1
-                elif y > x + 1:
-                    persi_c[x] += 1
-                    i += 1
-                else:
-                    esatti += x == y
-                    scarto1 += x != y
-                    i += 1
-                    j += 1
-            for x in a_l[i:]:
-                persi_c[x] += 1
-            for y in b_l[j:]:
-                in_piu[y] += 1
+            attesi[C], scritti[C] = atteso, scritto
             doppi = sum(n - 1 for n in atteso.values() if n > 1)
-            q = {"passaggi": sum(atteso.values()), "esatti": esatti, "scarto 1 min": scarto1,
-                 "persi": sum(persi_c.values()), "in piu": sum(in_piu.values()), "doppi del feed": doppi,
+            q = {"passaggi": sum(atteso.values()), "esatti": 0, "scarto 1 min": 0,
+                 "persi": 0, "in piu": 0, "doppi del feed": doppi,
                  "coda unita": uniti, "corse identiche": g.identiche[C], "passaggi di corse rotte": g.rotte[C],
                  "passaggi di linee-data incerte": incerti_c, "fuori: giorno in nd": fuori["giorno in nd"],
                  "fuori: notte incerta": fuori["notte incerta"]}
             numeri[(nome, C.isoformat())] = q
+            righe[C] = ((f"; fuori: giorno in nd {fuori['giorno in nd']}, notte incerta {fuori['notte incerta']}" if incerti_c else "")
+                        + ("" if coda_ok else " (ieri senza orari: niente coda)"))
+        # Le 23:59 di un giorno e le 00:00 del dopo sono a un minuto: l'abbinamento corre su minuti continui fra un
+        # giorno e l'altro. Servono quindi anche i due bordi, fuori dai giorni controllati: ieri dalle 12:00 e la coda
+        # dell'ultima data. Li' si abbina tutto, ma si contano solo gli spaiati entro un'ora dalla mezzanotte in comune.
+        un_giorno = datetime.timedelta(days=1)
+        bordi = {}   # giorno di bordo -> minuti in cui uno spaiato conta
+        for C in sorted(righe):
+            ieri, domani = C - un_giorno, C + un_giorno
+            if ieri not in righe and ieri in ok:
+                via = {lid for lid, v in dati["nd"].items() if ieri.isoformat() in v}
+                attesi[ieri] = Counter(x for x in g.oggi[ieri] if x % 4096 >= 720 and lid_di[x // 4096] not in via)
+                scritti[ieri] = Counter(x for lid in linee_feed[nome] for x in eventi(lid, ieri)[0] if x % 4096 >= 720)
+                bordi[ieri] = range(1380, 1440)
+            if domani not in righe:
+                via = {lid for lid, v in dati["nd"].items() if C.isoformat() in v}
+                attesi[domani] = Counter(x for x in g.coda[domani] if lid_di[x // 4096] not in via)
+                scritti[domani] = Counter(x for lid in linee_feed[nome] for x in eventi(lid, C)[1])
+                bordi[domani] = range(60)
+
+        def in_fila(per_giorno):
+            """(chiave, minuto continuo, giorno, passaggio), in ordine."""
+            return sorted((x // 4096, D.toordinal() * 1440 + x % 4096, D, x) for D, c in per_giorno.items() for x in c.elements())
+        # due passaggi si abbinano se stessa chiave e al piu' un minuto di scarto; scorrere le due liste in ordine da'
+        # il massimo degli abbinamenti. L'esito va al giorno del passaggio del feed, uno in piu' al suo giorno nei file
+        a_l, b_l = in_fila(attesi), in_fila(scritti)
+        persi_g, in_piu_g = defaultdict(Counter), defaultdict(Counter)
+        esiti = defaultdict(Counter)
+
+        def spaiato(voce, dove, e):
+            if e[2] not in bordi or e[3] % 4096 in bordi[e[2]]:
+                esiti[e[2]][voce] += 1
+                dove[e[2]][e[3]] += 1
+        i = j = 0
+        while i < len(a_l) and j < len(b_l):
+            a, b = a_l[i], b_l[j]
+            if (b[0], b[1] + 1) < a[:2]:
+                spaiato("in piu", in_piu_g, b)
+                j += 1
+            elif (a[0], a[1] + 1) < b[:2]:
+                spaiato("persi", persi_g, a)
+                i += 1
+            else:
+                esiti[a[2]]["esatti" if a[1] == b[1] else "scarto 1 min"] += 1
+                i += 1
+                j += 1
+        for a in a_l[i:]:
+            spaiato("persi", persi_g, a)
+        for b in b_l[j:]:
+            spaiato("in piu", in_piu_g, b)
+        for D in list(bordi):
+            if esiti[D]["persi"] or esiti[D]["in piu"]:
+                righe[D] = " (bordo della finestra: solo l'ora vicina alla mezzanotte)"
+                numeri[(nome, D.isoformat())] = Counter({"passaggi": sum(esiti[D].values()) - esiti[D]["in piu"]})
+        for D in righe:
+            numeri[(nome, D.isoformat())].update({v: esiti[D][v] for v in ("esatti", "scarto 1 min", "persi", "in piu")})
+        tot = Counter()
+        inverso = {v: k for k, v in g.chiavi.items()}
+        for C, resto in sorted(righe.items()):
+            q = numeri[(nome, C.isoformat())]
             tot.update(q)
-            log(f"  {nome} {C}: passaggi {q['passaggi']}, esatti {q['esatti']}, scarto di 1 min {scarto1}, persi {q['persi']}, "
-                f"in piu' {q['in piu']}; doppi del feed {doppi}; coda unita a oggi {uniti}"
-                + (f"; fuori: giorno in nd {fuori['giorno in nd']}, notte incerta {fuori['notte incerta']}" if incerti_c else "")
-                + ("" if coda_ok else " (ieri senza orari: niente coda)"))
-            if q["persi"] or q["in piu"]:
-                inverso = {v: k for k, v in g.chiavi.items()}
-                for x in list(persi_c.elements())[:3]:
-                    esempi.append(("perso", C.isoformat(), inverso[x // 4096], "%02d:%02d" % divmod(x % 4096, 60)))
-                for x in list(in_piu.elements())[:3]:
-                    esempi.append(("in piu'", C.isoformat(), inverso[x // 4096], "%02d:%02d" % divmod(x % 4096, 60)))
+            log(f"  {nome} {C}: passaggi {q['passaggi']}, esatti {q['esatti']}, scarto di 1 min {q['scarto 1 min']}, persi {q['persi']}, "
+                f"in piu' {q['in piu']}; doppi del feed {q['doppi del feed']}; coda unita a oggi {q['coda unita']}" + resto)
+            for x in list(persi_g[C].elements())[:3]:
+                esempi.append(("perso", C.isoformat(), inverso[x // 4096], "%02d:%02d" % divmod(x % 4096, 60)))
+            for x in list(in_piu_g[C].elements())[:3]:
+                esempi.append(("in piu'", C.isoformat(), inverso[x // 4096], "%02d:%02d" % divmod(x % 4096, 60)))
         if tot["persi"] or tot["in piu"]:
             falliti[nome] = (f"confronto per giorno di calendario: {tot['persi']} passaggi persi e {tot['in piu']} in piu' "
                              f"su {tot['passaggi']}; per esempio {esempi[:6]}")

@@ -131,6 +131,9 @@ BICIPLAN_SRC = SCRIPT_DIR / "data" / "ciclabili" / "biciplan.json"
 # Lente Acqua (prepara_acqua.py): fontanelle e case dell'acqua, in dist/acqua/ (cache lunga).
 ACQUA_SRC = SCRIPT_DIR / "data" / "acqua" / "acqua.json"
 ACQUA_OUT = DIST_DIR / "acqua"
+# Lente Caldo (prepara_caldo.py): suolo e vegetazione per area, in dist/caldo/ (cache lunga).
+CALDO_SRC = SCRIPT_DIR / "data" / "caldo" / "caldo.json"
+CALDO_OUT = DIST_DIR / "caldo"
 # Dati delle piste in dist/piste/ (cache lunga); dist/ciclabili/ e' la pagina della lente.
 PISTE_OUT = DIST_DIR / "piste"
 # Lente 15 minuti della 2D: dove i servizi essenziali non si raggiungono a piedi in 15 minuti
@@ -697,6 +700,7 @@ def config_vercel(produzione=False, trasporti=False):
             {"source": "/rete-bici/(.*)", "has": con_v, "headers": immutabile},
             {"source": "/piste/(.*)", "has": con_v, "headers": immutabile},
             {"source": "/acqua/(.*)", "has": con_v, "headers": immutabile},
+            {"source": "/caldo/(.*)", "has": con_v, "headers": immutabile},
             {"source": "/tpl/(.*)", "has": con_v, "headers": immutabile},
             {"source": "/copertura/(.*)", "has": con_v, "headers": immutabile},
             {"source": "/servizi/(.*)", "has": con_v, "headers": immutabile},
@@ -1230,6 +1234,51 @@ def copia_acqua():
     if check_zero_footprint(f, strade=True, servizi=True) != 0:
         raise SystemExit("Errore: il gate ha trovato footprint in " + str(f) + ". Build FALLITA.")
     print("Acqua: " + str(len(pulito["f"])) + " fontanelle e " + str(len(pulito["c"])) + " case dell'acqua, gate OK.")
+    return hash_corto([f])
+
+
+def _caldo_pulito(d, codici):
+    """La lente Caldo campo per campo: solo numeri dentro limiti plausibili, un valore per ogni area
+    della mappa. a: {codice area: [scarto in gradi, temperatura in gradi, ndvi, immagini utili]}."""
+    da, al = str(d["da"]), str(d["al"])
+    if not all(re.fullmatch(r"\d{4}-\d{2}-\d{2}", x) for x in (da, al)) or da > al:
+        raise ValueError("date")
+    immagini = d["immagini"]
+    if type(immagini) is not int or not 1 <= immagini <= 500:
+        raise ValueError("immagini")
+    if set(d["a"]) != set(codici):
+        raise ValueError("le aree non sono quelle della mappa")
+    a = {}
+    for c, r in d["a"].items():
+        if len(r) != 4 or any(type(x) not in (int, float) for x in r):
+            raise ValueError("riga " + c)
+        scarto, gradi, ndvi, utili = r
+        if not (-20 <= scarto <= 20 and 10 <= gradi <= 75 and -1 <= ndvi <= 1):
+            raise ValueError("valore fuori scala: " + c)
+        if type(utili) is not int or not 1 <= utili <= immagini:
+            raise ValueError("immagini utili: " + c)
+        a[c] = [scarto, gradi, ndvi, utili]
+    return {"da": da, "al": al, "immagini": immagini, "a": a}
+
+
+def copia_caldo(quartieri_geojson):
+    # Lente Caldo (prepara_caldo.py): riscritta campo per campo, poi il gate. Ritorna l'hash.
+    f = CALDO_OUT / "caldo.json"
+    if f.exists():
+        f.unlink()
+    if not CALDO_SRC.exists():
+        print("ATTENZIONE: manca " + str(CALDO_SRC) + ": la lente Caldo non esce.")
+        return None
+    codici = [x["properties"]["codice"] for x in quartieri_geojson["features"]]
+    try:
+        pulito = _caldo_pulito(json.loads(CALDO_SRC.read_text(encoding="utf-8")), codici)
+    except (KeyError, TypeError, ValueError, AttributeError, json.JSONDecodeError) as exc:
+        raise SystemExit("Errore: " + str(CALDO_SRC) + " non valido (" + str(exc) + ").")
+    CALDO_OUT.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(pulito, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    if check_zero_footprint(f) != 0:
+        raise SystemExit("Errore: il gate ha trovato footprint in " + str(f) + ". Build FALLITA.")
+    print("Caldo: " + str(len(pulito["a"])) + " aree da " + str(pulito["immagini"]) + " immagini, gate OK.")
     return hash_corto([f])
 
 
@@ -3513,6 +3562,7 @@ def main(argv=None):
         "ciclabili": copia_ciclabili(),
         "biciplan": copia_biciplan(),
         "acqua": copia_acqua(),
+        "caldo": copia_caldo(quartieri_geojson),
         "tpl": None,
         "tplOrari": False,
         "vivo": copia_vivo(),

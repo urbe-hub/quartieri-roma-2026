@@ -54,11 +54,11 @@
   /* Lente Trasporti in 3D: il pannello della lente (filtri, schede, ricerca, mezzi dal vivo) sopra la
      3D, come Ciclabili; il riquadro del mezzo sta dentro la 3D (aggancio.js, boxIn3D) col suo z-index */
   body.vista-3d-on #lente-trasporti { z-index: 1060; }
-  /* Lente Acqua in 3D: come Trasporti (sul telefono il foglio resta al suo 1105) */
-  body.vista-3d-on #lente-acqua { z-index: 1060; }
+  /* Lenti Acqua e Caldo in 3D: come Trasporti (sul telefono il foglio resta al suo 1105) */
+  body.vista-3d-on #lente-acqua, body.vista-3d-on #lente-caldo { z-index: 1060; }
   /* telefono: il foglio della lente resta al suo z-index della 2D (1105: sopra la 3D, sotto la cornice) */
   @media (max-width: 720px), (max-height: 500px) and (pointer: coarse) {
-    body.vista-3d-on #lente-trasporti, body.vista-3d-on #lente-acqua { z-index: 1105; }
+    body.vista-3d-on #lente-trasporti, body.vista-3d-on #lente-acqua, body.vista-3d-on #lente-caldo { z-index: 1105; }
   }
   body.vista-3d-on #inset, body.vista-3d-on #northarrow, body.vista-3d-on #q15-toggle { display: none; }
   /* Caccia ai muri in 3D: il mirino sopra la mappa 3D (1050), sotto schede e fogli (1060). La

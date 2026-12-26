@@ -1374,7 +1374,7 @@
 
   /* ---------- Lenti: Quartieri, 15 minuti, Ciclabili ----------
      Desktop: in alto sulla mappa, a destra dello zoom (dove stava "Vista d'insieme", che scende
-     sotto); sopra la 3D (1050). Sotto i 1100 px l'etichetta va via e la legenda scende sotto il
+     sotto); sopra la 3D (1050). Su finestre strette l'etichetta va via e la legenda scende sotto il
      selettore. Telefono: sotto la barra, a tutta larghezza (regole nella cornice del telefono). */
   #lenti {
     position: absolute; top: 12px; left: 52px; z-index: 1000; max-width: calc(100% - 64px);
@@ -1396,12 +1396,11 @@
   body.presentazione-on #lenti { display: none; }
   #reset-view { top: 58px; }
   #vista-3d .v3d-reset { top: 58px; }
-  @media (max-width: 1099px) {
-    #lenti .lenti-etichetta { display: none; }
-    /* cinque lenti nella mappa stretta accanto all'elenco (tablet): margini e carattere piu' piccoli */
-    #lenti button { padding: 7px 8px; font-size: 12px; }
-    #legend { top: 58px; }
-  }
+  /* Sei lenti e un pannello in alto a destra: sotto i 1360 px l'etichetta non ci sta, sotto i 1240 px
+     i pannelli delle lenti scendono sotto il selettore, sotto i 1100 px anche la legenda. */
+  @media (max-width: 1359px) { #lenti .lenti-etichetta { display: none; } }
+  /* mappa stretta accanto all'elenco (tablet): margini e carattere piu' piccoli */
+  @media (max-width: 1099px) { #lenti button { padding: 7px 8px; font-size: 12px; } #legend { top: 58px; } }
   @media (max-width: 820px) { #lenti button { padding: 7px 5px; font-size: 11.5px; } }
 
   /* ---------- Lente Ciclabili: fatte, in corso, previste, GRAB ----------
@@ -1568,7 +1567,7 @@
   .bp-lotti .bp-lotto-s { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
   #bp-scheda .bp-scheda-fonte { margin: 11px 0 0; padding-top: 8px; border-top: 1px solid var(--line-soft); font-size: 11px; line-height: 1.45; color: var(--muted); }
   #bp-scheda .bp-scheda-fonte + .bp-scheda-fonte { margin-top: 2px; padding-top: 0; border-top: 0; }
-  @media (max-width: 1099px) { #lente-ciclabili { top: 58px; max-height: calc(100% - 246px); } }
+  @media (max-width: 1239px) { #lente-ciclabili { top: 58px; max-height: calc(100% - 246px); } }
   /* Telefono: la legenda della lente e' un foglio dal basso a tre gradini (data-gradino, script
      "Lente Ciclabili: il foglio del telefono"), coi gesti degli altri fogli (gestiFoglio).
      - chiuso: titolo e le quattro caselle su due colonne, senza km; l'altezza (--bp-peek) la
@@ -1685,7 +1684,7 @@
   #att-acqua { display: none; }
   body.lente-acqua #att-acqua { display: inline; }
   body.lente-acqua #att-quartieri { display: none; }
-  @media (max-width: 1099px) { #lente-acqua { top: 58px; max-height: calc(100% - 246px); } }
+  @media (max-width: 1239px) { #lente-acqua { top: 58px; max-height: calc(100% - 246px); } }
   @media (max-width: 720px), (max-height: 500px) and (pointer: coarse) {
     body.lente-acqua #cartiglio { display: none; }
     #lente-acqua {
@@ -1716,6 +1715,82 @@
   .aq-m-casa-box { display: flex; align-items: center; justify-content: center; background: none; border: 0; }
   .aq-m-casa { display: block; box-sizing: border-box; border-radius: 2px; background: #0F8A8A; border: 2px solid #FFFFFF;
     box-shadow: 0 0 0 1px #0F8A8A, 0 1px 3px oklch(0.2 0.02 250 / 0.35); transform: rotate(45deg); }
+
+  /* ---------- Lente Caldo: quanto scalda il suolo d'estate e quanta vegetazione c'e' ----------
+     Mappa pulita come Trasporti; le aree colorate stanno nel pane cvAree, che non si vede fuori dalla
+     lente. Pannello in alto a destra; su telefono foglio dal basso a tre gradini (chiuso: titolo,
+     Caldo | Verde e legenda; aperto: tutto; scheda dell'area). */
+  body.lente-caldo #map .leaflet-tile-pane { filter: grayscale(1) contrast(0.9) brightness(1.06); opacity: 0.85; }
+  body.lente-caldo .leaflet-overlay-pane, body.lente-caldo .area-label,
+  body.lente-caldo .leaflet-servizi-pane, body.lente-caldo .leaflet-ciclabili-pane,
+  body.lente-caldo .leaflet-ingressoVelo-pane, body.lente-caldo .leaflet-ingressoOmbra-pane,
+  body.lente-caldo .leaflet-ingressoConfine-pane { visibility: hidden; }
+  body.lente-caldo .leaflet-overlay-pane * { pointer-events: none !important; }
+  body.lente-caldo #legend, body.lente-caldo #q15-toggle, body.lente-caldo #reset-view,
+  body.lente-caldo #servizi-panel { display: none; }
+  body:not(.lente-caldo) .leaflet-cvAree-pane { display: none; }
+  #lente-caldo {
+    position: absolute; top: 12px; right: 12px; z-index: 1000; width: 304px; max-width: calc(100% - 24px);
+    max-height: calc(100% - 200px); overflow-y: auto; overscroll-behavior: contain;
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 13px 14px 10px; text-wrap: pretty;
+  }
+  #lente-caldo[hidden] { display: none; }
+  #lente-caldo h2 { margin: 0 0 3px; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; color: var(--ink); }
+  #lente-caldo .cv-sotto { margin: 0 0 10px; font-size: 12px; line-height: 1.4; color: var(--muted); }
+  #lente-caldo[aria-busy="true"] .cv-sotto::after { content: ""; display: inline-block; width: 9px; height: 9px; margin-left: 7px; vertical-align: -1px;
+    border: 2px solid var(--line); border-top-color: var(--amaranto); border-radius: 50%; animation: tp-gira 0.8s linear infinite; }
+  @media (prefers-reduced-motion: reduce) { #lente-caldo[aria-busy="true"] .cv-sotto::after { animation: none; } }
+  /* Legenda: cinque fasce in fila, i valori di confine sotto le giunte */
+  .cv-leg { margin: 0 0 10px; }
+  .cv-leg-t { margin: 0 0 6px; font-size: 12px; font-weight: 700; line-height: 1.35; color: var(--ink); }
+  .cv-fasce { display: grid; grid-template-columns: repeat(5, 1fr); height: 14px; border-radius: 4px; overflow: hidden; }
+  .cv-tacche { position: relative; height: 17px; font-size: 11.5px; font-weight: 600; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .cv-tacche span { position: absolute; top: 3px; transform: translateX(-50%); white-space: nowrap; line-height: 1.2; }
+  .cv-estremi { display: flex; justify-content: space-between; font-size: 11.5px; line-height: 1.3; color: var(--muted); }
+  #lente-caldo .cv-nota { margin: 0 0 8px; font-size: 12px; line-height: 1.45; color: var(--ink-soft); }
+  #lente-caldo .cv-fonte { margin: 4px 0 0; padding-top: 8px; border-top: 1px solid var(--line-soft); font-size: 11px; line-height: 1.4; color: var(--muted); }
+  /* La scheda prende il posto del pannello */
+  #lente-caldo.con-scheda > :not(#cv-scheda):not(#cv-maniglia) { display: none; }
+  #cv-scheda[hidden] { display: none; }
+  #cv-scheda { overflow-wrap: anywhere; }
+  #cv-scheda .tp-sotto { display: block; margin: 4px 0 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
+  .cv-dato { margin: 10px 0 0; padding: 9px 11px; border-radius: var(--radius-sm); background: var(--bg-sink); border-left: 6px solid var(--cv, var(--line)); font-size: 13px; line-height: 1.4; color: var(--ink); }
+  .cv-dato b { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .cv-dato small { font-size: 12px; color: var(--ink-soft); }
+  #cv-scheda .cv-nota { margin: 10px 0 0; }
+  #att-caldo { display: none; }
+  body.lente-caldo #att-caldo { display: inline; }
+  body.lente-caldo #att-quartieri { display: none; }
+  /* la riga delle fonti e' lunga: a sinistra, cosi' la scala in basso a destra non la copre */
+  @media (min-width: 721px) { body.lente-caldo:not(.vista-3d-on) #attribution { left: 14px; transform: none; } }
+  @media (max-width: 1239px) { #lente-caldo { top: 58px; max-height: calc(100% - 246px); } }
+  @media (max-width: 720px), (max-height: 500px) and (pointer: coarse) {
+    body.lente-caldo #cartiglio { display: none; }
+    #lente-caldo {
+      display: flex; flex-direction: column; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none;
+      height: var(--cv-peek, 190px); max-height: calc(100% - 150px); overflow: hidden; z-index: 1105;
+      padding: 22px 16px calc(14px + env(safe-area-inset-bottom)); border: none; border-radius: 16px 16px 0 0;
+      box-shadow: 0 -12px 40px oklch(0.24 0.04 25 / 0.22); transition: height 0.28s var(--ease);
+    }
+    #lente-caldo > * { flex: 0 0 auto; }
+    /* chiuso finisce con la legenda: la riga dopo non spunta dal bordo */
+    #lente-caldo[data-gradino="chiuso"] > .cv-leg ~ * { visibility: hidden; }
+    #lente-caldo[data-gradino="aperto"] { height: auto; max-height: min(78dvh, calc(100% - 150px)); overflow-y: auto; overscroll-behavior: contain; }
+    #lente-caldo[data-gradino="scheda"] { height: auto; max-height: min(55dvh, calc(100% - 150px)); overflow-y: auto; overscroll-behavior: contain; }
+    #lente-caldo > #cv-maniglia {
+      position: sticky; top: -22px; left: auto; transform: none; order: -1; flex: 0 0 22px; align-self: stretch;
+      width: auto; margin: -22px -16px 0; border-radius: 16px 16px 0 0; background: var(--panel); z-index: 2;
+    }
+    #lente-caldo h2 { font-size: 15.5px; }
+    #lente-caldo[data-gradino="chiuso"] { cursor: pointer; }
+    /* foglio chiuso: titolo, scelta e legenda, che dice gia' "suolo e tetti" */
+    #lente-caldo[data-gradino="chiuso"] > .cv-sotto { display: none; }
+    #lente-caldo[data-gradino="chiuso"] h2 { margin-bottom: 7px; }
+    #lente-caldo .tp-vista button { min-height: 40px; }
+    #lente-caldo .tp-azione { min-height: 44px; }
+    #lente-caldo .cv-fonte { font-size: 10.5px; }
+  }
 
   /* ---------- Lente Trasporti: rete, copertura e orari programmati ----------
      Mappa pulita come Ciclabili (aree, nomi, servizi spenti, tasselli in grigio); i pane della
@@ -2085,7 +2160,7 @@
   #att-trasporti { display: none; }
   body.lente-trasporti #att-trasporti { display: inline; }
   body.lente-trasporti #att-quartieri { display: none; }
-  @media (max-width: 1099px) { #lente-trasporti { top: 58px; max-height: calc(100% - 246px); } }
+  @media (max-width: 1239px) { #lente-trasporti { top: 58px; max-height: calc(100% - 246px); } }
   /* Telefono: foglio dal basso a tre gradini, come Ciclabili (data-gradino, script "Lente Trasporti:
      il foglio del telefono"). Chiuso: titolo, Rete | Copertura e i filtri (o la legenda); aperto:
      tutto; scheda: alto quanto il contenuto, al massimo 55dvh. */
@@ -2188,9 +2263,9 @@
     body:not(.lenti-coperte) #lenti { transition: opacity .2s var(--ease), visibility 0s; }
     body.vista-3d-on #lenti { z-index: 1056; }
     #lenti .lenti-etichetta { display: none; }
-    /* Cinque lenti su una riga anche a 320 px: larghezza dal testo, carattere e margini che
+    /* Sei lenti su una riga anche a 320 px: larghezza dal testo, carattere e margini che
        scendono con lo schermo (mai a capo, mai tagliate). */
-    #lenti button { flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 0 clamp(2px, 0.9vw, 6px); font-size: clamp(11.5px, 3.6vw, 13px); }
+    #lenti button { flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 0 clamp(2px, 0.7vw, 6px); font-size: clamp(10.5px, 3.25vw, 13px); }
     /* Risultati della ricerca: aree e vie, sotto la barra, a tutta larghezza. */
     #cerca-risultati {
       display: none; position: absolute; left: 0; right: 0; top: 52px; max-height: min(60vh, 440px); overflow-y: auto;
@@ -3020,7 +3095,7 @@
   <main id="map-wrap">
     <div id="map"></div>
     <!-- Lenti: cosa mostra la 2D (vaiLente nello script). L'etichetta si vede solo su desktop largo. -->
-    <div id="lenti" role="group" aria-label="Cosa vuoi vedere"><span class="lenti-etichetta" aria-hidden="true">Cosa vuoi vedere</span><button type="button" data-lente="quartieri" aria-pressed="true">Quartieri</button><button type="button" data-lente="15" aria-pressed="false">15 minuti</button><button type="button" data-lente="ciclabili" aria-pressed="false">Ciclabili</button><button type="button" data-lente="trasporti" aria-pressed="false">Trasporti</button><button type="button" data-lente="acqua" aria-pressed="false">Acqua</button></div>
+    <div id="lenti" role="group" aria-label="Cosa vuoi vedere"><span class="lenti-etichetta" aria-hidden="true">Cosa vuoi vedere</span><button type="button" data-lente="quartieri" aria-pressed="true">Quartieri</button><button type="button" data-lente="15" aria-pressed="false">15 minuti</button><button type="button" data-lente="ciclabili" aria-pressed="false">Ciclabili</button><button type="button" data-lente="trasporti" aria-pressed="false">Trasporti</button><button type="button" data-lente="acqua" aria-pressed="false">Acqua</button><button type="button" data-lente="caldo" aria-pressed="false">Caldo</button></div>
     <button id="drawer-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Apri o chiudi l'elenco">&#9776; Elenco</button>
 
     <button id="reset-view" type="button">&#8592;&nbsp; Vista d'insieme</button>
@@ -3165,6 +3240,19 @@
       <div id="aq-scheda" role="region" aria-labelledby="aq-scheda-titolo" hidden></div>
     </section>
 
+    <!-- Lente Caldo: suolo e vegetazione per area (script: blocco "Lente Caldo"). -->
+    <section id="lente-caldo" role="region" aria-label="Caldo e verde d'estate" data-gradino="chiuso" hidden>
+      <button type="button" class="foglio-maniglia" id="cv-maniglia" aria-controls="lente-caldo" aria-expanded="false" aria-label="Apri il pannello del caldo"></button>
+      <h2>Caldo e verde d'estate</h2>
+      <p class="cv-sotto" id="cv-sotto"></p>
+      <div class="tp-vista" id="cv-vista" role="group" aria-label="Cosa mostra la mappa"><button type="button" data-cv="caldo" aria-pressed="true">Caldo</button><button type="button" data-cv="verde" aria-pressed="false">Verde</button></div>
+      <div class="cv-leg" id="cv-leg"></div>
+      <p class="cv-nota">Tocca un'area per i suoi numeri</p>
+      <div id="cv-note"></div>
+      <p class="cv-fonte" id="cv-fonte"></p>
+      <div id="cv-scheda" role="region" aria-labelledby="cv-scheda-titolo" hidden></div>
+    </section>
+
     <div id="servizi-panel" hidden>
       <button type="button" class="foglio-maniglia" id="servizi-maniglia" aria-label="Chiudi i servizi"></button>
       <div id="servizi-panel-head" role="button" tabindex="0" aria-expanded="true"><span>Servizi</span><span class="sp-dove" id="servizi-dove"></span><span class="caret">&#9660;</span></div>
@@ -3258,6 +3346,7 @@
       <p id="fonte-copertura">15 minuti: abitanti da GHS-POP 2025, Commissione europea, Joint Research Centre (<a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>), sommati per esagoni di 250 metri.</p>
       <p id="fonte-ciclabili">Ciclabili: il Biciplan di Roma Servizi per la Mobilit&agrave;, stato a febbraio 2025. La licenza non &egrave; dichiarata e lo usiamo con l'attribuzione. Il piano non risulta ancora approvato con una delibera. Le piste datate fino al 2022 vengono dallo strato di gennaio 2023, sempre di Roma Servizi per la Mobilit&agrave; (<a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>). I chilometri di rete dal 2008 al 2024 sono di ISTAT, Dati ambientali nelle citt&agrave; (<a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>), riportati senza modifiche. Lo stato aggiornato e le piste dal 2023 al 2025 vengono da OpenStreetMap (ODbL).</p>
       <p id="fonte-acqua">Acqua: fontanelle e case dell'acqua dal geoportale di Roma Capitale, livelli delle fontanelle (tipo e stato) e delle case dell'acqua; gli impianti sono gestiti da Acea ATO 2. Dati aperti: riuso consentito ai sensi dell'art. 52, comma 2, del CAD (D.Lgs. 82/2005), con citazione della fonte. Lo stato della fontanella è quello scritto dal Comune: una fontanella segnata attiva può essere chiusa per lavori. La data dei dati è nella lente.</p>
+      <p id="fonte-caldo">Caldo e verde: immagini dei satelliti Landsat 8 e 9 di USGS (Collection 2, Level 2), dal catalogo Microsoft Planetary Computer, di pubblico dominio. Sono 23 immagini di giugno, luglio e agosto del 2024, 2025 e 2026, con poche nuvole. Per ogni area mostriamo la mediana delle immagini. Lo scarto dalla media di Roma si calcola su ogni immagine, prima della mediana, quindi due aree con la stessa temperatura possono avere scarti un po' diversi. La temperatura &egrave; quella della superficie (suolo, tetti, chiome degli alberi) verso le 11:50, la vegetazione &egrave; l'indice NDVI. Il sensore termico misura punti di 100 metri, quindi nelle aree piccole i valori sono indicativi.</p>
       <p id="fonte-rifiuti">Rifiuti: centri di raccolta AMA, contenitori AMA per gli abiti usati e punti di raccolta dei farmaci scaduti, dal geoportale di Roma Capitale (dicembre 2026), con le stesse condizioni d'uso. Tolti i punti lontani dalla via del loro indirizzo. Orari e materiali accettati sono sul sito di AMA. Bagni pubblici: solo quelli gratuiti e aperti a tutti in OpenStreetMap, controllati uno per uno a dicembre 2026; può capitare di trovarli chiusi.</p>
       <p id="fonte-trasporti">Trasporti: linee, fermate e orari di bus, tram e metro dal GTFS di Roma Servizi per la Mobilit&agrave; e Roma Capitale (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-SA 4.0</a>); autobus Cotral, Metromare e Roma-Viterbo dal GTFS di Cotral, che non dichiara una licenza: li usiamo con l'attribuzione e solo il tratto dentro Roma. Ferrovie regionali da OpenStreetMap (ODbL). La copertura per area usa anche gli abitanti di GHS-POP (JRC, Commissione europea, <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>). Gli orari sono quelli programmati dei feed, al minuto, per oggi e i prossimi giorni; alle fermate intermedie li stima il feed stesso. Non sono passaggi in tempo reale: ritardi e corse saltate non ci sono. La data dei dati è scritta nella lente; quando gli orari non sono aggiornati la lente li nasconde e restano linee e fermate. Per i treni regionali senza orari aperti vale l'orario del gestore.</p>
       <p>Dati rielaborati: geometrie semplificate, accorpamenti, geocodifica.</p>
@@ -3518,7 +3607,9 @@
     // nella lente Trasporti: le fonti di linee e fermate (Roma Servizi per la Mobilita', Cotral, OpenStreetMap)
     '<span id="att-trasporti">Progetto indipendente &middot; <button type="button" id="att-dati-tp">Dati e fonti</button> &middot; &copy;&nbsp;<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &middot; <a href="https://romamobilita.it/" target="_blank" rel="noopener">Roma Servizi per la Mobilit&agrave;</a> &middot; <a href="https://cotralspa.it/open-data/" target="_blank" rel="noopener">Cotral</a></span>' +
     // nella lente Acqua: fontanelle e case dell'acqua del geoportale di Roma Capitale (impianti Acea ATO 2)
-    '<span id="att-acqua">Progetto indipendente &middot; <button type="button" id="att-dati-aq">Dati e fonti</button> &middot; &copy;&nbsp;<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &middot; <a href="https://geoportale.comune.roma.it/" target="_blank" rel="noopener">Roma Capitale</a></span>';
+    '<span id="att-acqua">Progetto indipendente &middot; <button type="button" id="att-dati-aq">Dati e fonti</button> &middot; &copy;&nbsp;<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &middot; <a href="https://geoportale.comune.roma.it/" target="_blank" rel="noopener">Roma Capitale</a></span>' +
+    // nella lente Caldo: le immagini Landsat di USGS
+    '<span id="att-caldo">Progetto indipendente &middot; <button type="button" id="att-dati-cv">Dati e fonti</button> &middot; &copy;&nbsp;<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &middot; <a href="https://www.usgs.gov/landsat-missions" target="_blank" rel="noopener">USGS Landsat</a></span>';
 
   L.control.scale({ position: "bottomright", imperial: false, maxWidth: 130 }).addTo(map);
 
@@ -4057,8 +4148,15 @@
 
   // --- Selezione ---
   function selezionaEntry(entry, daLista, senzaZoom) {
+    // Nella lente Caldo un'area scelta da elenco o ricerca apre la sua scheda nella lente.
+    if (lente === "caldo" && cv.pronto && daLista && !senzaZoom && !tourAttivo()) {
+      if (window.matchMedia(MQ_TELEFONO).matches) chiudiDrawer();
+      cvApriArea(String(entry.feature.properties.codice), { vola: true });
+      focalizzaPoi(document.getElementById("cv-scheda-titolo"));
+      return;
+    }
     // Ciclabili e Trasporti non hanno schede d'area: un'area scelta (elenco, ricerca) riporta a Quartieri.
-    if (lente === "ciclabili" || lente === "trasporti" || lente === "acqua") vaiLente("quartieri", { silenzioso: true });
+    if (lente === "ciclabili" || lente === "trasporti" || lente === "acqua" || lente === "caldo") vaiLente("quartieri", { silenzioso: true });
     if (selectedLayer && selectedLayer !== entry.layer) { quartieriLayer.resetStyle(selectedLayer); applicaRetino(selectedLayer, selectedEntry.feature.properties); }
     selectedLayer = entry.layer; selectedEntry = entry;
     chiudiTooltipAree();
@@ -4116,7 +4214,7 @@
     aggiornaReset();
     // Scheda chiusa: l'hash di area o via non deve riaprirla a un ricaricamento.
     // Diventa quello della lente accesa; un hash di lente non si tocca (ci si arriva da un link).
-    if (history.replaceState && !(q15 && q15.attivo) && !presentazioneOn && !presentazioneUscendoDaHash && !/^#(15=|3d(\/|$)|presentazione$|copertura$|ciclabili(=|$)|trasporti(=|$)|acqua(=|$))/.test(location.hash) && location.hash && !lenteChiudendo)
+    if (history.replaceState && !(q15 && q15.attivo) && !presentazioneOn && !presentazioneUscendoDaHash && !/^#(15=|3d(\/|$)|presentazione$|copertura$|ciclabili(=|$)|trasporti(=|$)|acqua(=|$)|caldo(=|$))/.test(location.hash) && location.hash && !lenteChiudendo)
       history.replaceState(null, "", hashLente() || location.pathname + location.search);
   }
 
@@ -4233,6 +4331,7 @@
       if (/^ciclabili(=|$)/.test(h)) return "ciclabili";
       if (/^trasporti(=|$)/.test(h)) return "trasporti";
       if (/^acqua(=|$)/.test(h)) return "acqua";
+      if (/^caldo(=|$)/.test(h)) return "caldo";
       if (/^3d\/./.test(h) || (h && !/^(3d|copertura|presentazione)$/.test(h))) return "area";
       return "pagina";
     }
@@ -4683,7 +4782,7 @@
 
   function mostraVia(v) {
     // Come per le aree: la via si apre in Quartieri (prima, perche' vaiLente chiude la via aperta).
-    if (lente === "ciclabili" || lente === "trasporti" || lente === "acqua") vaiLente("quartieri", { silenzioso: true });
+    if (lente === "ciclabili" || lente === "trasporti" || lente === "acqua" || lente === "caldo") vaiLente("quartieri", { silenzioso: true });
     var gen = {};
     viaAttiva = { via: v, gen: gen };
     var prima = areaDiRiferimento(v);
@@ -4984,6 +5083,8 @@
   if (attDatiTp) attDatiTp.addEventListener("click", apriAbout);
   var attDatiAq = document.getElementById("att-dati-aq");
   if (attDatiAq) attDatiAq.addEventListener("click", apriAbout);
+  var attDatiCv = document.getElementById("att-dati-cv");
+  if (attDatiCv) attDatiCv.addEventListener("click", apriAbout);
   document.getElementById("about-close").addEventListener("click", chiudiAbout);
   scrim.addEventListener("click", function (e) { if (e.target === scrim) chiudiAbout(); });
   trappolaTab(aboutPanel);
@@ -5124,6 +5225,7 @@
       if (q15.attivo) { q15Piazza(ll, true); return; }
       if (lente === "trasporti" && tp.pronto && tp.vista === "rete") { tpApriVicino(ll); return; }
       if (lente === "acqua" && aq.pronto) { aqApriVicino(ll); return; }
+      if (lente === "caldo" && cv.pronto) { cvApriArea(String(e.feature.properties.codice), { vola: true }); return; }
       posizioneTrovata(e, ll);
     }, function (err) {
       traccia("dove-sono", { esito: err && err.code === 1 ? "negato" : "errore" });
@@ -6917,7 +7019,7 @@
     // I poligoni gestiscono il loro tocco prima che risalga alla mappa.
     // Nella lente Ciclabili il tocco sullo sfondo apre o chiude la scheda di una pista:
     // la selezione resta dov'e'.
-    else if (ev.sourceTarget === map && lente !== "ciclabili" && lente !== "trasporti" && lente !== "acqua") tornaDaFuoriFocus(ev.latlng);
+    else if (ev.sourceTarget === map && lente !== "ciclabili" && lente !== "trasporti" && lente !== "acqua" && lente !== "caldo") tornaDaFuoriFocus(ev.latlng);
   });
   registraStrato(50, function () { return q15.attivo && !tourAttivo(); }, function () { q15Disattiva(); });
 
@@ -7024,7 +7126,7 @@
   //     (accendi subito, se la lente e' gia' accesa quando ci si aggancia).
   // ====================================================================
   var lente = "quartieri";
-  var LENTI_HASH = { quartieri: "", "15": "copertura", ciclabili: "ciclabili", trasporti: "trasporti", acqua: "acqua" };
+  var LENTI_HASH = { quartieri: "", "15": "copertura", ciclabili: "ciclabili", trasporti: "trasporti", acqua: "acqua", caldo: "caldo" };
   var agganciLente = {};
   var lentiEl = document.getElementById("lenti");
   // Senza le piste del Biciplan costruite (VERSIONI.biciplan vuoto) la lente Ciclabili non si offre.
@@ -10632,6 +10734,305 @@
   if (window.ResizeObserver) new ResizeObserver(function () { aqMisuraPeek(); }).observe(aqFiltriEl);
   window.addEventListener("resize", aqMisuraPeek);
 
+  // ====================================================================
+  // Lente Caldo: quanto scaldano d'estate suolo e tetti e quanta vegetazione c'e', un valore per area,
+  // da caldo/caldo.json (prepara_caldo.py, immagini Landsat di USGS). Mappa pulita come Trasporti, le
+  // aree colorate come la sua Copertura. Due viste, Caldo e Verde, con la stessa scheda d'area, che
+  // prende il posto del pannello. E' la temperatura della superficie, mai dell'aria: lo dicono la
+  // legenda, le note e la scheda. Fasce e numeri a schermo usano lo stesso valore arrotondato.
+  // Indirizzi: #caldo, #caldo=verde, #caldo=area:<codice>, #caldo=verde,area:<codice>.
+  // In 3D la lente resta Caldo (aggancio.js, "Lente Caldo in 3D"), col ponte caldoA3D.
+  // ====================================================================
+  var cvEl = document.getElementById("lente-caldo"), cvSchedaEl = document.getElementById("cv-scheda");
+  var cvManEl = document.getElementById("cv-maniglia"), cvVistaEl = document.getElementById("cv-vista"), cvLegEl = document.getElementById("cv-leg");
+  var cv = { d: null, pronto: false, caricando: null, vista: "caldo", area: null, strato: null, mediana: 0, foglio: { prima: "chiuso" } };
+  var CV_AVVISO = "I dati sul caldo non si sono caricati.";
+  // sotto questa superficie (km2) la banda termica, che nasce a 100 m, ha meno di 30 punti di misura
+  var CV_AREA_PICCOLA = 0.3;
+  var CV_OPACITA = 0.8;
+  // confini: i valori fra una fascia e l'altra; il confine sta nella fascia piu' vicina al centro (caldo)
+  // o in quella sotto (verde)
+  var CV_VISTE = {
+    caldo: {
+      i: 0, cifre: 1, confini: [-3, -1, 1, 3], colori: ["#2F6EA3", "#92BBD6", "#EFE7D8", "#EDA765", "#B9502B"],
+      sotto: "Quanto scaldano suolo e tetti, area per area",
+      legenda: "Suolo e tetti, gradi in più o in meno della media di Roma", estremi: ["più freschi", "più caldi"],
+      note: ["È la temperatura di suolo e tetti misurata dal satellite poco prima di mezzogiorno. Non è quella dell'aria e non dice nulla della notte.",
+             "Campi secchi, piazzali e capannoni si scaldano molto. Molte delle aree più calde stanno nella parte est della città. Lungo la costa e nei boschi la superficie resta più fresca.",
+             "La media è quella di tutto il territorio di Roma, compresi campi e boschi."]
+    },
+    verde: {
+      i: 2, cifre: 2, confini: [0.25, 0.35, 0.45, 0.55], colori: ["#F1ECD6", "#CDDFAE", "#98C183", "#569A5B", "#226A3D"],
+      sotto: "Quanta vegetazione c'è, area per area",
+      legenda: "Indice di vegetazione (NDVI)", estremi: ["meno verde", "più verde"],
+      note: ["L'indice misura dal satellite quanto è verde il terreno. Va da −1 a 1 e sale dove la vegetazione è fitta.",
+             "Conta tutta la vegetazione, quindi un campo coltivato vale quanto un giardino. Non dice quanto verde è aperto al pubblico."]
+    }
+  };
+  // La lente nella 3D aperta (aggancio.js la riassegna): "aree", "scelta", "inquadra", "hash".
+  // Risponde true se la 3D se n'e' occupata.
+  var caldoA3D = function () { return false; };
+  if (!VERSIONI.caldo) lentiEl.querySelector('button[data-lente="caldo"]').hidden = true;
+
+  function cvCarica() {
+    if (cv.pronto) return Promise.resolve();
+    if (cv.caricando) return cv.caricando;
+    cv.caricando = q15Json(conVersione("caldo/caldo.json", "caldo")).then(function (d) {
+      cv.d = d;
+      var v = Object.keys(d.a).map(function (c) { return d.a[c][2]; }).sort(function (a, b) { return a - b; }), m = v.length >> 1;
+      cv.mediana = v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+      document.getElementById("cv-fonte").textContent = "Satelliti Landsat 8 e 9 (USGS), " + d.immagini + " immagini di giugno, luglio e agosto, dal " + d.da.slice(0, 4) + " al " + d.al.slice(0, 4);
+      cv.pronto = true;
+    });
+    cv.caricando.catch(function () { cv.caricando = null; });
+    return cv.caricando;
+  }
+
+  // --- Numeri e fasce ---------------------------------------------------
+  // Arrotonda sul valore assoluto (0,05 e -0,05 allo stesso modo); mai -0.
+  function cvTondo(n, cifre) {
+    var k = Math.pow(10, cifre), r = Math.round(Math.abs(n) * k + 1e-9) / k;
+    return n < 0 && r ? -r : r;
+  }
+  function cvNumero(n, cifre) {
+    var r = cvTondo(n, cifre);
+    return (r < 0 ? "\u2212" : "") + Math.abs(r).toFixed(cifre).replace(".", ",");
+  }
+  function cvConSegno(n, cifre) { return (cvTondo(n, cifre) > 0 ? "+" : "") + cvNumero(n, cifre); }
+  function cvFascia(vista, n) {
+    var V = CV_VISTE[vista], r = cvTondo(n, V.cifre), k = 0;
+    V.confini.forEach(function (c) { if (vista === "caldo" && c < 0 ? r >= c : r > c) k++; });
+    return k;
+  }
+  function cvColore(codice) {
+    var r = cv.d && cv.d.a[codice];
+    return r ? CV_VISTE[cv.vista].colori[cvFascia(cv.vista, r[CV_VISTE[cv.vista].i])] : null;
+  }
+
+  // Il colore come si vede in mappa: le aree sono trasparenti (CV_OPACITA) sul fondo chiaro. Legenda e
+  // scheda usano questo, se no la fascia piu' verde sembra quella sotto.
+  function cvInMappa(hex) {
+    return "rgb(" + [1, 3, 5].map(function (i) { return Math.round(parseInt(hex.slice(i, i + 2), 16) * CV_OPACITA + 238 * (1 - CV_OPACITA)); }).join(",") + ")";
+  }
+
+  // --- Strato in 2D ------------------------------------------------------
+  map.createPane("cvAree");
+  map.getPane("cvAree").style.zIndex = 405;
+  var cvRend = L.canvas({ pane: "cvAree", padding: 0.3 });
+  function cvStileArea(feature) {
+    var cod = String(feature.properties.codice), c = cvColore(cod), scelta = cv.area === cod;
+    return { renderer: cvRend, fillColor: c || "#F3F1EF", fillOpacity: c ? CV_OPACITA : 0.35,
+             color: scelta ? "#1C1412" : "#FFFFFF", weight: scelta ? 2.6 : 0.8, opacity: 1 };
+  }
+  function cvAggiornaStrati() {
+    var su = lente === "caldo" && cv.pronto;
+    if (su && !cv.strato) {
+      cv.strato = L.geoJSON(QUARTIERI, { style: cvStileArea, interactive: true, bubblingMouseEvents: false,
+        onEachFeature: function (f, layer) { layer.on("click", function () { if (lente === "caldo") cvApriArea(String(f.properties.codice)); }); } });
+      // le zone funzionali sotto quartieri e rioni, come la Copertura dei Trasporti
+      cv.strato.eachLayer(function (ly) { if (isZF(ly.feature.properties)) ly.bringToBack(); });
+    }
+    if (cv.strato) {
+      if (su) { if (!map.hasLayer(cv.strato)) cv.strato.addTo(map); cv.strato.setStyle(cvStileArea); cvInCima(); }
+      else if (map.hasLayer(cv.strato)) map.removeLayer(cv.strato);
+    }
+    if (su) caldoA3D("aree");
+  }
+  function cvInCima() {
+    if (cv.strato && cv.area) cv.strato.eachLayer(function (ly) { if (String(ly.feature.properties.codice) === cv.area) ly.bringToFront(); });
+  }
+  map.on("click", function (ev) { if (lente === "caldo" && cv.area && ev.sourceTarget === map) cvChiudiScheda(); });
+
+  // --- Vista: Caldo | Verde ----------------------------------------------
+  function cvDisegnaVista() {
+    var V = CV_VISTE[cv.vista];
+    [].forEach.call(cvVistaEl.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-cv") === cv.vista)); });
+    document.getElementById("cv-sotto").textContent = V.sotto;
+    cvLegEl.innerHTML = '<p class="cv-leg-t">' + escapeHtml(V.legenda) + '</p><div class="cv-fasce" aria-hidden="true">' +
+      V.colori.map(function (c) { return '<i style="background:' + cvInMappa(c) + '"></i>'; }).join("") + '</div><div class="cv-tacche">' +
+      V.confini.map(function (c, k) { return '<span style="left:' + (k + 1) * 20 + '%">' + (cv.vista === "caldo" ? cvConSegno(c, 0) + "°" : cvNumero(c, 2)) + "</span>"; }).join("") +
+      '</div><div class="cv-estremi"><span>' + V.estremi[0] + "</span><span>" + V.estremi[1] + "</span></div>";
+    document.getElementById("cv-note").innerHTML = V.note.map(function (n) { return '<p class="cv-nota">' + escapeHtml(n) + "</p>"; }).join("");
+    cvMisuraPeek();
+  }
+  function cvVaiVista(v) {
+    if (!CV_VISTE.hasOwnProperty(v) || v === cv.vista) return false;
+    cv.vista = v;
+    cvDisegnaVista();
+    cvAggiornaStrati();
+    if (cv.area) cvSchedaEl.innerHTML = cvSchedaHtml(cv.area);
+    return true;
+  }
+  cvVistaEl.addEventListener("click", function (ev) {
+    var b = ev.target.closest && ev.target.closest("button[data-cv]");
+    if (!b || !cvVaiVista(b.getAttribute("data-cv"))) return;
+    traccia("caldo-vista", { vista: cv.vista });
+    cvScriviHash();
+  });
+
+  // --- Scheda dell'area ----------------------------------------------------
+  function cvSchedaHtml(codice) {
+    var e = entryDiCodice(codice), p = e ? e.feature.properties : {}, r = cv.d.a[codice], caldo = cv.vista === "caldo";
+    var sotto = [TIPO_SINGOLARE[p.tipo] || "", "Municipio " + romanoDiQuartiere(p)].filter(Boolean).join(" · ");
+    var gradi = cvTondo(r[0], 1) ? "<b>" + cvConSegno(r[0], 1) + " °C</b> rispetto alla media di Roma" : "<b>Come la media</b> di Roma";
+    var h = '<div class="tp-testa"><h3 id="cv-scheda-titolo" tabindex="-1">' + escapeHtml(p.denominazione || codice) +
+      '</h3><button type="button" class="tp-chiudi" data-cv-az="chiudi" aria-label="Chiudi la scheda">&times;</button></div>' +
+      '<p class="tp-sotto">' + escapeHtml(sotto) + "</p>" +
+      '<p class="cv-dato" style="--cv:' + cvInMappa(cvColore(codice)) + '">' + (caldo ? gradi + "<br><small>Suolo e tetti d'estate, poco prima di mezzogiorno</small>" :
+        "<b>" + cvNumero(r[2], 2) + "</b> indice di vegetazione<br><small>Metà delle aree di Roma sta sopra " + cvNumero(cv.mediana, 2) + "</small>") + "</p>" +
+      '<dl class="tp-righe">' + (caldo ? "" : "<dt>Suolo e tetti</dt><dd>" + (cvTondo(r[0], 1) ? cvConSegno(r[0], 1) + " °C rispetto alla media" : "come la media") + "</dd>") +
+      "<dt>Temperatura della superficie</dt><dd>" + cvNumero(r[1], 1) + " °C</dd>" +
+      (caldo ? "<dt>Indice di vegetazione</dt><dd>" + cvNumero(r[2], 2) + "</dd>" : "") + "</dl>";
+    if (p.superficie_kmq < CV_AREA_PICCOLA) h += '<p class="cv-nota">È un\'area piccola e il satellite la misura in pochi punti, quindi i valori sono indicativi.</p>';
+    h += '<p class="cv-nota">Non è la temperatura dell\'aria. Un campo secco può risultare più caldo di una strada di case.</p>';
+    if (e) h += '<button type="button" class="tp-azione" data-cv-az="scheda-area">Scheda dell\'area</button>';
+    return h;
+  }
+  // opz.vola: la mappa va sull'area (da un link o da "Dove sono"; un tocco la lascia dov'e')
+  function cvApriArea(codice, opz) {
+    opz = opz || {};
+    if (!cv.pronto || !cv.d.a[codice]) return;
+    var nuova = cv.area !== codice;
+    cv.area = codice;
+    if (cv.strato) { cv.strato.setStyle(cvStileArea); cvInCima(); }
+    caldoA3D("scelta");
+    cvSchedaEl.innerHTML = cvSchedaHtml(codice);
+    cvSchedaEl.hidden = false;
+    cvEl.classList.add("con-scheda");
+    cvVaiGradino("scheda");
+    cvEl.scrollTop = 0;
+    if (nuova && !opz.daLink) traccia("caldo-area", { vista: cv.vista });
+    var e = entryDiCodice(codice);
+    if (e && opz.vola) cvInquadra(e.layer.getBounds(), opz.daLink);
+    cvScriviHash();
+    focalizza(document.getElementById("cv-scheda-titolo"));
+  }
+  // subito: senza volo, da un link. La vista d'insieme dell'avvio puo' avere uno zoom animato in
+  // corso, che finendo riporterebbe indietro la mappa: si chiude prima (vedi interrompiIngresso).
+  function cvInquadra(b, subito) {
+    if (caldoA3D("inquadra", b, 14)) return;
+    var opz = mqTelefonoOra() ? { paddingTopLeft: [20, 120], paddingBottomRight: [20, Math.min(cvEl.offsetHeight, window.innerHeight * 0.55) + 30], maxZoom: 14 }
+      : { paddingTopLeft: [40, 60], paddingBottomRight: [cvEl.offsetWidth + 50, 40], maxZoom: 14 };
+    opz.animate = !subito && !menoMoto();
+    if (subito) { try { map._stop(); if (map._animatingZoom) map._onZoomTransitionEnd(); } catch (x) {} }
+    map.fitBounds(b, opz);
+  }
+  function cvChiudiScheda(senzaHash) {
+    if (!cv.area) return;
+    cv.area = null;
+    cvSchedaEl.hidden = true;
+    cvSchedaEl.innerHTML = "";
+    cvEl.classList.remove("con-scheda");
+    if (cv.strato) cv.strato.setStyle(cvStileArea);
+    caldoA3D("scelta");
+    cvVaiGradino(cv.foglio.prima || "chiuso");
+    if (senzaHash) return;
+    cvScriviHash();
+    focalizza(cvVistaEl.querySelector("button[aria-pressed=true]"));
+  }
+  cvSchedaEl.addEventListener("click", function (ev) {
+    var b = ev.target.closest && ev.target.closest("[data-cv-az]");
+    if (!b) return;
+    if (b.getAttribute("data-cv-az") === "chiudi") { cvChiudiScheda(); return; }
+    var e = entryDiCodice(cv.area);
+    vaiLente("quartieri");
+    if (e) { selezionaEntry(e, false); focalizzaPoi(document.getElementById("info-close")); }
+  });
+  registraStrato(57, function () { return lente === "caldo" && !!cv.area; }, function () { cvChiudiScheda(); });
+
+  // --- Indirizzi --------------------------------------------------------
+  function cvHash() {
+    var pezzi = (cv.vista === "verde" ? ["verde"] : []).concat(cv.area ? ["area:" + cv.area] : []);
+    return "#caldo" + (pezzi.length ? "=" + pezzi.join(",") : "");
+  }
+  function cvScriviHash() {
+    if (lente !== "caldo" || !history.replaceState) return;
+    var h = cvHash();
+    // con la 3D aperta nella lente l'hash e' #3d/caldo[=...] (aggancio.js)
+    if (caldoA3D("hash", h) || document.body.classList.contains("vista-3d-on")) return;
+    if (location.hash !== h) history.replaceState(null, "", h);
+  }
+  // h senza il #. Un'area che non c'e' o un link sbagliato: avviso, e resta la lente.
+  function cvDaHash(h) {
+    var m = /^caldo(?:=(?:(verde)(?:,area:(.+))?|area:(.+)))?$/.exec(h), cod = m && (m[2] || m[3]);
+    cvVaiVista(m && m[1] ? "verde" : "caldo");
+    if (cod && cv.d.a.hasOwnProperty(cod)) { cvApriArea(cod, { vola: true, daLink: true }); return; }
+    cvChiudiScheda(true);
+    if (!m) avviso("Il link del caldo non è valido.");
+    else if (cod) avviso("L'area del link non si è trovata.");
+    cvScriviHash();
+  }
+
+  // --- Entrata e uscita -------------------------------------------------
+  registraLente("caldo", function () {
+    document.body.classList.add("lente-caldo");
+    cvEl.hidden = false;
+    cv.foglio.prima = "chiuso";
+    cvDisegnaVista();
+    cvVaiGradino("chiuso");
+    if (!cv.pronto) cvEl.setAttribute("aria-busy", "true");
+    cvCarica().then(function () {
+      cvEl.removeAttribute("aria-busy");
+      if (lente !== "caldo") return;
+      cvAggiornaStrati();
+      var h = leggiHash().replace(/^3d\//, "");
+      if (/^caldo(=|$)/.test(h)) cvDaHash(h); else cvScriviHash();
+      cvMisuraPeek();
+    }).catch(function (x) {
+      cvEl.removeAttribute("aria-busy");
+      if (window.console) console.error(x);
+      if (lente !== "caldo") return;
+      avviso(CV_AVVISO);
+      vaiLente("quartieri", { silenzioso: true });
+    });
+  }, function () {
+    cvChiudiScheda(true);
+    document.body.classList.remove("lente-caldo");
+    cv.vista = "caldo";
+    cvVaiGradino("chiuso");
+    cvEl.hidden = true;
+    cvAggiornaStrati();
+  });
+
+  // --- Il foglio del telefono (come Acqua) -------------------------------
+  function cvGradino() { return cvEl.dataset.gradino || "chiuso"; }
+  function cvMisuraPeek() {
+    if (cvEl.hidden || cvGradino() !== "chiuso" || !mqTelefonoOra()) return;
+    var giu = parseFloat(getComputedStyle(cvEl).paddingBottom) || 14;
+    var h = cvLegEl.getBoundingClientRect().bottom - cvEl.getBoundingClientRect().top + cvEl.scrollTop + giu;
+    if (h > 60) cvEl.style.setProperty("--cv-peek", Math.ceil(h) + "px");
+  }
+  function cvVaiGradino(g) {
+    cvEl.dataset.gradino = g;
+    cvManEl.setAttribute("aria-expanded", String(g !== "chiuso"));
+    cvManEl.setAttribute("aria-label", g === "chiuso" ? "Apri il pannello del caldo" : g === "scheda" ? "Chiudi la scheda" : "Abbassa il pannello del caldo");
+    if (g === "chiuso") { cvEl.scrollTop = 0; cvMisuraPeek(); }
+  }
+  function cvAbbassa() {
+    cv.foglio.prima = "chiuso";
+    if (cv.area) cvChiudiScheda(); else cvVaiGradino("chiuso");
+  }
+  cvManEl.addEventListener("click", function () { if (cvGradino() === "chiuso") cvVaiGradino("aperto"); else cvAbbassa(); });
+  gestiFoglio(cvEl, {
+    alto: function () { return cvGradino() !== "chiuso"; },
+    alza: function () { cvVaiGradino("aperto"); },
+    abbassa: cvAbbassa,
+    chiudi: function () {},
+    scorre: function () { return cvEl; }
+  });
+  cvEl.addEventListener("click", function (ev) {
+    if (!mqTelefonoOra() || cvGradino() !== "chiuso" || lente !== "caldo") return;
+    if (ev.target.closest && ev.target.closest("button, a")) return;
+    cvVaiGradino("aperto");
+  });
+  registraStrato(56, function () { return lente === "caldo" && !cv.area && cvGradino() === "aperto" && mqTelefonoOra(); }, function () {
+    var dentro = cvEl.contains(document.activeElement);
+    cvAbbassa();
+    if (dentro) focalizza(cvManEl);
+  });
+  if (window.ResizeObserver) new ResizeObserver(function () { cvMisuraPeek(); }).observe(cvLegEl);
+  window.addEventListener("resize", cvMisuraPeek);
+
   // In 3D la lente resta Trasporti (aggancio.js, "Lente Trasporti in 3D"): pannello, foglio e schede
   // sono questi, sopra la 3D.
 
@@ -12280,6 +12681,7 @@
       var bpSu = tel && lente === "ciclabili" && !bpEl.hidden;   // il foglio della lente Ciclabili
       var tpSu = tel && lente === "trasporti" && !tpEl.hidden;   // il foglio della lente Trasporti
       var aqSu = tel && lente === "acqua" && !aqEl.hidden;       // il foglio della lente Acqua
+      var cvSu = tel && lente === "caldo" && !cvEl.hidden;       // il foglio della lente Caldo
       b.classList.toggle("cornice-foglio", foglio);
       b.classList.toggle("cornice-scheda", scheda);
       var fondo = 0, alta = foglio, attrSu = 0;
@@ -12289,12 +12691,13 @@
         else if (bpSu) { fondo = bpEl.offsetHeight; alta = bpEl.dataset.gradino === "aperto"; }
         else if (tpSu) { fondo = tpEl.offsetHeight; alta = tpEl.dataset.gradino === "aperto"; }
         else if (aqSu) { fondo = aqEl.offsetHeight; alta = aqEl.dataset.gradino === "aperto"; }
+        else if (cvSu) { fondo = cvEl.offsetHeight; alta = cvEl.dataset.gradino === "aperto"; }
         else if (getComputedStyle(cartiglioEl).display !== "none")
           fondo = cartiglioEl.offsetHeight + (parseFloat(getComputedStyle(cartiglioEl).bottom) || 26);
         // La scheda e il pannello dei 15 minuti stanno sul fondo, dove c'e' la riga
         // dell'attribuzione: la riga sale sopra di loro ("© OpenStreetMap" sempre visibile,
         // lo chiede la licenza) e il tasto posizione sopra la riga.
-        if (q15su || scheda || bpSu || tpSu || aqSu) { attrSu = fondo; fondo += attribuzioneEl.offsetHeight; }
+        if (q15su || scheda || bpSu || tpSu || aqSu || cvSu) { attrSu = fondo; fondo += attribuzioneEl.offsetHeight; }
       }
       // Anche sopra i fogli (Livelli, Servizi, scheda del servizio): la riga resta fra la barra
       // in alto e il foglio, che lascia il posto (max-height con --attr-h).
@@ -12328,9 +12731,10 @@
     osserva.observe(bpEl, { attributes: true, attributeFilter: ["class", "hidden", "data-gradino"] });
     osserva.observe(tpEl, { attributes: true, attributeFilter: ["class", "hidden", "data-gradino"] });
     osserva.observe(aqEl, { attributes: true, attributeFilter: ["class", "hidden", "data-gradino"] });
+    osserva.observe(cvEl, { attributes: true, attributeFilter: ["class", "hidden", "data-gradino"] });
     if (window.ResizeObserver) {
       var ro = new ResizeObserver(aggiornaCornice);
-      ["info-panel", "q15-panel", "cartiglio", "lente-ciclabili", "lente-trasporti", "lente-acqua", "livelli-foglio", "servizi-panel", "scheda-servizio", "attribution"].forEach(function (id) { ro.observe(document.getElementById(id)); });
+      ["info-panel", "q15-panel", "cartiglio", "lente-ciclabili", "lente-trasporti", "lente-acqua", "lente-caldo", "livelli-foglio", "servizi-panel", "scheda-servizio", "attribution"].forEach(function (id) { ro.observe(document.getElementById(id)); });
     }
   })();
   collocaCornice();
@@ -12451,6 +12855,20 @@
       if (giaAq && aq.pronto) aqDaHash(h);
       return;
     }
+    // #caldo (anche =verde, =area:<codice>, =verde,area:<codice>): la lente del caldo, che legge da
+    // se' il resto dell'hash a dati arrivati (cvDaHash).
+    if (/^caldo(=|$)/.test(h)) {
+      if (!VERSIONI.caldo) {
+        if (history.replaceState) history.replaceState(null, "", location.pathname + location.search);
+        setTimeout(function () { avviso("La mappa del caldo non è disponibile."); }, avvio ? 800 : 0);
+        return;
+      }
+      if (!avvio) { if (q15.attivo) q15Disattiva(); if (selectedEntry) deseleziona(); }
+      var giaCv = lente === "caldo";
+      vaiLente("caldo", { daHash: true });
+      if (giaCv && cv.pronto) cvDaHash(h);
+      return;
+    }
     if (/^15=/.test(h)) {
       var ll15 = punto15DaHash(h);
       if (avvio) arrivoSu15 = true;
@@ -12510,6 +12928,7 @@
     else if (/^ciclabili(=|$)/.test(h)) tipo = "ciclabili";
     else if (/^trasporti(=|$)/.test(h)) tipo = "trasporti";
     else if (/^acqua(=|$)/.test(h)) tipo = "acqua";
+    else if (/^caldo(=|$)/.test(h)) tipo = "caldo";
     else if (entryDiCodice(h.replace(/^3d\//, ""))) tipo = "area";
     else tipo = "altro";
     try { window.MAPPA_TRACCIA("link-condiviso", { tipo: tipo }); } catch (e) {}
@@ -13287,7 +13706,7 @@
   // che gira sincrono piu' sopra: chi arriva su un'area precisa non vuole essere istruito.
   // Lo stesso vale per #via=, #15= (anche se il punto e' scartato), #presentazione e #3d.
   (function () {
-    var arrivatoConDeepLink = !!selectedEntry || arrivoSuVia || arrivoSu15 || presentazioneAttivaDaHash() || /^#(3d(\/|$)|copertura$|ciclabili(=|$)|trasporti(=|$)|acqua(=|$))/.test(location.hash);
+    var arrivatoConDeepLink = !!selectedEntry || arrivoSuVia || arrivoSu15 || presentazioneAttivaDaHash() || /^#(3d(\/|$)|copertura$|ciclabili(=|$)|trasporti(=|$)|acqua(=|$)|caldo(=|$))/.test(location.hash);
     map.whenReady(function () {
       window.MAPPA_INTRO.poi(function () {   // la guida aspetta la fine dell'intro
         setTimeout(function () {
@@ -14509,6 +14928,17 @@
             if (/^acqua(=|$)/.test(leggiHash()) && !(lente === "acqua" && aq.pronto && location.hash === aqHash())) apriDaHash(leggiHash(), false);
           }
           else if (++tentaAq < 40) setTimeout(aspettaAq, 50);
+        })();
+        return;
+      }
+      // Caldo: come Acqua (#caldo=..., l'indirizzo della 2D).
+      if (/^caldo(=|$)/.test(leggiHash())) {
+        var tentaCv = 0;
+        (function aspettaCv() {
+          if (!document.body.classList.contains("vista-3d-on")) {
+            if (/^caldo(=|$)/.test(leggiHash()) && !(lente === "caldo" && cv.pronto && location.hash === cvHash())) apriDaHash(leggiHash(), false);
+          }
+          else if (++tentaCv < 40) setTimeout(aspettaCv, 50);
         })();
         return;
       }

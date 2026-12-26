@@ -992,6 +992,66 @@ def test_confronto_per_giorno_di_calendario_blocca(tmp_path, monkeypatch):
     assert not (tmp_path / "out" / "manifest.json").exists()
 
 
+def _feed_di_mezzanotte(cartella, *corse):
+    """La linea 77 con una corsa al giorno per ogni elenco di orari, sulle fermate S1, S2, S3: la prima e l'ultima
+    sono timepoint, quelle di mezzo no (la lente le interpola)."""
+    trips, righe = [], []
+    for n, orari in enumerate(corse):
+        trips.append(f"77,A,k{n},CAP,0,sh1")
+        for i, (t, s) in enumerate(zip(orari, ("S1", "S2", "S3"))):
+            righe.append(f"k{n},{t},{t},{s},{i + 1},{i * 500},{int(i in (0, len(orari) - 1))}")
+    scrivi_feed(cartella, extra_routes=["77,OP1,77,,3,"], extra_trips=trips, extra_righe=righe)
+
+
+CAVALLO = ("23:57:30", "23:59:29", "24:01:28")   # a S2 il feed dice 23:59, i file 00:00 del giorno dopo
+
+
+@pytest.mark.parametrize("corse", [
+    [CAVALLO],
+    [("23:57:29", "23:59:30", "24:01:29")],                              # il contrario: 00:00 nel feed, 23:59 nei file
+    [CAVALLO, ("24:00:00", "24:01:00", "24:02:00")],                     # con un altro passaggio a S2 alle 00:01
+    [("23:57:29", "23:59:30", "24:01:29"), ("23:57:00", "23:58:00", "23:59:00")],   # e con uno alle 23:58
+])
+def test_un_minuto_di_scarto_a_cavallo_della_mezzanotte(tmp_path, monkeypatch, corse):
+    """Le 23:59 di un giorno e le 00:00 del dopo sono a un minuto: non e' un passaggio perso ne' uno in piu', in
+    nessuna data, nemmeno la prima e l'ultima della finestra."""
+    monkeypatch.setattr(pg, "TOLLERANZA_FREQUENZE", 1)   # con quattro corse un minuto sposta la fascia di molto
+    _feed_di_mezzanotte(tmp_path / "feed", *corse)
+    (_, _, _, verifica, _, _), _, _ = esegui(tmp_path / "feed", tmp_path / "out")
+    for iso in ISO[1:]:
+        q = verifica["calendario"][("roma", iso)]
+        assert (q["persi"], q["in piu"]) == (0, 0) and q["esatti"] + q["scarto 1 min"] == q["passaggi"], (iso, q)
+
+
+@pytest.mark.parametrize("minuto,giorno", [
+    (1439, 3), (1440, 3),   # in mezzo alla finestra
+    (1439, 7), (1440, 7),   # ultima data
+    (1440, 0),              # ieri: la sua coda e' la mezzanotte di oggi
+])
+@pytest.mark.parametrize("volte", [0, 2, 3])   # la corsa manca dai file, o c'e' due o tre volte
+def test_la_tolleranza_non_nasconde_una_corsa_di_mezzanotte(tmp_path, monkeypatch, minuto, giorno, volte):
+    """Due corse alla stessa fermata, alle 23:59 e alle 00:00: se una manca o e' ripetuta nei file, l'altra non la
+    copre, nemmeno ai bordi della finestra."""
+    monkeypatch.setattr(pg, "TOLLERANZA_FREQUENZE", 1)
+    _feed_di_mezzanotte(tmp_path / "feed", ("23:59:00", "23:59:00"), ("24:00:00", "24:00:00"))
+    quando = D.fromisoformat(ISO[giorno])
+    vera, tolte = pg.pulisci_notti, []
+
+    def sbagliata(corse_tip, *a, **k):
+        stat = vera(corse_tip, *a, **k)
+        nuove = []
+        for e in corse_tip[("77", quando)]:
+            tolte.extend([e] if e[1] == minuto else [])
+            nuove += [e] * (volte if e[1] == minuto else 1)
+        corse_tip[("77", quando)] = nuove
+        return stat
+
+    monkeypatch.setattr(pg, "pulisci_notti", sbagliata)
+    with pytest.raises(SystemExit, match="confronto per giorno di calendario"):
+        esegui(tmp_path / "feed", tmp_path / "out")
+    assert len(tolte) == 1
+
+
 def test_confronto_conta_i_doppi_del_feed(tmp_path):
     """Due corse diverse alla stessa fermata e allo stesso minuto (k1 e k2 a S1 alle 12:00): il doppio e' gia' nel feed,
     sta da tutte e due le parti del confronto e si conta a parte; non e' ne' perso ne' in piu'. La lente lo mostra due

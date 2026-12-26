@@ -8,6 +8,11 @@ La mappa è online su [romaquartieri.it](https://romaquartieri.it/).
 
 ## Novità
 
+Con la versione del 26 dicembre 2026:
+
+- una lente nuova, Caldo: quanto si scalda d'estate il suolo di ogni area rispetto al resto della città e quanto verde ha, dalle immagini da satellite, anche in 3D (vedi la sezione sulla lente Caldo)
+- l'aggiornamento notturno degli orari dei Trasporti non si ferma più quando un passaggio delle 23:59 diventa 00:00 per l'arrotondamento al minuto
+
 Con la versione del 21 dicembre 2026:
 
 - gli orari della lente Trasporti tornano ad aggiornarsi da soli ogni notte (il workflow parte alle 3:23 UTC)
@@ -210,10 +215,11 @@ Lo script si carica `async` (un server lento non ferma la pagina né l'intro), r
 Gli eventi non portano mai testo scritto da chi visita né la sua posizione, solo valori da elenchi chiusi:
 
 - `municipio` (numero romano), `quartiere` (nome dell'area e municipio), `via` (nome dallo stradario), `servizio` (categoria);
-- `lente` (la lente scelta da chi visita, con `nome`: quartieri, 15, ciclabili o trasporti), `ciclabili-scheda` (una scheda aperta, con `gruppo`: fatta, in-corso, prevista, grab o osm), `ciclabili-ricerca` (un risultato scelto, con `tipo`: tratta, grab o via; mai il testo cercato), `ciclabili-timeline` (con `azione`: play o cursore); `trasporti-vista` (con `vista`: rete o copertura), `trasporti-scheda` (con `tipo`: fermata, linea, area, linea-da-fermata, da-area, mezzo o avvisi), `trasporti-vivo` (con `stato`: acceso o spento), `trasporti-ricerca` (con `tipo`: linea o fermata; mai il testo cercato);
+- `lente` (la lente scelta da chi visita, con `nome`: quartieri, 15, ciclabili, trasporti, acqua o caldo), `ciclabili-scheda` (una scheda aperta, con `gruppo`: fatta, in-corso, prevista, grab o osm), `ciclabili-ricerca` (un risultato scelto, con `tipo`: tratta, grab o via; mai il testo cercato), `ciclabili-timeline` (con `azione`: play o cursore); `trasporti-vista` (con `vista`: rete o copertura), `trasporti-scheda` (con `tipo`: fermata, linea, area, linea-da-fermata, da-area, mezzo o avvisi), `trasporti-vivo` (con `stato`: acceso o spento), `trasporti-ricerca` (con `tipo`: linea o fermata; mai il testo cercato);
+- `caldo-vista` (con `vista`: caldo o verde) e `caldo-area` (una scheda aperta nella lente Caldo, con `vista`; mai quale area);
 - `ricerca-vuota` (una ricerca senza risultati, senza il testo), `15-minuti` (la modalità accesa, con `modo`: piedi o bici), `15-minuti-modo` (il passaggio fra a piedi e in bici, con `modo`), `ciclabili` (le piste accese da chi visita), `vista` (3D o 2D, dal tasto);
 - `condividi` (cosa: area, via, 15-minuti, municipio, pagina), `dove-sono` (solo l'esito: ok, negato, errore), `intro` (completa o saltata);
-- `link-condiviso` (la pagina aperta da un link, solo il tipo: area, via, 15-minuti, municipio, 3d, presentazione, copertura, ciclabili, trasporti, altro; un ricaricamento o avanti e indietro non contano).
+- `link-condiviso` (la pagina aperta da un link, solo il tipo: area, via, 15-minuti, municipio, 3d, presentazione, copertura, ciclabili, trasporti, acqua, caldo, altro; un ricaricamento o avanti e indietro non contano).
 
 Con Global Privacy Control acceso la pagina non manda nulla, come con Do Not Track.
 
@@ -265,6 +271,18 @@ Il build controlla ogni campo di `acqua.json` (`_acqua_pulita` in `build.py`: co
 Cosa fa la lente: le fontanelle sono punti blu (pieni i nasoni, vuoti gli altri tipi) disegnati su un canvas, le case dell'acqua rombi verde acqua; tre caselle li accendono e spengono. Il tocco apre la scheda del punto più vicino al dito: tipo, area e municipio, stato secondo il Comune, «Portami qui» (il percorso a piedi su OpenStreetMap, dalla posizione se è nota). «Vicino a me», e «Dove sono» con la lente aperta, apre «Vicino a te»: i cinque punti accesi più vicini entro 800 metri, in linea d'aria. La posizione non esce dal browser. Su telefono il pannello è un foglio in basso a tre gradini, come Trasporti. Indirizzi: `#acqua`, `#acqua=vicino` (chiede la posizione), `#acqua=punto:f<id>` per una fontanella e `#acqua=punto:c<id>` per una casa dell'acqua; in 3D `#3d/acqua...`. Le fonti non dicono se l'acqua è frizzante o se serve una tessera: la scheda non lo dice.
 
 Nella mappa principale fontanelle e case dell'acqua sono due categorie dei servizi, nel gruppo Acqua del pannello Servizi, spente all'apertura (`spenta` in `SERVIZI_CATEGORIE`) e fuori dal calcolo dei 15 minuti (`fuori15`).
+
+## Caldo
+
+La lente Caldo (`#caldo`) mostra due valori per ognuna delle 457 aree: quanto scaldano d'estate suolo e tetti e quanta vegetazione c'è. È la temperatura della superficie vista dal satellite poco prima di mezzogiorno, non quella dell'aria, e lo dicono la legenda, le note e la scheda. I testi della lente non devono dire altro.
+
+I valori per area stanno in `data/caldo/fonti.json`, con l'elenco delle 23 immagini Landsat 8 e 9 usate (giugno, luglio e agosto dal 2024 al 2026, meno del 10% di nuvole, almeno il 60% di Roma visibile). Il metodo è in testa a `prepara_caldo.py`: per ogni immagine la media dei pixel dell'area e lo scarto dalla media di Roma, poi la mediana fra le immagini. Lo script controlla che codici e nomi siano quelli della mappa e scrive `data/caldo/caldo.json`: per area lo scarto in gradi, la temperatura, l'indice di vegetazione (NDVI) e il numero di immagini utili.
+
+Cose da sapere quando si leggono i numeri: la media è quella di tutto il territorio, compresi campi e boschi; campi secchi, piazzali e capannoni scaldano molto; scarto e temperatura sono due mediane separate, quindi l'uno non si ricava dall'altro valore; la banda termica nasce a 100 metri, quindi sotto 0,3 km² la scheda avverte che i valori sono indicativi; l'NDVI conta tutta la vegetazione, coltivata o no, e non dice se è aperta al pubblico.
+
+Il build controlla ogni campo (`_caldo_pulito` in `build.py`: date, valori dentro limiti plausibili, un valore per ogni area della mappa), copia il file in `dist/caldo/` col suo hash di versione (`VERSIONI.caldo`) e lo passa al controllo zero footprint. Senza il file il tasto della lente non compare.
+
+Cosa fa la lente: colora le aree in cinque fasce, con il tasto Caldo | Verde per passare da un valore all'altro. Il tocco apre la scheda dell'area, «Scheda dell'area» porta a quella di Quartieri, «Dove sono» apre l'area in cui si è e un'area scelta dall'elenco o dalla ricerca apre la sua scheda restando nella lente. Fascia e numero usano lo stesso valore arrotondato. Su telefono il pannello è un foglio in basso a tre gradini, come Acqua, e da chiuso mostra la legenda. Indirizzi: `#caldo`, `#caldo=verde`, `#caldo=area:<codice>`, `#caldo=verde,area:<codice>`; in 3D `#3d/caldo...`.
 
 ## Rifiuti
 
@@ -468,7 +486,7 @@ La regola: in 3D niente cambia colore o compare di colpo, e nessun passaggio ris
 
 ### Le lenti in 3D
 
-Il selettore "Cosa vuoi vedere" resta sopra la 3D. Quartieri è la 3D di sempre (tessere, municipi, aree). 15 minuti resta in 3D: la 3D passa alla modalità piatta e il calcolo è quello della 2D, acceso come in 2D, col suo pannello sopra la 3D (a piedi o in bici, l'elenco, "Filtra i servizi" su telefono). Anche Ciclabili, Trasporti e Acqua restano in 3D, nella stessa modalità piatta, col pannello della lente sopra la 3D. La Caccia ai muri usa la stessa modalità piatta come lente sua, "caccia" (vedi "Caccia ai muri").
+Il selettore "Cosa vuoi vedere" resta sopra la 3D. Quartieri è la 3D di sempre (tessere, municipi, aree). 15 minuti resta in 3D: la 3D passa alla modalità piatta e il calcolo è quello della 2D, acceso come in 2D, col suo pannello sopra la 3D (a piedi o in bici, l'elenco, "Filtra i servizi" su telefono). Anche Ciclabili, Trasporti, Acqua e Caldo restano in 3D, nella stessa modalità piatta, col pannello della lente sopra la 3D. La Caccia ai muri usa la stessa modalità piatta come lente sua, "caccia" (vedi "Caccia ai muri").
 
 La modalità piatta è una sola per tutte le lenti (`entraLente` in `vista-3d/vista-3d.js`): le tessere scendono a terra, riempimenti e retini delle aree vanno a zero e i contorni delle aree passano a quelli sottili e neutri (`aree-linea-lente`, coi filtri per tipo) con una dissolvenza (il fattore `q`, vedi sopra), i confini dei municipi restano quelli di sempre, i nomi delle aree sono uno strato di testo discreto (`lente-nomi`), e si accende la base vera: strade, edifici in rilievo, nomi delle vie, dell'acqua e delle stazioni. Le piste accese stanno a terra. Il tocco sulla mappa non sceglie aree. La selezione resta da parte: uscendo dalla lente la 3D torna dov'era, con la sua camera, la tessera e la scheda.
 
@@ -478,9 +496,11 @@ In Ciclabili la lente resta quella della 2D (`lenteSegna`): pannello, caselle de
 
 In Acqua la lente resta quella della 2D (pannello, caselle, schede, «Vicino a me»). I punti arrivano alla 3D una volta sola da `acquaA3D` (template, riassegnata in `aggancio.js`) e si disegnano con `Vista3D.acqua`: nasoni, altre fontanelle e case dell'acqua coi colori della 2D, l'anello amaranto sui punti della scheda e il punto blu della posizione. A differenza delle altre lenti questi strati stanno sopra edifici e nomi: un punto sul marciapiede finirebbe dietro il palazzo davanti. Il tocco porta la chiave del punto acceso più vicino entro 10 px (15 su telefono) e apre la stessa scheda della 2D; a vuoto la chiude. Esc chiude la scheda, poi il foglio aperto del telefono, poi torna a Quartieri. Il tasto 2D lascia la 2D nella lente con la stessa scheda, sul punto che la 3D guardava.
 
+In Caldo le aree si colorano in 3D con gli stessi colori della 2D: li manda `caldoA3D` (template, riassegnata in `aggancio.js`) a `Vista3D.caldo`, a ogni cambio fra Caldo e Verde. Le aree colorate stanno sotto edifici e nomi, con gli edifici trasparenti per lasciarle leggere. Tocco, Esc e tasto 2D fanno come in Acqua, con la scheda dell'area al posto di quella del punto.
+
 Per una lente nuova in 3D:
 
-- in `aggancio.js`, `lenteIn3D` deve rispondere `true` per il suo nome (oggi `quartieri`, `15`, `ciclabili`, `trasporti` e `acqua`), e la lente entra con `Vista3D.lente(nome, { tocco, margini })`: `tocco({ lng, lat })` riceve i tocchi sulla mappa (nella lente Ciclabili anche `pista`), `margini()` dice quanti px della 3D coprono i pannelli della 2D (la camera della lente li evita, `paddingLente`; `marginiLente(pannello)` li calcola); esce con `Vista3D.lente("quartieri")`;
+- in `aggancio.js`, `lenteIn3D` deve rispondere `true` per il suo nome (oggi `quartieri`, `15`, `ciclabili`, `trasporti`, `acqua` e `caldo`), e la lente entra con `Vista3D.lente(nome, { tocco, margini })`: `tocco({ lng, lat })` riceve i tocchi sulla mappa (nella lente Ciclabili anche `pista`), `margini()` dice quanti px della 3D coprono i pannelli della 2D (la camera della lente li evita, `paddingLente`; `marginiLente(pannello)` li calcola); esce con `Vista3D.lente("quartieri")`;
 - in `vista-3d.js` gli strati della lente si creano una volta in `aggiungiLayer`, sotto `S.primaSopra` (sotto edifici e nomi), si accendono e spengono in `stileLente` (o in una funzione come `bpStile`; colori, larghezze ed espressioni restano quelli della creazione, cambiano solo visibilità, opacità costanti o feature-state) e si riempiono con una funzione come `quindici` o `biciplan` (sorgenti già create, `setData`), vuotata in `esciLente` e nel passaggio da una lente piatta all'altra (`entraLente`).
 
 Gli host delle tile vanno anche nell'header Content-Security-Policy-Report-Only (`csp_report_only` in `build.py`): `https://tile.openstreetmap.org` per la 2D, `https://tiles.openfreemap.org` per la 3D.
@@ -547,6 +567,7 @@ trasporti.template.html          la pagina /trasporti
 prepara_copertura_15_minuti.py   copertura dei 15 minuti a esagoni (spenta in questo rilascio)
 prepara_municipi_in_cifre.py     spesa per abitante e progetti PNRR e Giubileo 2025 per municipio
 prepara_acqua.py                 fontanelle e case dell'acqua dal geoportale di Roma Capitale (data/acqua/)
+prepara_caldo.py                 temperatura del suolo d'estate e vegetazione per area, da Landsat (data/caldo/)
 prepara_rifiuti.py               centri di raccolta, abiti usati e farmaci scaduti dal geoportale (servizi)
 prepara_bagni.py                 bagni pubblici gratuiti da OpenStreetMap, controllati uno per uno (servizi)
 ```
